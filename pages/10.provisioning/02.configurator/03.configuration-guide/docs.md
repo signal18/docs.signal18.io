@@ -29,7 +29,37 @@ These settings describe the hardware allocated to each database service. The con
 |---|---|
 | Description | How `prov-db-memory` is split across shared global buffers. Comma-separated `engine:percent` pairs. The `threads` key reserves a share for per-thread buffers (sized by `prov-db-memory-threaded-pct`). |
 | Type | String |
-| Default | `"threads:10,innodb:45,myisam:4,aria:8,rocksdb:1,tokudb:0,s3:1,archive:1,querycache:0,tidesdb:1,pfs:4,fscache:20"` |
+| Default | `"threads:10,innodb:45,myisam:4,aria:8,rocksdb:1,tokudb:0,s3:1,archive:1,querycache:0,tidesdb:1,pfs:4,fscache:20,columnstore:20,duckdb:10"` |
+
+**ColumnStore, DuckDB and S3 next to InnoDB** (4.0.1): one database service can carry the
+analytic engines with InnoDB, on the image `signal18/mariadb-columnstore` with the tags
+`mcs,s3,duckdb` (S3 and DuckDB come from the engines bundle, `prov-db-docker-engines-bundle`).
+ColumnStore and DuckDB allocate memory outside every MariaDB buffer, and their own defaults
+(ColumnStore up to 85% of the container, DuckDB up to 80% of the RAM in older plugins) next to
+InnoDB's 45% end in an OOM. The `columnstore` and `duckdb` shares size them:
+
+- a share counts only when the engine is loaded (tag `mcs`, tag `duckdb`), and is taken from the
+  `innodb` share, which never goes below 10% (shares that would take it lower are scaled down
+  together): the total, `fscache` included, does not change;
+- ColumnStore: two thirds of its share for its block cache, one third for joins and aggregations
+  (also each session's limit before a disk join, `columnstore_um_mem_limit`);
+- DuckDB: its whole share is `duckdb_memory_limit`, and `duckdb_max_threads` is
+  `prov-db-cpu-cores`.
+
+Example, `prov-db-memory` 16 GB with the default shares and the tags `mcs,duckdb,s3`:
+
+| | Share | Size |
+| --- | --- | --- |
+| InnoDB buffer pool | 15% (45 - 20 - 10) | 2432 MB |
+| ColumnStore block cache | 2/3 of 20% | 2048 MB |
+| ColumnStore joins and aggregations | 1/3 of 20% | 1024 MB |
+| DuckDB | 10% | 1536 MB |
+| File system cache | 20% | not allocated |
+
+Without the two tags the server keeps InnoDB at 45%. A cluster whose
+`prov-db-memory-shared-pct` was set before these shares existed has neither: the engines keep
+their own sizing until the shares are added. The ColumnStore image applies its part to
+`Columnstore.xml` at each start.
 
 **TidesDB** (tag `tidesdb`, since 3.1.44): the tag deploys `engine_tidesdb.cnf`, which loads the
 TideSQL plugin (`ha_tidesdb.so`, with `plugin-maturity=beta`, which it requires) and sizes it
