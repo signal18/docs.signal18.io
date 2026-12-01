@@ -366,7 +366,7 @@ When `monitoring-restore-config-on-start` is set, replication-manager:
 | `cloud18-self-service-cache-seconds` | `10` | server | Seconds the self-service status (pool, templates, enabled-script verdict) is served from a snapshot: one computation per interval whatever the request rate on `GET /api/cloud18/self-service`, `0` computes at every request |
 | `cloud18-self-service-clusters-enabled-script` | `""` | server | Your own gate on every self-service creation: a non-zero exit refuses it, its first output line is the reason (see below) |
 | `cloud18-self-service-clusters-can-borrow` | `false` | server | Let a self-service cluster be created on borrowed capacity when the plan pot cannot guarantee its units |
-| `cloud18-self-service-clusters-can-consume-for-sale` | `true` | server | Let a self-service cluster take the plans your clusters for sale hold above their floors (see below); off, only the free pool counts, at creation and in the Cloud18 quote |
+| `cloud18-self-service-clusters-can-consume-for-sale` | `true` | server | Count the plans your clusters for sale hold above their floors as room (see below): at a self-service creation, in the Cloud18 quote, and in the resource ledger's plan and borrow gates (plan increase, application add, child or staging cluster, borrow; see [Dynamic resources](/provisioning/dynamic-resources)); off, only the free pool counts |
 
 ### Self-service clusters
 

@@ -110,6 +110,23 @@ The rule of precedence: **a plan increase always wins over borrowed resources**.
 leave the over-commit pot negative; the instance then reports it, refuses any further loan,
 and the borrowed part must give way.
 
+**Clusters for sale lend their room.** A cluster you share for sale (`cloud18-shared`) holds
+plans nobody bought yet. It keeps its floor (1 DBU per database node, 1 APU per proxy and per
+running application instance, a plan you locked stays whole, its backup units whole); the plan
+it holds above that floor is releasable. With
+`cloud18-self-service-clusters-can-consume-for-sale` on (the default), both pots count that
+releasable part: a plan increase, an application add, a child or staging cluster and a borrow
+are admitted against what is free plus what the clusters for sale can give back, and a refusal
+says both figures ("1.00 DBU free + 3.00 DBU releasable from clusters for sale"). A cluster that
+is itself for sale never grows on that room. The Resource Manager page shows the releasable
+part per axis and the room it opens.
+
+What is taken from that room is a loan from the offer, not a sale. When the offer is sold
+(`cloud18-shared` off) or raises its plan, the room goes back to it: resources borrowed on it
+must give way (the over-commit warning, no further loan), and while plans rest on the offers
+the instance raises a warning naming them, so you sell those offers at their floor. Switch the
+setting off to keep your clusters for sale out of every gate.
+
 ### Price ratios around the plan
 
 A plan is a commitment, so a unit family with a plan is not billed flat. Two ratios, global
