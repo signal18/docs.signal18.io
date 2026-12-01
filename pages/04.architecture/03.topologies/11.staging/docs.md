@@ -62,6 +62,20 @@ its parent, or drop it.
 Rights: `cluster-staging` (staging) or `cluster-replication` (child) on the parent, and the
 right to create a cluster.
 
+## The indexes of a child (since 4.0.1)
+
+Each index of a MariaDB child is filled and kept up to date by a process of its own: its own reader
+of the parent's binlog, its own position, its own initial load. A slow or failing index never
+delays another one, and the indexes load in parallel. The cost is one binlog reader on the parent
+per index.
+
+Each index has its own **merge interval** (the index settings, **Merge interval**, 0 to 86400
+seconds): 0 applies each change at once; more collects the changes in a staging table merged into
+the index every this many seconds. A column-store index (DuckDB, S3), whose deletes scan the table,
+costs far less merged hourly (3600) while the other indexes stay live. Left empty, an index takes
+the child's **Merge Interval**, the default of its indexes. The child's dashboard shows, for each
+index, its merge interval, its last and next merge, and what is waiting.
+
 ## The S3 engine of a child on the Cloud18 storage (since 4.0.1)
 
 A MariaDB child can keep indexes in MariaDB's S3 engine (target engine `S3`). The S3 engine reads
