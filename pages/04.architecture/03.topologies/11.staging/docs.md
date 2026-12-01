@@ -91,6 +91,22 @@ by deleting the changed keys and bulk-loading the rows. A ColumnStore index take
 option (ColumnStore organises its own storage). The engine is shown greyed, with the reason, when
 the child's image cannot load it.
 
+## A DuckDB index (since 4.0.1, enterprise)
+
+An index of a MariaDB child can be a DuckDB table (engine **DuckDB** in the New Child Cluster or the
+index settings). It is an index of the **MariaDB CDC** link like any other: the replications list
+shows it as `repl-mariadb-mariadb-cdc` with the engine DuckDB. Its changes are applied by the
+enterprise DuckDB plugin (`repl-mariadb-duckdb-cdc`), which writes out of the binary log, as the
+DuckDB engine requires: replication-manager runs it for the DuckDB indexes, and the index list says
+"DuckDB applied by repl-mariadb-duckdb-cdc". The child gets the `duckdb` and `localinfile` database
+tags. A DuckDB index takes no partition option, and its source tables need a primary key (no
+partitioned table, no generated, invisible or BIT column, utf8mb4, utf8mb3 or ascii only).
+
+When the DuckDB plugin is not installed on the instance, or the plan does not include the enterprise
+plugins, the engine is shown greyed with that reason (it names the plugin), and an index of that
+engine is refused: it is never written in another engine. Children created before keep their DuckDB
+indexes as they are: nothing to change in their configuration.
+
 ## The S3 engine of a child on the Cloud18 storage (since 4.0.1)
 
 A MariaDB child can keep indexes in MariaDB's S3 engine (target engine `S3`). The S3 engine reads
