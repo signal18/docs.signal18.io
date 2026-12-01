@@ -71,10 +71,25 @@ per index.
 
 Each index has its own **merge interval** (the index settings, **Merge interval**, 0 to 86400
 seconds): 0 applies each change at once; more collects the changes in a staging table merged into
-the index every this many seconds. A column-store index (DuckDB, S3), whose deletes scan the table,
-costs far less merged hourly (3600) while the other indexes stay live. Left empty, an index takes
+the index every this many seconds. The merge interval
+concerns the engines with a **consolidated apply**: ColumnStore and DuckDB (the changed keys
+deleted, then the rows bulk-loaded) and S3 (consolidated by partition: the partition touched
+rebuilt and swapped in); their deletes scan the table, so they cost far less merged hourly (3600)
+while the other indexes stay live. A row engine (InnoDB, Aria, TidesDB, RocksDB) applies the
+changes as they come. Left empty, an index takes
 the child's **Merge Interval**, the default of its indexes. The child's dashboard shows, for each
 index, its merge interval, its last and next merge, and what is waiting.
+
+## A ColumnStore index (since 4.0.1)
+
+An index of a MariaDB child can be a ColumnStore table (engine **ColumnStore** in the New Child
+Cluster or the index settings). The child runs the official `mariadb` image; ColumnStore comes from
+MariaDB's packages of that release (the engines bundle) and the child gets the `mcs` and
+`localinfile` database tags. The table is made from the index's columns only (ColumnStore takes no
+key, and some types are widened); its changes go through the index's InnoDB staging and are merged
+by deleting the changed keys and bulk-loading the rows. A ColumnStore index takes no partition
+option (ColumnStore organises its own storage). The engine is shown greyed, with the reason, when
+the child's image cannot load it.
 
 ## The S3 engine of a child on the Cloud18 storage (since 4.0.1)
 
