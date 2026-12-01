@@ -62,6 +62,26 @@ its parent, or drop it.
 Rights: `cluster-staging` (staging) or `cluster-replication` (child) on the parent, and the
 right to create a cluster.
 
+## The S3 engine of a child on the Cloud18 storage (since 4.0.1)
+
+A MariaDB child can keep indexes in MariaDB's S3 engine (target engine `S3`). The S3 engine reads
+its storage keys from its configuration when the database starts, so the short-lived keys of the
+Cloud18 sign-in cannot serve it. On an instance registered to Cloud18, replication-manager gives the
+child a bucket and a key of its own, in the storage area of the account the instance is registered
+with:
+
+- **Dashboard**: the child's **Configs > Database > S3 Engine Provider**, button **Use a bucket on
+  the Cloud18 storage**.
+- **API**: `POST /api/clusters/{cluster}/settings/actions/cloud18-s3-engine` (right
+  `cluster-settings`).
+
+replication-manager signs in to the storage with the account's stored credential, creates the
+bucket `<your id>-dwh` in that account's area, then an access key of that account limited to that
+bucket. The key is kept once (encrypted at rest, never shown, never in a log) and reused; it is the
+S3 provider `cloud18-dwh` of the child, set as the S3 engine's provider with the `s3` database tag.
+A **rolling restart** of the child's databases then loads the S3 engine with it. The answer names
+the bucket and what was made, never a key.
+
 ## Reseeding a staging or a child cluster from its parent (since 3.1.45)
 
 **Bootstrap Staging From Parent** (API `POST /api/clusters/{staging}/actions/staging-reseed-from-parent`)
