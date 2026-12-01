@@ -223,6 +223,7 @@ Tool names follow six rules, so that a new tool is named by rule and not by tast
 | `cluster-alter-table-engine` | action | `cluster_name`\*, `schema_name`\*, `table_name`\*, `engine_to`\*, `confirm` | Switch one table to another storage engine; `confirm` false returns the plan |
 | `cluster-sysbench-cleanup` | action | `cluster_name`\* | Drop the sysbench benchmark schema and data from the cluster |
 | `cluster-sysbench-run` | action | `cluster_name`\*, `test`, `time`, `threads` | Run a sysbench benchmark against the cluster through its proxy (a proxy must be configured) |
+| `cluster-sysbench-stop` | action | `cluster_name`\* | Stop the running sysbench benchmark: the running command is killed and no further step starts; the tables stay until `cluster-sysbench-cleanup` |
 
 **Database servers**
 

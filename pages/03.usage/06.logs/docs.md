@@ -384,6 +384,8 @@ For `general` and `task`, adding `?since=` and/or `?until=` (RFC 3339) reads the
 
 `/api/clusters/{name}/topology/http-logs[/{logType}]` is the older name of the same endpoints, deprecated.
 
+The `sysbench` log holds one entry per benchmark run. A benchmark runs until its time (`sysbench-time`) is over; each run reads that setting when it starts, so a change during a run applies to the next one. To end a benchmark early, use **Stop** in the cluster's sysbench menu (API `POST /api/clusters/{name}/actions/sysbench-stop`, MCP `cluster-sysbench-stop`, grant `cluster-bench` or `cluster-test`): the running sysbench is killed and no further step starts. A stop is not a failure. The benchmark tables stay until **Cleanup**.
+
 These endpoints require a bearer token: a login JWT (`POST /api/login`) or an API token (see Security, API Tokens):
 
 ```bash
