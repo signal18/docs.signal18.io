@@ -32,8 +32,18 @@ These settings describe the hardware allocated to each database service. The con
 | Default | `"threads:10,innodb:45,myisam:4,aria:8,rocksdb:1,tokudb:0,s3:1,archive:1,querycache:0,tidesdb:1,pfs:4,fscache:20,columnstore:20,duckdb:10"` |
 
 **ColumnStore, DuckDB and S3 next to InnoDB** (4.0.1): one database service can carry the
-analytic engines with InnoDB, on the image `signal18/mariadb-columnstore` with the tags
-`mcs,s3,duckdb` (S3 and DuckDB come from the engines bundle, `prov-db-docker-engines-bundle`).
+analytic engines with InnoDB, on the official `mariadb` image with the tags `mcs,s3,duckdb`: the
+engines bundle (`prov-db-docker-engines-bundle`, on by default) fetches the three engines of the
+image's exact MariaDB release from MariaDB's repository when the service starts (once per
+release, kept in the service's volume). ColumnStore comes with its cluster manager (CMAPI) and
+its own processes, which the database container starts before the server and stops after it,
+saving ColumnStore's block map so its tables survive a stop or a move to another node; a
+`columnstore` topology (a UM and PMs joining it) works the same way on the official image. If
+ColumnStore cannot be fetched or started, the server starts without it and the server shows the
+warning WARN0369 (the engine of a tag is not loaded) instead of staying down. Packages exist for
+ColumnStore on 11.8.9, 12.3.4 and 13.1.2, for DuckDB on 12.3.4 only, for S3 on all of them. The
+S3 engine also needs an S3 provider with long-lived keys (`prov-db-s3-provider`). The former
+image `signal18/mariadb-columnstore`, which ships ColumnStore itself, still works.
 ColumnStore and DuckDB allocate memory outside every MariaDB buffer, and their own defaults
 (ColumnStore up to 85% of the container, DuckDB up to 80% of the RAM in older plugins) next to
 InnoDB's 45% end in an OOM. The `columnstore` and `duckdb` shares size them:
@@ -58,8 +68,8 @@ Example, `prov-db-memory` 16 GB with the default shares and the tags `mcs,duckdb
 
 Without the two tags the server keeps InnoDB at 45%. A cluster whose
 `prov-db-memory-shared-pct` was set before these shares existed has neither: the engines keep
-their own sizing until the shares are added. The ColumnStore image applies its part to
-`Columnstore.xml` at each start.
+their own sizing until the shares are added. ColumnStore's part is applied to `Columnstore.xml`
+at each start of the server.
 
 **TidesDB** (tag `tidesdb`, since 3.1.44): the tag deploys `engine_tidesdb.cnf`, which loads the
 TideSQL plugin (`ha_tidesdb.so`, with `plugin-maturity=beta`, which it requires) and sizes it
