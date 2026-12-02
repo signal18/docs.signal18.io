@@ -193,6 +193,11 @@ What the plugin finds opens states on the app's host, each in its own view:
 An HA finding shows the app in warning; a workload or config finding leaves it running. Each state closes at the
 first check that no longer sees it. Alerts follow the states as for any app.
 
+Each of these apps is also listed in the cluster's **Database servers** table as a **MASTER** (Failed when it is
+down), Valkey and Memcached alike, several Memcached masters in one cluster included. Its replication rows will be the
+CDC links that feed it (the Redis and Memcached CDC destinations, to come); a Redis replica's own status is shown in its
+Monitor panel only. The expanded row shows the Monitor panel and the name opens the app page.
+
 The app page shows a **Monitor** panel in Overview: product and version, role, a memory bar, hit ratio, evictions,
 clients, ops/s, persistence, and the replication links. With `graphite-metrics` on, the same values are graphed as
 `app.<app name>.<value>` (`used_memory`, `maxmemory`, `memory_pct`, `evicted_keys`, `hit_ratio`,
