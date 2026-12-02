@@ -161,6 +161,44 @@ that expires within `app-monitor-cert-expire-days` (default 14), opens `APPERR01
 answers. Use it with the public name the certificate carries as the app host. The app
 page shows the path, expected status and certificate fields for these modes.
 
+### Product monitors: Redis / Valkey and Memcached (4.0.1)
+
+A cache app is watched by the monitor plugin of its product instead of a plain port connect:
+`app-monitor-mode = "redis"` (Valkey and Redis) or `app-monitor-mode = "memcached"`. The `valkey` and `memcached`
+templates set it. The product check **is** the app's check: one check, one state for the app. Nothing
+else polls the app on the side. If the product does not answer, or refuses the login, the app fails as with a
+failed port connect (`APPERR013`, then Suspect and Failed after `app-error-debounce-threshold` checks), and it
+is checked again at every monitoring tick until it answers.
+
+| Product | What is read | Command |
+|---|---|---|
+| Redis / Valkey | version, role, memory used against `maxmemory` and its policy, evicted and expired keys, hit ratio, clients, ops/s, keys, the last RDB save and its status, AOF on/off and its write status, replication (the link to the master, or each replica with its offset lag) | `INFO` (after `AUTH` when a password is set) |
+| Memcached | version, bytes against `limit_maxbytes`, items, evictions, hit ratio, connections against `max_connections`, ops/s | `stats` |
+
+The password, when the server requires one, is read from the app's secret `VALKEY_PASSWORD` (or `REDIS_PASSWORD`,
+`REQUIREPASS`) at each check. It is never written in a log, a state or the API.
+
+What the plugin finds opens states on the app's host, each in its own view:
+
+| State | Severity | View | When |
+|---|---|---|---|
+| `APPERR014` persistence failing | error | cluster (HA) | the last RDB save or the AOF write failed: the dataset is not saved |
+| `APPERR015` replication | warning | cluster (HA) | a replica's link to its master is down |
+| `APPERR016` memory | warning | workload | memory at 90 % of its limit while keys are evicted, or with `noeviction` (writes refused once full) |
+| `APPERR017` memory limit | warning | config | Redis/Valkey runs without `maxmemory`: the dataset can grow to the node's memory |
+| `APPERR018` connections | warning | workload | connections refused since the last check, or 90 % of the maximum open |
+
+An HA finding shows the app in warning; a workload or config finding leaves it running. Each state closes at the
+first check that no longer sees it. Alerts follow the states as for any app.
+
+The app page shows a **Monitor** panel in Overview: product and version, role, a memory bar, hit ratio, evictions,
+clients, ops/s, persistence, and the replication links. With `graphite-metrics` on, the same values are graphed as
+`app.<app name>.<value>` (`used_memory`, `maxmemory`, `memory_pct`, `evicted_keys`, `hit_ratio`,
+`connected_clients`, `ops_per_sec`, `curr_items`, `replication_offset_lag`).
+
+To turn it off: per app, set `app-monitor-mode` back to `port` (app page, "Monitor mode"). For the whole cluster, set
+`monitor-app-product = false` (Settings, Monitoring, "App Product Monitors"), and these apps are probed on their port.
+
 ### How often an app is checked
 
 Each check runs on its own interval. A check that passes runs again once its interval has elapsed, and its last result
