@@ -80,6 +80,45 @@ changes as they come. Left empty, an index takes
 the child's **Merge Interval**, the default of its indexes. The child's dashboard shows, for each
 index, its merge interval, its last and next merge, and what is waiting.
 
+## The document id of an index (since 4.0.1)
+
+Every index created from 4.0.1 on carries a **document id**: a 64-bit number per row, computed from
+the row's primary key, the same in every engine (InnoDB, Aria, RocksDB, ColumnStore, DuckDB, S3,
+PostgreSQL, Manticore). It is the last column of the index, `replication_manager_doc_id`. Manticore
+uses it as its document id; in the other engines it lets you match the same row across engines, or
+join a Manticore search result back to its MariaDB row.
+
+**How it is computed**
+- A primary key of one integer column: that value as is.
+- Any other key: the first 64 bits of the MD5 of the key values joined by `|`. You can compute the
+  same number yourself in MariaDB or MySQL:
+
+```sql
+SELECT CAST(CONV(LEFT(MD5(CONCAT_WS('|', ol_w_id, ol_d_id, ol_o_id, ol_number)), 16), 16, 10) AS UNSIGNED) AS doc_id
+FROM order_line;
+```
+
+  and in PostgreSQL:
+
+```sql
+SELECT ((('x' || left(md5(concat_ws('|', ol_w_id, ol_d_id, ol_o_id, ol_number)), 16))::bit(64)::bigint)::numeric
+        % 18446744073709551616 + 18446744073709551616) % 18446744073709551616 AS doc_id
+FROM order_line;
+```
+
+  List the key columns in the order of the index's primary key.
+
+**Refused at creation, with the reason**: a key column that can be NULL, a FLOAT or DOUBLE key column,
+or a key column in a character set other than utf8mb4, utf8mb3, ascii or binary.
+
+**Collisions**: two keys can, rarely, give the same 64-bit id. replication-manager checks at the
+initial load and on every change, and raises the warning `WARN0376` naming the index, the id and both
+keys. A SQL engine keeps both rows; Manticore keeps the row already there. It is never silent.
+
+**Turning it off**: the index option `doc-id` (in the index form, or `docId` in the API) is on by
+default for a new index. Indexes created before 4.0.1 have none and are not changed. Turning it on or
+off reloads the index.
+
 ## A ColumnStore index (since 4.0.1)
 
 An index of a MariaDB child can be a ColumnStore table (engine **ColumnStore** in the New Child
