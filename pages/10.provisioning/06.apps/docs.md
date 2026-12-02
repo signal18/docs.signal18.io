@@ -176,7 +176,9 @@ is checked again at every monitoring tick until it answers.
 | Memcached | version, bytes against `limit_maxbytes`, items, evictions, hit ratio, connections against `max_connections`, ops/s | `stats` |
 
 The password, when the server requires one, is read from the app's secret `VALKEY_PASSWORD` (or `REDIS_PASSWORD`,
-`REQUIREPASS`) at each check. It is never written in a log, a state or the API.
+`REQUIREPASS`) at each check. It is never written in a log, a state or the API. A full `app-host` name
+(`cache.example.com`) is checked as is, so a monitor-only app can watch a cache that runs elsewhere; a short one is
+checked on the app's cluster address.
 
 What the plugin finds opens states on the app's host, each in its own view:
 
