@@ -289,3 +289,54 @@ under the node's default runtime, every other app stays in the sandbox.
 The change applies at the next definition refresh (or provisioning) of the app. While a trusted
 app runs outside the sandbox, the security warning `WARN0329` names it in the cluster's security
 state. Trust only an app whose code you own: a trusted app runs directly on the node's kernel.
+
+## 10.6.9 An app's configuration lives in its cluster's configuration (4.0.1)
+
+Available from **replication-manager 4.0.1**.
+
+An app keeps its template: it is created from it and can be reset from it. Once created, its
+settings are part of its cluster's configuration, one entry per app in the cluster's saved config
+file:
+
+```toml
+[[saved-<cluster>.apps]]
+  name = "www"
+  prov-app-template = "grav/grav"
+  prov-app-template-version = "sha256:4f0c..."
+  prov-app-template-overrides = ["prov-app-memory"]
+  ...
+```
+
+- The entry is saved with the rest of the cluster's settings: it reaches the cluster's config
+  repository, and the other replication-manager instances of the cluster (DR) take every change
+  of an app as they take any setting. Its secrets are stored encrypted.
+- At the first start of 4.0.1, each `apps/<app>.toml` file is moved into the entry, and the file
+  is kept as `apps/<app>.toml.migrated`. Nothing changes for the running app: its service is not
+  refreshed nor reprovisioned. If an `apps/<app>.toml` file appears later and says something else
+  than the entry, it is not read and the app shows `APPERR020` until you remove the file.
+- The cluster setting **Apps In Cluster Config** (`app-config-in-section`, Settings, Dynamic
+  config) turns this off: each app then keeps its own `apps/<app>.toml` file, as before.
+
+**Template version.** The app records the version of the template it was rendered from (a
+checksum of the template's content). When its template changes (a new commit of the template
+repository, an edit of a local template), the app shows `APPERR019` (a configuration warning):
+the app is in drift from its template. It is checked when the templates are refreshed (every five
+minutes), not at every monitoring tick.
+
+**Overrides.** A setting you change on purpose on an app (its memory, cores, image, an
+environment variable...) is recorded as an override: a reset from the template keeps your value.
+The app's page, section **Template Configuration**, lists the overrides (each one can be cleared:
+the next reset then takes the template's value), and **Preview template vs app** shows, for each
+setting, the app's value, the template's, and whether the override is kept.
+
+**Apply template.** In the same section, **Apply template** resets the app from its template
+(the overrides kept) and refreshes its service on OpenSVC: the service definition, then its
+config and secret maps. Nothing is restarted; the containers take the new definition at their next
+start. API: `POST /api/clusters/{cluster}/apps/{app}/settings/actions/apply-template`.
+
+**Database servers and proxies as apps.** Under the apps list, the cluster's database servers
+and proxies are shown as apps derived from the cluster's configuration, read-only: their implicit
+template (`rdbms/<flavor>`, `proxy/<type>`), their monitor, their plan (the cluster's `prov-db-*`
+size and its DBU for a database, `prov-proxy-*` and its APU for a proxy, with the units consumed),
+the cluster defaults they inherit and what they override (today, their agent). They keep their own
+pages and actions. API: `GET /api/clusters/{cluster}/topology/derived-apps`.
