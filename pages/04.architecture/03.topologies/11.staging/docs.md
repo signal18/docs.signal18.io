@@ -207,6 +207,31 @@ category), and a document that no longer matches the join is published as a dele
 Each of these apps shows its indexes as SLAVE rows under its MASTER row, named after the source server
 and the plugin, for example `db1.dev (elasticsearch-cdc)`.
 
+### Free and enterprise
+
+Each CDC destination and each format is free (every replication-manager, Cloud18's open sign-up
+included) or enterprise (it needs an enterprise plan: partner, support or developer; its plugin is
+delivered signed with the enterprise plugins, and an installation without it refuses the index with
+that reason).
+
+| Destination or format | Tier |
+|---|---|
+| MariaDB child (InnoDB and the other MariaDB engines) | free |
+| ColumnStore | free |
+| Manticore | free |
+| Memcached | free |
+| Elasticsearch | free |
+| RabbitMQ | free |
+| PostgreSQL child, tables copied | free |
+| DuckDB | enterprise |
+| S3 partitions | enterprise |
+| PostgreSQL child, indexes of a query | enterprise |
+| The PostgreSQL feed (a PostgreSQL source into MariaDB) | enterprise |
+| Kafka | enterprise |
+| Valkey (Redis) | enterprise |
+| format `json` (and `columns`) | free |
+| formats `msgpack`, `avro` | enterprise |
+
 ### Format and payload of what is written
 
 Two index settings, the same for every destination, decide what is stored:
@@ -221,6 +246,13 @@ Two index settings, the same for every destination, decide what is stored:
 | Manticore | `columns` | `row` |
 
 - **Payload `row`** (the default): the value is the row itself, its columns and their values, no envelope.
+- **What one message or row stands for**, with either payload: an index (joined or not) is published
+  as the states of its documents, one message (or changelog row) per document per checkpoint that
+  changed it. Several changes to the same document within one checkpoint (about 10 seconds by default)
+  give one message, its last state. A document written back to the value it already had gives no
+  message. A document that leaves the index (deleted, or no longer matching a join) gives one delete.
+  This is not one event per source change: exact per-change events, built from the binary log's row
+  images of a single table without a join, are a planned separate mode, not available yet.
   **`event`**: `{"op": "upsert" | "delete", "id": "<document id>", "table": ..., "gtid": ..., "ts": <source time>,
   "row": {...} | null}`. A delete stays a delete (a tombstone on Kafka, after the delete event; a key or a
   document removed elsewhere).
