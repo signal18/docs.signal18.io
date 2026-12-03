@@ -173,6 +173,69 @@ and `<slave table>:_sk:*` (which keys a change of a joined table reaches).
   row deleted while the key that tracks it was evicted, or a key of a former initial load, stays
   until its TTL. On Memcached, set a TTL.
 
+## An index into Elasticsearch, Kafka or RabbitMQ (since 4.0.1)
+
+Three more apps take an index, the same way (**Target engine** and **Target app**):
+
+- **Elasticsearch** (template `elasticsearch`, one node, security on: its `ELASTIC_PASSWORD` is generated
+  for the app and used by replication-manager): each row of the index is one document, its `_id` the
+  document id, its fields the row's columns; a deleted row deletes its document. **Target name** sets the
+  Elasticsearch index (empty: the slave table in lowercase). The index's own records (which documents a
+  change of a joined table reaches) are kept in `<index>-rm-meta`.
+- **Kafka** (template `kafka`, one node in KRaft mode): each row change is a message on a topic (**Target
+  name**, empty: the slave table), its key the document id, its value the row; a deleted row is a
+  tombstone (a message with no value), so a compacted topic keeps the latest row of each key. Each
+  checkpoint is written in one Kafka transaction with replication-manager's position: a consumer that
+  reads committed messages (`isolation.level=read_committed`) gets every change exactly once, even when
+  the plugin is killed in the middle. A topic cannot be searched, so a Kafka index is a query over one
+  table (or tables keyed by the index's key): an index that joins another table is refused with the
+  reason; write it into Elasticsearch or Valkey instead.
+
+- **RabbitMQ** (template `rabbitmq`): each row change is a persistent message published to an exchange
+  (**Exchange**, `target-name`, empty: `repman-cdc`, a topic exchange created when missing), its routing key
+  the slave table or, with **Routing key** `id` (`target-routing-key`), the document id. The headers say
+  what it is: `rm-op` (`upsert` or `delete`), `rm-id` (the document id), `rm-table`, `rm-format`,
+  `rm-payload`. A deleted row is a message with an empty body and `rm-op = delete`. Each checkpoint is
+  published in one AMQP transaction with replication-manager's position, so a change is never published
+  twice, even when the plugin is killed. Bind your queues to the exchange before the index starts: a
+  message the exchange routes nowhere is dropped. As on Kafka, an index that joins another table is refused.
+
+Each of these apps shows its indexes as SLAVE rows under its MASTER row, named after the source server
+and the plugin, for example `db1.dev (elasticsearch-cdc)`.
+
+### Format and payload of what is written
+
+Two index settings, the same for every destination, decide what is stored:
+
+| Destination | Format (`target-format`, default first) | Payload (`target-payload`) |
+|---|---|---|
+| a database engine (InnoDB, Aria, ColumnStore, DuckDB, S3, PostgreSQL) | `columns` | `row` |
+| Valkey, Memcached, Kafka, RabbitMQ | `json`, `msgpack`, `avro` | `row`, `event` |
+| Elasticsearch | `columns` (the document's fields) | `row`, `event` |
+| Manticore | `columns` | `row` |
+
+- **Payload `row`** (the default): the value is the row itself, its columns and their values, no envelope.
+  **`event`**: `{"op": "upsert" | "delete", "id": "<document id>", "table": ..., "gtid": ..., "ts": <source time>,
+  "row": {...} | null}`. A delete stays a delete (a tombstone on Kafka, after the delete event; a key or a
+  document removed elsewhere).
+- **`json`**: an object of the columns, numbers for the numeric columns, `null` for NULL.
+- **`msgpack`**: a MessagePack map of the columns, integers as integers, FLOAT/DOUBLE as floats, DECIMAL and
+  BIGINT UNSIGNED as their exact digits in a string.
+- **`avro`**: a record derived from the index's columns (each nullable: `long` for an integer, `double` for
+  FLOAT/DOUBLE, `string` otherwise, DECIMAL included to keep its digits; a column name other than letters,
+  digits and `_` has them replaced). Without a registry each value is an Avro *single-object encoding*
+  (`C3 01`, the 8-byte fingerprint of the schema, the body) and the schema is published: on Kafka on the
+  topic `<topic>-schema` keyed by the fingerprint, on Valkey and Memcached in `<slave table>:_schema`. On
+  Kafka, **Schema registry** (`target-schema-registry`, an http(s) URL of a Confluent schema registry)
+  registers the schema under `<topic>-value` and writes each value in Confluent's wire format, so the
+  registry's deserializers read it.
+- Kafka messages also carry the headers `rm-format`, `rm-payload` and, for Avro without a registry,
+  `rm-schema` (the fingerprint).
+- A value the destination does not take is refused when the index is saved, with the values it takes.
+  Changing the format or the payload of an index takes effect when it is rebuilt (a new initial load).
+- Not available yet: a database table holding the index as key-value (document id and encoded value), a
+  Valkey hash per row (`columns` on Valkey), the `event` payload into a database (a changelog table).
+
 ## The S3 engine of a child on the Cloud18 storage (since 4.0.1)
 
 A MariaDB child can keep indexes in MariaDB's S3 engine (target engine `S3`). The S3 engine reads

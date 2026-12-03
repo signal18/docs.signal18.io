@@ -163,9 +163,9 @@ page shows the path, expected status and certificate fields for these modes.
 
 ### Product monitors: Redis / Valkey and Memcached (4.0.1)
 
-A cache app is watched by the monitor plugin of its product instead of a plain port connect:
-`app-monitor-mode = "redis"` (Valkey and Redis) or `app-monitor-mode = "memcached"`. The `valkey` and `memcached`
-templates set it. The product check **is** the app's check: one check, one state for the app. Nothing
+A cache, search or streaming app is watched by the monitor plugin of its product instead of a plain port connect:
+`app-monitor-mode = "redis"` (Valkey and Redis), `"memcached"`, `"manticore"`, `"elasticsearch"`, `"kafka"` or
+`"rabbitmq"`. The `valkey`, `memcached`, `manticore`, `elasticsearch`, `kafka` and `rabbitmq` templates set it. The product check **is** the app's check: one check, one state for the app. Nothing
 else polls the app on the side. If the product does not answer, or refuses the login, the app fails as with a
 failed port connect (`APPERR013`, then Suspect and Failed after `app-error-debounce-threshold` checks), and it
 is checked again at every monitoring tick until it answers.
@@ -174,6 +174,9 @@ is checked again at every monitoring tick until it answers.
 |---|---|---|
 | Redis / Valkey | version, role, memory used against `maxmemory` and its policy, evicted and expired keys, hit ratio, clients, ops/s, keys, the last RDB save and its status, AOF on/off and its write status, replication (the link to the master, or each replica with its offset lag) | `INFO` (after `AUTH` when a password is set) |
 | Memcached | version, bytes against `limit_maxbytes`, items, evictions, hit ratio, connections against `max_connections`, ops/s | `stats` |
+| Elasticsearch (4.0.1) | version, cluster name, health colour, nodes, active and unassigned shards, the documents and store size of the indices (the 16 largest one by one) | `GET /`, `_cluster/health`, `_cat/indices`, as `elastic` with `ELASTIC_PASSWORD` |
+| RabbitMQ (4.0.1) | version, connections, channels, exchanges, queues, consumers, messages ready and unacknowledged, publish and deliver rates, each node's memory, disk and alarms, the 32 largest queues | management API `/api/overview`, `/api/nodes`, `/api/queues`, as `RABBITMQ_DEFAULT_USER` with `RABBITMQ_DEFAULT_PASS` |
+| Kafka (4.0.1) | release, brokers, controller, topics, partitions (offline, under-replicated), the end offsets of each topic (the first 32 by name) | Kafka's `Metadata`, `ListOffsets`, `ApiVersions` |
 
 The password, when the server requires one, is read from the app's secret `VALKEY_PASSWORD` (or `REDIS_PASSWORD`,
 `REQUIREPASS`) at each check. It is never written in a log, a state or the API. A full `app-host` name
@@ -189,6 +192,7 @@ What the plugin finds opens states on the app's host, each in its own view:
 | `APPERR016` memory | warning | workload | memory at 90 % of its limit while keys are evicted, or with `noeviction` (writes refused once full) |
 | `APPERR017` memory limit | warning | config | Redis/Valkey runs without `maxmemory`: the dataset can grow to the node's memory |
 | `APPERR018` connections | warning | workload | connections refused since the last check, or 90 % of the maximum open |
+| `APPERR021` health | warning / error | cluster (HA) | Elasticsearch yellow (a replica shard unassigned) / red (a primary unassigned); a Kafka partition under-replicated / without a leader; a RabbitMQ node down, or a memory or disk alarm (publishers blocked) |
 
 An HA finding shows the app in warning; a workload or config finding leaves it running. Each state closes at the
 first check that no longer sees it. Alerts follow the states as for any app.
