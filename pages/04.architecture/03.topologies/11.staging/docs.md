@@ -187,9 +187,7 @@ Three more apps take an index, the same way (**Target engine** and **Target app*
   tombstone (a message with no value), so a compacted topic keeps the latest row of each key. Each
   checkpoint is written in one Kafka transaction with replication-manager's position: a consumer that
   reads committed messages (`isolation.level=read_committed`) gets every change exactly once, even when
-  the plugin is killed in the middle. A topic cannot be searched, so a Kafka index is a query over one
-  table (or tables keyed by the index's key): an index that joins another table is refused with the
-  reason; write it into Elasticsearch or Valkey instead.
+  the plugin is killed in the middle. Kafka is an **enterprise** plugin (it needs an enterprise plan).
 
 - **RabbitMQ** (template `rabbitmq`): each row change is a persistent message published to an exchange
   (**Exchange**, `target-name`, empty: `repman-cdc`, a topic exchange created when missing), its routing key
@@ -198,7 +196,13 @@ Three more apps take an index, the same way (**Target engine** and **Target app*
   `rm-payload`. A deleted row is a message with an empty body and `rm-op = delete`. Each checkpoint is
   published in one AMQP transaction with replication-manager's position, so a change is never published
   twice, even when the plugin is killed. Bind your queues to the exchange before the index starts: a
-  message the exchange routes nowhere is dropped. As on Kafka, an index that joins another table is refused.
+  message the exchange routes nowhere is dropped.
+
+**Joined tables on Kafka and RabbitMQ.** An index can join other tables (orders with their items, products
+with their category). replication-manager keeps its own copy of the index in the child cluster's database
+(tables `<slave table>_rm_mirror*`), so when a joined row changes, it knows which documents it reaches:
+each of them is published again with its new values (rename a category: one message per product of that
+category), and a document that no longer matches the join is published as a delete.
 
 Each of these apps shows its indexes as SLAVE rows under its MASTER row, named after the source server
 and the plugin, for example `db1.dev (elasticsearch-cdc)`.
@@ -209,8 +213,10 @@ Two index settings, the same for every destination, decide what is stored:
 
 | Destination | Format (`target-format`, default first) | Payload (`target-payload`) |
 |---|---|---|
-| a database engine (InnoDB, Aria, ColumnStore, DuckDB, S3, PostgreSQL) | `columns` | `row` |
-| Valkey, Memcached, Kafka, RabbitMQ | `json`, `msgpack`, `avro` | `row`, `event` |
+| a database engine (InnoDB, Aria, RocksDB, TidesDB, PostgreSQL) | `columns`, `json`, `msgpack`, `avro` | `row`, `event` |
+| ColumnStore, DuckDB, S3 | `columns` | `row` |
+| Valkey | `json`, `msgpack`, `avro`, `columns` | `row`, `event` |
+| Memcached, Kafka, RabbitMQ | `json`, `msgpack`, `avro` | `row`, `event` |
 | Elasticsearch | `columns` (the document's fields) | `row`, `event` |
 | Manticore | `columns` | `row` |
 
@@ -233,8 +239,14 @@ Two index settings, the same for every destination, decide what is stored:
   `rm-schema` (the fingerprint).
 - A value the destination does not take is refused when the index is saved, with the values it takes.
   Changing the format or the payload of an index takes effect when it is rebuilt (a new initial load).
-- Not available yet: a database table holding the index as key-value (document id and encoded value), a
-  Valkey hash per row (`columns` on Valkey), the `event` payload into a database (a changelog table).
+- **json** is available to everyone; **msgpack** and **avro** come with the enterprise plugins.
+- **On a database**: `columns` is the usual table. `json`, `msgpack` or `avro` make it a key-value table:
+  one row per document, `replication_manager_doc_id` (the key) and `value` (a JSON column for json, a
+  binary column otherwise). The `event` payload makes it a **changelog**: one row per change, `rm_seq` and
+  `rm_n` (the checkpoint and the change's order in it), `op`, the document id, `gtid`, `ts`, then the row's
+  columns (or one `value` column with the encoded event); each checkpoint's rows are written once, in one
+  transaction. Both need InnoDB (or Aria, RocksDB, TidesDB, PostgreSQL).
+- **Valkey `columns`**: each document is a hash, one field per column (a NULL column has no field).
 
 ## The S3 engine of a child on the Cloud18 storage (since 4.0.1)
 
