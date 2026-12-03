@@ -146,6 +146,33 @@ plugins, the engine is shown greyed with that reason (it names the plugin), and 
 engine is refused: it is never written in another engine. Children created before keep their DuckDB
 indexes as they are: nothing to change in their configuration.
 
+## An index into an app: Manticore, Valkey, Memcached (since 4.0.1)
+
+An index of a child can also be written into an app of the child cluster instead of its database:
+a search index in a **Manticore** app, or a cache in a **Valkey** (Redis) or **Memcached** app.
+In the index settings, set **Target engine** to `manticore`, `valkey` or `memcached`, and
+**Target app** to the app's name (template `manticore`, `valkey` or `memcached`). The index is then
+shown under that app in the servers table, as a SLAVE Idx row under the app's MASTER row. Such an
+index is an index of a query, with its document id on, not partitioned, and applied at once (no
+merge interval).
+
+On Valkey and Memcached, each row of the index is one key, `<slave table>:<document id>`, its
+value the row as JSON, for example `sales:4711` holding `{"ol_o_id":12,"ol_number":3,"i_name":"pen","amount":2.5}`.
+A deleted row deletes its key. The document id is the one of every engine (above): a single
+integer key as is, else the first 64 bits of the MD5 of the key, so an application computes the key
+of a row from its primary key. The index also keeps a few keys of its own under `<slave table>:_schema`
+and `<slave table>:_sk:*` (which keys a change of a joined table reaches).
+
+- **Key TTL** (`target-ttl`, seconds): how long each key lives; empty or 0, it never expires.
+- **Valkey**: the app's `VALKEY_PASSWORD` secret is used for AUTH. An initial load first removes the
+  keys of the index's former load.
+- **Memcached**: **Target app** can name several Memcached apps separated by commas, a cluster of
+  memcache: each key is written on one of them, chosen by consistent hashing (ketama, the same as
+  libmemcached's, so a client with a ketama ring of the same apps finds it). **Ring points per app**
+  (`target-vnodes`, default 160) tunes it. Memcached may evict any key and cannot list its keys: a
+  row deleted while the key that tracks it was evicted, or a key of a former initial load, stays
+  until its TTL. On Memcached, set a TTL.
+
 ## The S3 engine of a child on the Cloud18 storage (since 4.0.1)
 
 A MariaDB child can keep indexes in MariaDB's S3 engine (target engine `S3`). The S3 engine reads
