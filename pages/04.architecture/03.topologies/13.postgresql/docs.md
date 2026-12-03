@@ -53,7 +53,37 @@ Measured on the Cloud18 preprod cluster with traffic on, every step through the 
 | Users and grants audit, security score | ✓ | ✗ |
 | Database and user auto-created for linked apps | ✓ | ✓ |
 
-## 4.4.14.4 Configuration
+## 4.4.14.4 A CDC feed from PostgreSQL into MariaDB (4.0.1, enterprise)
+
+Available from replication-manager 4.0.1, enterprise plugin `repl-postgresql-mariadb-cdc` (binary `replplugin-postgresql`). A MariaDB cluster receives the changes of chosen tables of a PostgreSQL cluster monitored by the same replication-manager: a migration path, or a MariaDB copy of PostgreSQL data for reporting.
+
+**How it works.** Logical decoding (`pgoutput`) through a publication and a replication slot named `repman_<destination cluster>`, never triggers on your tables. The initial load reads the snapshot the slot exports at its creation, then the stream starts at the slot's consistent point: no gap, no overlap. Inserts, updates (a change of primary key included), deletes and `TRUNCATE` are applied in their transactions; the position (an LSN) is stored in the destination with the rows (`replication_manager_schema.cdc_position`), and the slot is acknowledged only up to what MariaDB committed. A stopped, killed or restarted feed (or replication-manager) resumes from that position, nothing lost and nothing applied twice.
+
+**Set it up** on the MariaDB cluster, Settings, High Availability, CDC Feed (or the settings API):
+
+| Setting | Since | What it does |
+| ------- | ----- | ------------ |
+| `replication-plugin-feed-source-cluster` | 4.0.1 | The PostgreSQL cluster to read from; empty switches the feed off |
+| `replication-plugin-feed-enabled` | 4.0.1 | Start or stop the feed; its position and its slot are kept while stopped |
+| `replication-plugin-feed-database` | 4.0.1 | The PostgreSQL database |
+| `replication-plugin-feed-tables` | 4.0.1 | `schema.table` list (comma separated); each PostgreSQL schema becomes a MariaDB database |
+| `replication-plugin-feed-create-source-objects` | 4.0.1 | Allow the feed to create its publication and slot on the source (off by default: without it the feed says which statement to run) |
+| `replication-plugin-feed-retained-max` | 4.0.1 | MB of WAL the slot may keep on the source (10240); warning from 80%, above it the feed drops its own slot to protect the source's disk and needs a new initial load |
+
+The source needs `wal_level=logical` and a user with `REPLICATION`. Each table needs a primary key and `REPLICA IDENTITY DEFAULT` or `FULL`. Tables are created on MariaDB from the PostgreSQL description; a MariaDB table of the same name with other columns is refused, never dropped.
+
+**Types.** smallint, integer, bigint, numeric (DECIMAL), real, double, boolean (TINYINT(1)), text, varchar, char, date, time, timestamp, timestamptz (DATETIME in UTC), json and jsonb (JSON), bytea (LONGBLOB), uuid (CHAR(36)), arrays (a JSON array), enums, inet, cidr, macaddr. Any other type (interval, money, ranges, composite, time with time zone...) refuses its table at the start, with the reason in the feed's state. A value MariaDB cannot hold (NaN, infinity, a BC date) stops the feed with the table and column; a row the destination would change on load stops it too: never a silent conversion.
+
+**In the dashboard** the feed is a SLAVE row under the MariaDB master, named `<PostgreSQL master host> (postgresql-feed)`: its IO and SQL threads, its delay and its position (the LSN applied). States: CINF0040 (WAL kept by the slot and its bound, the initial load's progress), WARN0360 (a warning about the source), ERR00140 (the feed waits for a new initial load, with the reason). Its menu stops, starts, or rebuilds it (a new initial load); "Drop Slot and Publication on Source" removes only what the feed created.
+
+**A failover of the PostgreSQL cluster.** The feed follows the source cluster's new primary.
+- PostgreSQL 17: the slot is created as a failover slot. When the standbys synchronize slots (`sync_replication_slots = on`, `hot_standby_feedback = on`, `primary_slot_name`, a `dbname` in `primary_conninfo`), the promoted standby has the slot and the feed resumes from its position. Setting `synchronized_standby_slots` on the primary keeps the feed from receiving changes a standby has not received yet.
+- Before 17, or a standby that does not synchronize slots: the new primary has no slot, the feed stops with ERR00140 naming the failover, and needs a new initial load (its rebuild).
+- If the feed had applied changes that the promoted standby never received (asynchronous replication), it refuses to resume (ERR00140): those rows are on MariaDB only, a new initial load rebuilds a consistent copy.
+- After a switchover, the feed's old slot stays on the former primary (now a standby) and keeps the new slot from being synchronized there: drop it on that standby (`SELECT pg_drop_replication_slot('repman_<cluster>')`) so that the next failover keeps the feed.
+WARN0360 warns in advance when the source keeps no slot across a failover.
+
+## 4.4.14.5 Configuration
 
 ##### `replication-master-slave-pg-stream` (3.1)
 
