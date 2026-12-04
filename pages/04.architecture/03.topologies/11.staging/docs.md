@@ -109,7 +109,9 @@ its new version and starts again; the live version is never touched.
   live one until the switch. Before a build starts, replication-manager checks the free space of
   the child's data directory; when it is short, the build waits and the child shows **WARN0378**
   (the version build of the index waits for free space, with the space needed and the space free).
-  The warning clears, and the build starts, as soon as there is room.
+  The warning clears, and the build starts, as soon as there is room. The free space comes from the server
+  (`information_schema.DISKS`), else from the database jobs' report of the data directory; when
+  neither tells, a table over 1 GB is not doubled blind: the build waits with WARN0378 saying so.
 - **Reload engine** (index setting `shadow-reload-engine`, beside `target-engine`): empty, the new
   version is loaded directly in the index's target engine; set (for example `InnoDB`), it is loaded
   in that engine, which takes concurrent writes, and each partition is moved to the target engine
@@ -136,6 +138,119 @@ dashboard shows both current values under **In flight**.
 Every table the CDC moves to the S3 engine is compressed: `replication-plugin-s3-compression`
 (default `zlib`) is the `COMPRESSION_ALGORITHM` of those tables; `none` stores them uncompressed.
 It applies to the tables moved from then on; a table already in S3 keeps its compression.
+
+### Reading the source: parallel readers, one streamed SELECT, the range step
+
+A build reads its source on one consistent snapshot (REPEATABLE READ for its own sessions, whatever
+the server's default), at one GTID, the source only read.
+
+- **Parallel readers.** With `replication-plugin-threads` above 1, the source is read by that many
+  sessions at once (at most 16), all opened on one point of the binary log: replication-manager's
+  source user runs `BACKUP STAGE START` and `BACKUP STAGE BLOCK_COMMIT` (the source's commits wait
+  for a few milliseconds, never more than 5 seconds whatever happens), opens every reader's snapshot,
+  reads the GTID and ends the stage. This needs the **`BACKUP` privilege** (MariaDB 10.5 and later;
+  `RELOAD` before). The work is split by ranges of the driving table's primary key, each range read
+  whole by one reader.
+- **One streamed SELECT.** Without the privilege (the index status says so under **Source
+  readers**, with the grant to give), with a MySQL source, or with `replication-plugin-threads` 1,
+  one session reads the source: the build is then **one SELECT**, its rows read continuously, never
+  paused, cut into parts on the disk of replication-manager (the spool) while they wait for their
+  upload. On a 24-million-row test index this read 356,000 rows/s, against 193,000 by ranges.
+- **Spool limit: `replication-plugin-spool-max-gb`** (default 64, GUI **Spool Max (GB)**): the most
+  the spool may hold. Past it, or when its filesystem falls under 10% free (at least 2 GB), the
+  build stops with the reason in the index status (its version abandoned, the index serving as
+  before) and is tried again later. `0` reads that single session by ranges instead, pausing between
+  them: no spool.
+- **Range step** (index setting `range-step`, default 10000 rows): the width of a range read by a
+  parallel reader. An integer primary key is cut by arithmetic from its smallest and largest values
+  (no extra read); another key by a probe of the step's last key.
+
+### Part size: replication-plugin-restore-batch-gb
+
+A build is sent in parts cut by their size, not by a number of rows (a narrow row and a JSON
+document differ a hundred times): `replication-plugin-restore-batch-gb` (default 1, 0.01 to 4, GUI
+**Init Part Size (GB)**). Parts are spooled to disk on both sides, never held in memory; a reader
+loads at most 4 GB of parts at once. A seed's restore checkpoint takes it up to 256 MB.
+
+### Reload required
+
+A build is never resumed: a stop of the child's plugin during a build (a restart, a crash) drops the
+partial version, and the index shows **reload required** with the reason until a new version of its
+table starts (by itself when its stream is rebuilt, else with **Reload index**). The live version
+keeps serving meanwhile.
+
+## Several indexes into one table: slices (since 4.0.1)
+
+Two or more indexes (two sources, or one query split) can fill one table: each index gets a
+**slice** (index setting **Slice**, 1 to 65535, unique for that table, kept). The index fills its own
+table `<table>_s<slice>`, its rows carrying `cdc_source` = its slice, with its own stream, position
+and versions: reloading one slice never touches the others. replication-manager makes the table the
+clients read, `<table>`, over every slice:
+
+- **InnoDB, Aria, RocksDB:** a Spider table partitioned by `cdc_source`, each slice's partition
+  reading its table by name (the db tag `spider`, added with the slice).
+- **S3 and packed Aria:** the same Spider table partitioned by `cdc_source` and the period, each
+  partition reading the slice's S3 (or packed Aria) table of that period directly. The plugin that
+  rebuilds a partition repoints the shared table before it drops the table it replaced.
+- **PostgreSQL:** a view `UNION ALL` of the slices' tables (PostgreSQL appends them, each slice's
+  partitions pruned in its branch).
+
+A table of that name that is not such a front (an index filled it alone before) is never dropped:
+**WARN0379** says so, as any failure to make the front, with the reason.
+
+**Spider link passwords.** The Spider tables of a child (the fronts of sliced, S3 and packed Aria
+indexes, the parallel views) read the child's own tables through local accounts whose passwords
+replication-manager draws on the child and never shows. A link is made once and kept. To give them
+new passwords (a security rotation), use **Rotate Spider Link Passwords** in the child's analytic
+settings (`POST /api/clusters/{cluster}/replication-plugin-actions/rotate-spider-links`, grant
+cluster-replication): each front reading through a key is locked, the key made again, then the
+front flushed, so none keeps the old password.
+
+## A packed Aria index (since 4.0.1, enterprise)
+
+Target engine `aria-packed`: each period partition of the index is an Aria table packed by
+`aria_pack` (read-only, compressed), read through a Spider front of the same partitioning, as S3
+tables are, on the child's own disk. The changes wait in InnoDB delta tables (the live view
+`<table>_live` reads the front and the delta); a changed partition is rebuilt from its delta into a
+new Aria table, packed, and swapped in. A version (the first load, a reload) has every closed
+partition packed before it is switched in.
+
+- **Who packs:** `aria_pack` works on the closed table files, next to the data directory: the
+  database jobs container runs it (task **ariapack**, the official MariaDB image has the tool). The
+  child records the tables to pack in `replication_manager_schema.cdc_pack_requests`;
+  replication-manager dispatches the task; each request ends done or failed with the commands'
+  output. A rebuild round waits at most 30 minutes for its packs; a failed pack keeps the previous
+  packed table and the delta, with the reason in the index status.
+- **Partitioned indexes only** (partition column and period), the db tag `spider` on the child.
+- **Writers:** only the rebuilds write Aria, `replication-plugin-rebuild-threads` at a time
+  (default 1): parallel loads into Aria contend on its page cache.
+- **Large reads of a front** (S3, packed Aria, a shared front): replication-manager sets Spider's
+  `spider_quick_mode` to 1 on the child, so a large result is fetched page by page instead of being
+  spooled into the server's tmpdir; keep the child's tmpdir on a volume with room (a small tmpfs
+  tmpdir fills on large sorts and unions of these tables).
+
+## Parallel views of an index (since 4.0.1)
+
+An index's option **Parallel Views** lists named aggregate queries over its table, each with its
+group items (columns, or `expression AS alias`), its measures (`COUNT`, `SUM`, `MIN`, `MAX`, `AVG` of
+an expression `AS alias`; no `DISTINCT`) and an optional condition:
+
+```json
+[{"name": "by_day", "group": ["DATE(entry_d) AS dy"], "measures": ["COUNT(*) AS cnt", "SUM(amount) AS amt"]}]
+```
+
+replication-manager makes for each, in the index's schema on the child:
+
+- `v_<name>`, a view to query as any table (`SELECT * FROM v_by_day ORDER BY dy`);
+- `f_<name>()`, the function behind it: one `GROUP BY` per partition of the index, all sent at once
+  through the target's connection keys (Spider, one per DBU of the server), the partial results
+  merged exactly (sums of sums, minimum of minimums, `AVG` as a sum over a count), returned as JSON;
+- `p_<name>()`, the same as a procedure (`CALL p_by_day()`), for a result too large for one JSON
+  value (`max_allowed_packet`, about ten million rows of a few columns).
+
+The partitions' queries follow the index's partitions as they are added or dropped, and the
+objects are made again when their definition changes. A failure is **WARN0380**, with the reason;
+the index itself is untouched. Empty: no views.
 
 ## The document id of an index (since 4.0.1)
 
