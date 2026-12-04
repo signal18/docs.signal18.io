@@ -300,6 +300,21 @@ S3 provider `cloud18-dwh` of the child, set as the S3 engine's provider with the
 A **rolling restart** of the child's databases then loads the S3 engine with it. The answer names
 the bucket and what was made, never a key.
 
+**How an S3 index is laid out (since 4.0.1).** An S3 index is partitioned (its partition column and
+period are required). Each partition is its own S3 table, `<index table>_<partition>`, and the index
+table itself is a **Spider** table of the same partitioning that reads them, so a query reads one
+table and only the partitions its `WHERE` selects. The changes wait in InnoDB delta tables; a changed
+partition is rebuilt into a new S3 table and swapped in with `RENAME TABLE`, never with
+`EXCHANGE PARTITION`: MariaDB 12.3's S3 engine crashed the server when a partitioned S3 table was
+opened during an exchange. `<index table>_live` shows the S3 rows and the waiting changes together.
+
+The child therefore needs the **`spider` database tag** besides `s3` (the engines bundle fetches
+Spider of the server's release; a restart loads it): without it the index is refused with that
+reason. replication-manager makes a local, read-only account and a Spider server for the schema
+(its password drawn once, kept only by the database, never shown). Keep
+`spider_direct_aggregate` **off** on such a child: MariaDB 12.3.4's Spider returns 0 for `SUM`,
+`MIN` or `MAX` over an exact primary-key lookup when it is on.
+
 ## Reseeding a staging or a child cluster from its parent (since 3.1.45)
 
 **Bootstrap Staging From Parent** (API `POST /api/clusters/{staging}/actions/staging-reseed-from-parent`)
