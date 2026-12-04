@@ -224,10 +224,10 @@ partition packed before it is switched in.
 - **Partitioned indexes only** (partition column and period), the db tag `spider` on the child.
 - **Writers:** only the rebuilds write Aria, `replication-plugin-rebuild-threads` at a time
   (default 1): parallel loads into Aria contend on its page cache.
-- **Large reads of a front** (S3, packed Aria, a shared front): replication-manager sets Spider's
-  `spider_quick_mode` to 1 on the child, so a large result is fetched page by page instead of being
-  spooled into the server's tmpdir; keep the child's tmpdir on a volume with room (a small tmpfs
-  tmpdir fills on large sorts and unions of these tables).
+- **Large reads of a front** (S3, packed Aria, a shared front): Spider spools a large result into a
+  temporary table in the server's tmpdir (`spider_quick_mode` 3, the spider tag's value). Keep the
+  child's tmpdir on its data volume, the default (`./.system/tmp`); the `notmpdisk` tag and
+  `prov-db-docker-tmpfs-size` put it on a memory tmpfs, which a full read of a large front fills.
 
 ## Parallel views of an index (since 4.0.1)
 
