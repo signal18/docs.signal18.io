@@ -69,6 +69,22 @@ of the parent's binlog, its own position, its own initial load. A slow or failin
 delays another one, and the indexes load in parallel. The cost is one binlog reader on the parent
 per index.
 
+### An index is not replicated, a copy is
+
+- **An index** (index mode: a query, the denormalized table) is a stream written into one server,
+  never replicated: its rows are written with `sql_log_bin=0`, so they never reach the child's
+  binary logs nor its replicas. Each server that keeps the index does so through its own link, with
+  its own reader and its own position. The link's account on the child needs `SUPER` or
+  `BINLOG ADMIN` (to set `sql_log_bin`).
+- **A copy** (table or full mode: the source's tables as they are, the rules of a child, a
+  PostgreSQL source copied into MariaDB) is written with the binary log on: the child's replicas
+  follow it by their own replication. Into PostgreSQL, the copy is written to the WAL as any write,
+  and the standbys follow it.
+- A link carries one of the two, never both: a hand-written link that mixes a copy and an index is
+  refused at its start, with the reason. replication-manager writes each index its own link.
+- A DuckDB index is always written out of the binary log (the engine refuses row events): its child
+  has one server.
+
 Each index has its own **merge interval** (the index settings, **Merge interval**, 0 to 86400
 seconds): 0 applies each change at once; more collects the changes in a staging table merged into
 the index every this many seconds. The merge interval
