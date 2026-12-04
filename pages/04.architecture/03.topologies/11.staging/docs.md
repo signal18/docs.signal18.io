@@ -130,16 +130,23 @@ dropped or aborted with its reason.
 
 ### Primary-key order of an InnoDB index: replication-plugin-load-pk-order
 
-A build loads each partition with several writers at once, which leaves an InnoDB table's pages
-out of primary-key order on disk: a scan that reads from disk then reads them one by one, without
-InnoDB's read-ahead (measured: 16.2 s for a cold scan of a 7.4-million-row partition, 2.85 s once
-the partition was rebuilt). With `replication-plugin-load-pk-order` (default `true`, GUI **Analytic
-Child**, **Load In Primary Key Order**), each partition of an InnoDB version is rebuilt in
-primary-key order (`ALTER TABLE ... FORCE`, `replication-plugin-threads` partitions at once) before
-it joins the version; an index without partitions has its table rebuilt once loaded. The index
-status shows the time spent under **pk order rebuild**. Other engines are not rebuilt: RocksDB keeps
-its rows in key order itself, an Aria or S3 table is read in file order whatever its key order, and
-ColumnStore and DuckDB are columnar. `false` joins the partitions as loaded.
+A table whose pages are out of primary-key order on disk is slow to scan from disk: InnoDB reads
+its pages one by one, without read-ahead (measured: 16.2 s for a cold scan of a 7.4-million-row
+partition, 2.85 s once the partition was rebuilt). A build therefore loads each partition in
+primary-key order: the source is read range by range in the order of the index's driving key,
+whatever the plan of its join, and each partition's table has one writer at a time, its rows
+written in that order (the build's writers work on different partitions). This costs nothing on
+the build's time: on a 24-million-row test index the build took the same time, and a cold scan of
+a partition went from 0.78 s to 0.43 s.
+
+- `replication-plugin-load-pk-order` (default `true`, GUI **Analytic Child**, **Load In Primary
+  Key Order**): `false` lets several writers load one partition at once, as before.
+- `replication-plugin-load-pk-rebuild` (default `false`, GUI **Rebuild In Primary Key Order**):
+  also rebuilds each InnoDB partition table (`ALTER TABLE ... FORCE`, `replication-plugin-threads`
+  at once) before it joins the version, for a fully compact table. It writes the whole version a
+  second time: on slow disks it took longer than the load itself. The index status shows its time
+  under **pk order rebuild**. Other engines are never rebuilt (RocksDB keeps its rows in key order
+  itself, an Aria or S3 table is read in file order, ColumnStore and DuckDB are columnar).
 
 ### Load concurrency: replication-plugin-threads-max
 
