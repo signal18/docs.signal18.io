@@ -71,6 +71,13 @@ Without the two tags the server keeps InnoDB at 45%. A cluster whose
 their own sizing until the shares are added. ColumnStore's part is applied to `Columnstore.xml`
 at each start of the server.
 
+**The Aria page cache floor** (4.0.1): Aria holds every internal on-disk temporary table, the one
+a large `GROUP BY` or `DISTINCT` goes on in once it outgrows `tmp_table_size`. Whatever the `aria`
+share, `aria_pagecache_buffer_size` is never below max(2 x `tmp_table_size`, 1 GB), capped at 25%
+of `prov-db-memory` (a power of two), so such a query does not crawl through a page cache of a few
+hundred MB (measured: a 21-million-group aggregation took 4000 s with 128 MB, about 400 s with
+enough cache). A larger `aria` share is kept; replication-manager logs when the floor applies.
+
 **TidesDB** (tag `tidesdb`, since 3.1.44): the tag deploys `engine_tidesdb.cnf`, which loads the
 TideSQL plugin (`ha_tidesdb.so`, with `plugin-maturity=beta`, which it requires) and sizes it
 from the plan:

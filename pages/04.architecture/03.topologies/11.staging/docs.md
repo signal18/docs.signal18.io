@@ -123,6 +123,24 @@ The child's dashboard shows, for each index, its versions (the current one, the 
 with its progress, the previous one kept for a rollback), the wait for space, and the last version
 dropped or aborted with its reason.
 
+- **Tables gone from the child:** when the child lost the index's tables (it was reprovisioned),
+  **Reload index** builds the index from scratch (its position and its work tables reset, its
+  definition kept), as a removal and a new put of the index would; replication-manager logs which
+  tables were missing.
+
+### Primary-key order of an InnoDB index: replication-plugin-load-pk-order
+
+A build loads each partition with several writers at once, which leaves an InnoDB table's pages
+out of primary-key order on disk: a scan that reads from disk then reads them one by one, without
+InnoDB's read-ahead (measured: 16.2 s for a cold scan of a 7.4-million-row partition, 2.85 s once
+the partition was rebuilt). With `replication-plugin-load-pk-order` (default `true`, GUI **Analytic
+Child**, **Load In Primary Key Order**), each partition of an InnoDB version is rebuilt in
+primary-key order (`ALTER TABLE ... FORCE`, `replication-plugin-threads` partitions at once) before
+it joins the version; an index without partitions has its table rebuilt once loaded. The index
+status shows the time spent under **pk order rebuild**. Other engines are not rebuilt: RocksDB keeps
+its rows in key order itself, an Aria or S3 table is read in file order whatever its key order, and
+ColumnStore and DuckDB are columnar. `false` joins the partitions as loaded.
+
 ### Load concurrency: replication-plugin-threads-max
 
 A reload is loaded by several writers at once, and the stream between the parent and the child is
