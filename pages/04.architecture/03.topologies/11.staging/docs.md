@@ -96,6 +96,47 @@ changes as they come. Left empty, an index takes
 the child's **Merge Interval**, the default of its indexes. The child's dashboard shows, for each
 index, its merge interval, its last and next merge, and what is waiting.
 
+## Reloading an index: versions (since 4.0.1)
+
+Every build of an index (its first load, a **Reload index**, the reseed of its child) loads a new
+**version** of its table beside the one that serves. The live index keeps answering queries and
+keeps receiving the changes of its source during the whole reload; once the new version has caught
+up with the live one, it is switched in by one `RENAME TABLE` (all the tables of the index at once),
+and the old version is dropped after the next change applied. A failed or interrupted reload drops
+its new version and starts again; the live version is never touched.
+
+- **Double disk during a reload.** The new version is a full second copy of the index beside the
+  live one until the switch. Before a build starts, replication-manager checks the free space of
+  the child's data directory; when it is short, the build waits and the child shows **WARN0378**
+  (the version build of the index waits for free space, with the space needed and the space free).
+  The warning clears, and the build starts, as soon as there is room.
+- **Reload engine** (index setting `shadow-reload-engine`, beside `target-engine`): empty, the new
+  version is loaded directly in the index's target engine; set (for example `InnoDB`), it is loaded
+  in that engine, which takes concurrent writes, and each partition is moved to the target engine
+  (`ALTER TABLE ... ENGINE=`) before the switch.
+- **Off-switch:** `replication-plugin-reload-shadow = false` reloads in place, as before versions:
+  the table is emptied, then filled again, and does not answer completely meanwhile.
+
+The child's dashboard shows, for each index, its versions (the current one, the one being built
+with its progress, the previous one kept for a rollback), the wait for space, and the last version
+dropped or aborted with its reason.
+
+### Load concurrency: replication-plugin-threads-max
+
+A reload is loaded by several writers at once, and the stream between the parent and the child is
+uploaded by several uploads at once. Both counts tune themselves: they start at
+`replication-plugin-threads` (default 2), rise while the rows applied per second (the reader) or the
+bytes uploaded per second (the publisher) keep rising, and step back when they stop rising.
+`replication-plugin-threads-max` caps both (default 0: four times `replication-plugin-threads`, at
+most 64); `1` switches the publisher's concurrent uploads off (one upload at a time, as before). The
+dashboard shows both current values under **In flight**.
+
+### Compression of S3 tables: replication-plugin-s3-compression
+
+Every table the CDC moves to the S3 engine is compressed: `replication-plugin-s3-compression`
+(default `zlib`) is the `COMPRESSION_ALGORITHM` of those tables; `none` stores them uncompressed.
+It applies to the tables moved from then on; a table already in S3 keeps its compression.
+
 ## The document id of an index (since 4.0.1)
 
 Every index created from 4.0.1 on carries a **document id**: a 64-bit number per row, computed from
