@@ -380,6 +380,20 @@ shown under that app in the servers table, as a SLAVE Idx row under the app's MA
 index is an index of a query, with its document id on, not partitioned, and applied at once (no
 merge interval).
 
+On Manticore, the index is written into several real-time tables, `<slave table>_s0` to
+`<slave table>_s<n-1>`, each row in the one of its document id (id modulo n), under a distributed
+table named `<slave table>`: the application queries that one, which searches the real-time tables
+in parallel and merges their results (counts and sums exact). The writers fill the tables in
+parallel: one real-time table took them nearly one at a time. Two cluster settings, GUI **Analytic
+Child**, applied at the index's next initial load or reload:
+
+- **Manticore Tables** (`replication-plugin-manticore-shards`): the number of real-time tables; 0
+  (default) is `replication-plugin-threads`, 1 is one real-time table named `<slave table>` (no
+  distributed table).
+- **Manticore RAM Chunk** (`replication-plugin-manticore-rt-mem-limit`, MB): each table's
+  `rt_mem_limit`; 0 (default) is a quarter of the app's memory over its tables (one table: 1/32 of
+  it), 128 MB to 2 GB.
+
 On Valkey and Memcached, each row of the index is one key, `<slave table>:<document id>`, its
 value the row as JSON, for example `sales:4711` holding `{"ol_o_id":12,"ol_number":3,"i_name":"pen","amount":2.5}`.
 A deleted row deletes its key. The document id is the one of every engine (above): a single
