@@ -269,6 +269,13 @@ partition packed before it is switched in.
   `aria_pagecache_segments` 16 (one Aria page cache segment per writer), `aria_sort_buffer_size`
   64 MB, as cluster preserved variables. One Aria table never takes two writers at once, whatever its row format and
   `concurrent_insert`; separate tables do not add up past a few writers on one server.
+- **Deadlines of long statements** (since 4.0.1, GUI **Analytic Child**): a pack or convert ALTER, a
+  partition's rebuild and a load table's rebuild run up to `replication-plugin-ddl-timeout`
+  seconds (**DDL Timeout**, default 0: 30 min a rebuild, 10 min a load table's preparation); a
+  version's switch (its RENAME or EXCHANGE, waiting for the readers' metadata locks) waits up to
+  `replication-plugin-switch-timeout` seconds (**Switch Timeout**, default 0: 600). A statement past
+  its deadline fails and is tried again; raise them on slow disks. Each connection to the target is
+  attempted for 30 s at most (dial, handshake), then opened again.
 - **Large reads of a front** (S3, packed Aria, a shared front): Spider spools a large result into a
   temporary table in the server's tmpdir (`spider_quick_mode` 3, the spider tag's value). Keep the
   child's tmpdir on its data volume, the default (`./.system/tmp`); the `notmpdisk` tag and
