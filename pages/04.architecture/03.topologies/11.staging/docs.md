@@ -441,6 +441,7 @@ that reason).
 | The PostgreSQL feed (a PostgreSQL source into MariaDB) | enterprise |
 | Kafka | enterprise |
 | Valkey (Redis) | enterprise |
+| ClickHouse | enterprise |
 | format `json` (and `columns`) | free |
 | formats `msgpack`, `avro` | enterprise |
 
@@ -491,6 +492,60 @@ Two index settings, the same for every destination, decide what is stored:
   columns (or one `value` column with the encoded event); each checkpoint's rows are written once, in one
   transaction. Both need InnoDB (or Aria, RocksDB, TidesDB, PostgreSQL).
 - **Valkey `columns`**: each document is a hash, one field per column (a NULL column has no field).
+
+## An index into ClickHouse (since 4.0.1, enterprise)
+
+A ClickHouse app of the child cluster can hold an index of a query or a copy of tables, kept up to date
+from the parent's binlog like any other index. It is an **enterprise** plugin
+(`repl-mariadb-clickhouse-cdc`).
+
+**Set up.** Add an app from the `clickhouse` template (the official ClickHouse server image, one node on a
+failover volume; the password of its `default` user, `CLICKHOUSE_PASSWORD`, is generated for the app and
+used by replication-manager, never shown in a log). Then add an index with **Target engine** `clickhouse` and
+**Target app** the app. Unlike the other apps, a ClickHouse index takes a **partition column and period**
+(day, week, month, year, or a range of ids) and the **table mode** (tables copied as they are); its
+document id is optional. **Slave schema** is the ClickHouse database, **Slave table** the table.
+
+**The table.** replication-manager creates it from the query's columns, in their order, as a
+`ReplacingMergeTree` keyed (`ORDER BY`) on the index's primary key (the keys of its source tables, then its
+partition column), `PARTITION BY` the partition rule (`toYYYYMMDD(col)` for a day, `toYYYYMM(col)` for a
+month...). DECIMAL columns stay exact (`Decimal(P,S)`), dates are `Date32`, datetimes `DateTime64` in UTC
+(the value kept as MariaDB shows it), strings `String`. Two columns are added:
+`replication_manager_version` (the newest version of a row wins) and `replication_manager_deleted`.
+
+**Reading it exactly: `FINAL`.** A change is written as a new version of its row, a delete as a deleted
+version; ClickHouse merges them in the background. Query with `FINAL` to read each row once, in its last
+version, deleted rows left out:
+
+```sql
+SELECT toDate(entry_d) AS day, count(), sum(amount)
+FROM analytics.sales FINAL
+GROUP BY day ORDER BY day
+SETTINGS output_format_decimal_trailing_zeros = 1  -- decimals printed as MariaDB prints them
+```
+
+Without `FINAL`, a row changed recently can be counted twice until its parts are merged. A partition
+that has not changed for an hour is merged into one part and its deleted rows are removed, so `FINAL` stays
+cheap on the past.
+
+**Joined tables.** When a joined row changes (a customer's region), every row of the index it reaches is
+found in ClickHouse and written again with its new values; a row that no longer matches the join is
+deleted.
+
+**Reload.** **Reload index** builds a new version of the table beside the one that serves, while the
+serving table keeps receiving the changes; once the new version has caught up it is swapped in at once
+(`EXCHANGE TABLES`), the old one dropped after a short rollback window. A reload needs room for a second
+copy on the app's disk (it waits otherwise, saying how much it needs). The app shows its indexes as SLAVE
+rows, for example `db1.dev (clickhouse-cdc)`.
+
+**Measured on a test child** (24 million rows of 16 columns, 61 day partitions, the app at 4 cores and
+8 GB): a full build took about 1 minute 35 seconds from the start of the source read to the switch (the
+rows written into ClickHouse in 39 seconds), and the index takes 1.2 GB on disk against 5.0 GB for the
+same index in InnoDB. Every aggregate checked (per day, per warehouse and district, per item, per region,
+the totals) was identical line by line to the same index in InnoDB, after live inserts, updates, deletes
+and changes of a joined table, and after a reload run while the source kept changing.
+
+Not available yet on a ClickHouse index: **Partition purge after days** (refused).
 
 ## The S3 engine of a child on the Cloud18 storage (since 4.0.1)
 
