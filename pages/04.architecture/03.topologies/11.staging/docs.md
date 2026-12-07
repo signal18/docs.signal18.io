@@ -260,9 +260,14 @@ partition packed before it is switched in.
   Aria tables, one LOAD DATA per partition, the partitions at once (since 4.0.1, plugin setting
   `archive-load-direct`, default `true`; off, the rows go through the InnoDB delta tables and each
   partition is filled by one INSERT ... SELECT at the end), then each closed partition is packed
-  where it is. A version's partitions are packed up to 4 at once (`replication-plugin-threads`, at
-  most 4); the later rebuilds of the live index write Aria `replication-plugin-rebuild-threads` at a
-  time (default 1). One Aria table never takes two writers at once, whatever its row format and
+  where it is. A version's partitions are packed (packed Aria) or published (S3, before the version is
+  switched in) `replication-plugin-pack-threads` at once (since 4.0.1, GUI **Analytic Child**,
+  **Pack Threads**, default 0: `replication-plugin-threads`); the later rebuilds of the live index
+  write Aria `replication-plugin-rebuild-threads` at a time (default 1). Each pack writer takes an
+  Aria sort buffer (`aria_sort_buffer_size`) beside the global buffers: the memory check
+  (WARN0322) counts them. For a build on a 16 GB child: InnoDB 8 GB, Aria 4 GB,
+  `aria_pagecache_segments` 16 (one Aria page cache segment per writer), `aria_sort_buffer_size`
+  64 MB, as cluster preserved variables. One Aria table never takes two writers at once, whatever its row format and
   `concurrent_insert`; separate tables do not add up past a few writers on one server.
 - **Large reads of a front** (S3, packed Aria, a shared front): Spider spools a large result into a
   temporary table in the server's tmpdir (`spider_quick_mode` 3, the spider tag's value). Keep the
