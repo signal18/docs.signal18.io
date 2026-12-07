@@ -297,7 +297,7 @@ After migration, the `preserved_variables.cnf` takes priority and the legacy key
 On every config refresh cycle:
 
 1. **Load per-server** `01_preserved.cnf` → mark variables as `PreservedSource: "server-specific"` (Priority 1)
-2. **Load cluster-wide** `preserved_variables.cnf` → apply only to variables NOT already set by per-server (Priority 2). Check server exclusions.
+2. **Load cluster-wide** `preserved_variables.cnf` → apply only to variables NOT already set by per-server (Priority 2). Check server exclusions. Since 4.0.1 a cluster-wide value also wins over a value the server agreed or accepted (`03_agreed.cnf`, an auto-agree), at every refresh and before each write of `01_preserved.cnf`, where it is always written (`# preserved:cluster-level`), even when the configurator gives the same value; `loose_x` in the cluster file is the variable `x`. When the database does not know the variable (its config check marked it unknown, a preserved line would stop it at its restart), the value is not applied and **WARN0381** names the variable, the server and the value that holds it.
 3. **Load legacy** `prov-db-config-preserve-vars` → apply only to variables NOT already set by either of the above (Priority 3)
 4. **Write delta** `02_delta.cnf` → all remaining differences (not preserved, not accepted, not dropped)
 
