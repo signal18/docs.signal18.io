@@ -280,6 +280,12 @@ the docker runtime `prov-app-docker-runtime`, set by the administrator of the in
 on a Cloud18 instance and the node's default runtime otherwise; `none` turns it off. The runtime
 must be registered on every node that runs apps.
 
+The sandbox is for **front apps**: a client's web or application code, sized in APU. A database
+or storage product sized in DBU (its template sets `app-stateful`: ClickHouse, Manticore,
+Elasticsearch, RustFS, PostgreSQL, Kafka...) always runs under the node's default runtime: its
+image and command come from the template, and under the sandbox it ran several times slower
+(since 4.0.1). A running app takes the new runtime when it is provisioned again.
+
 Some apps are not clients' apps: an application of the instance itself, its own code, that is
 too slow under the sandbox. The administrator can **trust** such an app: its containers then run
 under the node's default runtime, every other app stays in the sandbox.
