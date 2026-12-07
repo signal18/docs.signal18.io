@@ -186,6 +186,15 @@ the server's default), at one GTID, the source only read.
   build stops with the reason in the index status (its version abandoned, the index serving as
   before) and is tried again later. `0` reads that single session by ranges instead, pausing between
   them: no spool.
+- **Lanes: `replication-plugin-init-lanes`** (default `true`, GUI **Analytic Child**, **Read The
+  Init In Lanes**, since 4.0.1): with parallel readers, the build reads lanes of the driving table's
+  key at once, each lane in key order: one lane per partition of the index when it is partitioned
+  by that key's leading column (a warehouse range), else as many equal spans of the key as readers.
+  A part of the build then holds the rows of several partitions, and the child writes them at once,
+  one session per partition. Off, the key is read in order: on an index partitioned by its key,
+  the child then writes one or two partitions at a time. The index status shows the lanes of the
+  last build beside its source readers. The key must lead with an integer column; otherwise one
+  lane.
 - **Range step** (index setting `range-step`, default 10000 rows): the width of a range read by a
   parallel reader. An integer primary key is cut by arithmetic from its smallest and largest values
   (no extra read); another key by a probe of the step's last key.
@@ -247,8 +256,14 @@ partition packed before it is switched in.
   output. A rebuild round waits at most 30 minutes for its packs; a failed pack keeps the previous
   packed table and the delta, with the reason in the index status.
 - **Partitioned indexes only** (partition column and period), the db tag `spider` on the child.
-- **Writers:** only the rebuilds write Aria, `replication-plugin-rebuild-threads` at a time
-  (default 1): parallel loads into Aria contend on its page cache.
+- **Writers:** a new version (the first load, a reload) is loaded straight into its partitions'
+  Aria tables, one LOAD DATA per partition, the partitions at once (since 4.0.1, plugin setting
+  `archive-load-direct`, default `true`; off, the rows go through the InnoDB delta tables and each
+  partition is filled by one INSERT ... SELECT at the end), then each closed partition is packed
+  where it is. A version's partitions are packed up to 4 at once (`replication-plugin-threads`, at
+  most 4); the later rebuilds of the live index write Aria `replication-plugin-rebuild-threads` at a
+  time (default 1). One Aria table never takes two writers at once, whatever its row format and
+  `concurrent_insert`; separate tables do not add up past a few writers on one server.
 - **Large reads of a front** (S3, packed Aria, a shared front): Spider spools a large result into a
   temporary table in the server's tmpdir (`spider_quick_mode` 3, the spider tag's value). Keep the
   child's tmpdir on its data volume, the default (`./.system/tmp`); the `notmpdisk` tag and
