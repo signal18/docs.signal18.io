@@ -377,22 +377,24 @@ a search index in a **Manticore** app, or a cache in a **Valkey** (Redis) or **M
 In the index settings, set **Target engine** to `manticore`, `valkey` or `memcached`, and
 **Target app** to the app's name (template `manticore`, `valkey` or `memcached`). The index is then
 shown under that app in the servers table, as a SLAVE Idx row under the app's MASTER row. Such an
-index is an index of a query, with its document id on, not partitioned, and applied at once (no
-merge interval).
+index is an index of a query, with its document id on, applied at once (no merge interval), and
+partitioned only on Manticore (below).
 
-On Manticore, the index is written into several real-time tables, `<slave table>_s0` to
-`<slave table>_s<n-1>`, each row in the one of its document id (id modulo n), under a distributed
-table named `<slave table>`: the application queries that one, which searches the real-time tables
-in parallel and merges their results (counts and sums exact). The writers fill the tables in
-parallel: one real-time table took them nearly one at a time. Two cluster settings, GUI **Analytic
-Child**, applied at the index's next initial load or reload:
+On Manticore, an index with a partitioning (**Partition column** and **Partition period**, for
+example a width of 25 on a warehouse id) is written into one real-time table per partition,
+`<slave table>_<partition>` (`sales_p00000000000025` holds warehouses 25 to 49), under a distributed
+table named `<slave table>`: the application queries that one, which searches the partitions'
+tables in parallel and merges their results (counts and sums exact). The partitions are written in
+parallel: one real-time table took the writers nearly one at a time. A new partition adds its
+table to the distributed one. Two cluster settings, GUI **Analytic Child**, applied at the index's
+next initial load or reload:
 
-- **Manticore Tables** (`replication-plugin-manticore-shards`): the number of real-time tables; 0
-  (default) is `replication-plugin-threads`, 1 is one real-time table named `<slave table>` (no
-  distributed table).
+- **Manticore Table Per Partition** (`replication-plugin-manticore-per-partition`, on by default):
+  off, one real-time table named `<slave table>` (no distributed table), as for an index without a
+  partitioning.
 - **Manticore RAM Chunk** (`replication-plugin-manticore-rt-mem-limit`, MB): each table's
-  `rt_mem_limit`; 0 (default) is a quarter of the app's memory over its tables (one table: 1/32 of
-  it), 128 MB to 2 GB.
+  `rt_mem_limit`; 0 (default) is a quarter of the app's memory over its partitions (one table: 1/32
+  of it), 128 MB to 2 GB.
 
 On Valkey and Memcached, each row of the index is one key, `<slave table>:<document id>`, its
 value the row as JSON, for example `sales:4711` holding `{"ol_o_id":12,"ol_number":3,"i_name":"pen","amount":2.5}`.
