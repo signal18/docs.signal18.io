@@ -386,12 +386,14 @@ example a width of 25 on a warehouse id) is written into one real-time table per
 table named `<slave table>`: the application queries that one, which searches the partitions'
 tables in parallel and merges their results (counts and sums exact). The partitions are written in
 parallel: one real-time table took the writers nearly one at a time. A new partition adds its
-table to the distributed one. Two cluster settings, GUI **Analytic Child**, applied at the index's
+table to the distributed one. A reload builds the new version beside the live index, in its own
+tables under `<slave table>_<version id>`, while the live index keeps serving and following the
+changes; once caught up, the distributed table `<slave table>` switches to the new tables in one
+statement (it never shows an empty or missing index), and the old tables are dropped later. Two cluster settings, GUI **Analytic Child**, applied at the index's
 next initial load or reload:
 
 - **Manticore Table Per Partition** (`replication-plugin-manticore-per-partition`, on by default):
-  off, one real-time table named `<slave table>` (no distributed table), as for an index without a
-  partitioning.
+  off, one real-time table under the distributed table, as for an index without a partitioning.
 - **Manticore RAM Chunk** (`replication-plugin-manticore-rt-mem-limit`, MB): each table's
   `rt_mem_limit`; 0 (default) is a quarter of the app's memory over its partitions (one table: 1/32
   of it), 128 MB to 2 GB.
