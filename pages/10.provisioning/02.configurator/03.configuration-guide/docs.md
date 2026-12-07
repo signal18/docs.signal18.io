@@ -51,8 +51,9 @@ InnoDB's 45% end in an OOM. The `columnstore` and `duckdb` shares size them:
 - a share counts only when the engine is loaded (tag `mcs`, tag `duckdb`), and is taken from the
   `innodb` share, which never goes below 10% (shares that would take it lower are scaled down
   together): the total, `fscache` included, does not change;
-- ColumnStore: two thirds of its share for its block cache, one third for joins and aggregations
-  (also each session's limit before a disk join, `columnstore_um_mem_limit`);
+- ColumnStore: one third of its share for its block cache, two thirds for joins and aggregations
+  (also each session's limit before a disk join, `columnstore_um_mem_limit`), unless sized in MB
+  (below);
 - DuckDB: its whole share is `duckdb_memory_limit`, and `duckdb_max_threads` is
   `prov-db-cpu-cores`.
 
@@ -61,8 +62,8 @@ Example, `prov-db-memory` 16 GB with the default shares and the tags `mcs,duckdb
 | | Share | Size |
 | --- | --- | --- |
 | InnoDB buffer pool | 15% (45 - 20 - 10) | 2432 MB |
-| ColumnStore block cache | 2/3 of 20% | 2048 MB |
-| ColumnStore joins and aggregations | 1/3 of 20% | 1024 MB |
+| ColumnStore block cache | 1/3 of 20% | 1024 MB |
+| ColumnStore joins and aggregations | 2/3 of 20% | 2048 MB |
 | DuckDB | 10% | 1536 MB |
 | File system cache | 20% | not allocated |
 
@@ -70,6 +71,18 @@ Without the two tags the server keeps InnoDB at 45%. A cluster whose
 `prov-db-memory-shared-pct` was set before these shares existed has neither: the engines keep
 their own sizing until the shares are added. ColumnStore's part is applied to `Columnstore.xml`
 at each start of the server.
+
+**ColumnStore memory in MB** (4.0.1): `prov-db-columnstore-block-cache-mb` sets the block cache
+(`NumBlocksPct` in `Columnstore.xml`) and `prov-db-columnstore-um-mem-mb` the join and aggregation
+memory (`TotalUmMemory` and `columnstore_um_mem_limit`), in MB, in place of their part of the
+`columnstore` share; 0 (the default) keeps the share's split. Use them to give ColumnStore a
+profile the split cannot, e.g. on a 16 GB server a 10 GB block cache and 4 GB for joins. They
+count only with the `mcs` tag, apply at the next restart of the server, and are set in the GUI
+(cluster configuration, orchestrator database settings) or through
+`/api/clusters/{name}/settings/actions/set/prov-db-columnstore-block-cache-mb/10240`. The
+`columnstore` share is still taken from InnoDB's: set it to 1 when both sizes are given. The
+server's memory check counts both: when the global buffers, ColumnStore included, reach
+`prov-db-memory`, the server shows WARN0322.
 
 **The Aria page cache floor** (4.0.1): Aria holds every internal on-disk temporary table, the one
 a large `GROUP BY` or `DISTINCT` goes on in once it outgrows `tmp_table_size`. Whatever the `aria`
