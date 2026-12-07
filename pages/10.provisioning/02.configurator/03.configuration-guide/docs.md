@@ -84,6 +84,15 @@ count only with the `mcs` tag, apply at the next restart of the server, and are 
 server's memory check counts both: when the global buffers, ColumnStore included, reach
 `prov-db-memory`, the server shows WARN0322.
 
+**ColumnStore on disk** (4.0.1): `prov-db-columnstore-disk-aggregation` and
+`prov-db-columnstore-disk-join` (both on by default) let an aggregation or a join larger than the
+join and aggregation memory go on in temporary files under `/var/lib/columnstore/tmp`, on the
+ColumnStore volume, instead of waiting for memory or failing with MCS-2001 ("Join or subselect
+exceeds memory limit"). ColumnStore's own default is off for both. Turn a switch off to keep
+ColumnStore's behaviour; applied at the next restart of the server. Note: when a query is killed
+while ColumnStore is short of memory, ColumnStore may keep that memory, and every following
+query fails with MCS-2001 until the server restarts.
+
 **The Aria page cache floor** (4.0.1): Aria holds every internal on-disk temporary table, the one
 a large `GROUP BY` or `DISTINCT` goes on in once it outgrows `tmp_table_size`. Whatever the `aria`
 share, `aria_pagecache_buffer_size` is never below max(2 x `tmp_table_size`, 1 GB), capped at 25%
