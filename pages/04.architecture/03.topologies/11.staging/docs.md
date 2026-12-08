@@ -148,6 +148,32 @@ a partition went from 0.78 s to 0.43 s.
   under **pk order rebuild**. Other engines are never rebuilt (RocksDB keeps its rows in key order
   itself, an Aria or S3 table is read in file order, ColumnStore and DuckDB are columnar).
 
+### Primary key only on the target: replication-plugin-index-pk-only
+
+An index that joins tables (sales with their customers and items) used to get, on the child, one
+extra key per joined table besides its primary key: when a customer changed, the child was
+searched by that customer to find the rows to rewrite. On a large index those keys are most of
+what each row costs to write.
+
+With `replication-plugin-index-pk-only` on (default `true`, GUI **Analytic Child**, **Index Target
+Primary Key Only**), a new index table gets its primary key only. When a customer changes (renamed,
+deleted), the rows it reaches are found on the source, through the index's first table: the sales
+that reference that customer, read by their foreign key column. The child receives them as deletes
+by primary key, followed by the rewritten rows. It is never searched by another key.
+
+- **What the source needs:** an index of the first table of the query on each joined table's
+  foreign key column(s) (for example `sales(customer_id)`), and every joined table joined to that
+  first table by an inner-join equality on its key (`JOIN customers c ON c.id = s.customer_id`).
+  An index that does not fit (a `LEFT JOIN`, a table joined through another one, a foreign key
+  without an index on the source) keeps one key per joined table as before: the index details show
+  **Target keys** with the reason.
+- **Every destination** takes it: InnoDB, RocksDB, Aria, ColumnStore, DuckDB, the S3 engine and
+  stream, PostgreSQL, Manticore, Valkey, Memcached, Elasticsearch, Kafka, RabbitMQ.
+- **Existing tables are not changed:** a table keeps its keys until its next reload, whose new
+  version is made with the setting. After turning the setting off, reload the indexes made with
+  their primary key only, or their dimension changes search unindexed columns.
+- Recommended on for analytic indexes. Off, every index keeps one key per joined table.
+
 ### Load concurrency: replication-plugin-threads-max
 
 A reload is loaded by several writers at once, and the stream between the parent and the child is
