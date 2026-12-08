@@ -407,7 +407,6 @@ analytic defaults, which you may drop:
 | manticore | `notextsearch` | strings as attributes only, no full-text field |
 | manticore | `nofastfetch` | no docstore copy of the columnar attributes (most of the `.spds` size) |
 | manticore | `compression` | docstore compressed with lz4hc |
-| elasticsearch | `nosource` | the document is not stored, rebuilt from doc values (synthetic `_source`) |
 | elasticsearch | `keywordonly` | strings as `keyword` only |
 | elasticsearch | `noindexnumerics` | numbers not indexed (doc values kept), except the partition and key columns |
 | elasticsearch | `bestcompression` | `best_compression` codec |
