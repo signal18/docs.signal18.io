@@ -350,3 +350,32 @@ template (`rdbms/<flavor>`, `proxy/<type>`), their monitor, their plan (the clus
 size and its DBU for a database, `prov-proxy-*` and its APU for a proxy, with the units consumed),
 the cluster defaults they inherit and what they override (today, their agent). They keep their own
 pages and actions. API: `GET /api/clusters/{cluster}/topology/derived-apps`.
+
+## 10.6.10 Engines sized from the app plan: the configurator (4.0.1)
+
+An app whose template sets `prov-app-configurator = "<engine>"` gets its engine's configuration
+files written from its **plan** (its memory and cores) each time it starts: a resize followed by a
+restart applies the new size. Engines and what they size:
+
+| Engine | File | Sized |
+|---|---|---|
+| `php` | php-fpm pool, php.ini | workers, opcache, memory_limit |
+| `postgres` | conf.d | shared buffers, connections, vacuum (the database plan when the app is a server of the cluster) |
+| `manticore` | manticore.conf | searchd threads and caches |
+| `clickhouse` | config.d, users.d | server memory limit (85%), mark, uncompressed and query caches, a query's memory (60%) and threads, spill to disk |
+| `elasticsearch` | jvm.options.d | JVM heap: half the memory, at most 31 GB |
+| `kafka` | an environment file | broker heap (a third, at most 6 GB), network and I/O threads |
+| `memcached` | an environment file | item memory (75%), worker threads |
+| `valkey` | the server's configuration file | maxmemory (70%, allkeys-lru), I/O threads |
+| `rabbitmq` | conf.d | memory alarm at 60% of the app memory, absolute |
+
+The rules come from the engine's moduleset, maintained on the OpenSVC collector and shipped with
+replication-manager (or the back office's newer copy). The template's start command writes the files
+before the image's entrypoint: `printenv APP_CONFIGURATOR_SCRIPT | sh; exec <entrypoint>`.
+
+**See and change it.** The app's **Configurator** tab shows, without restarting anything, the
+engine, where its rules come from (embedded or the back office's copy), the plan it was sized from
+and its values, the values used, and each file as the container will write it. A secret value
+(a password, a key) is shown `<redacted>`. The engine is edited in **App Overview**, *Configurator
+Engine* (`prov-app-configurator`); it applies at the next start. API:
+`GET /api/clusters/{cluster}/apps/{app}/configurator`.
