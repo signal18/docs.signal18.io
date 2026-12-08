@@ -423,7 +423,12 @@ Three more apps take an index, the same way (**Target engine** and **Target app*
   for the app and used by replication-manager): each row of the index is one document, its `_id` the
   document id, its fields the row's columns; a deleted row deletes its document. **Target name** sets the
   Elasticsearch index (empty: the slave table in lowercase). The index's own records (which documents a
-  change of a joined table reaches) are kept in `<index>-rm-meta`.
+  change of a joined table reaches) are kept in `<index>-rm-meta`. Without a target name, a reload builds
+  the new version beside the live index, in its own index `<index>_<version id>`, while the live one keeps
+  serving and following the changes; `<index>` is an alias, moved to the new index in one atomic
+  `_aliases` call once it caught up (queries never see an empty or missing index), and the old index is
+  deleted later. An index made before 4.0.1 is replaced by the first such switch (missing for an
+  instant). With a target name, the index is rebuilt in place.
 - **Kafka** (template `kafka`, one node in KRaft mode): each row change is a message on a topic (**Target
   name**, empty: the slave table), its key the document id, its value the row; a deleted row is a
   tombstone (a message with no value), so a compacted topic keeps the latest row of each key. Each
