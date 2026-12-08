@@ -380,6 +380,32 @@ by deleting the changed keys and bulk-loading the rows. A ColumnStore index take
 option (ColumnStore organises its own storage). The engine is shown greyed, with the reason, when
 the child's image cannot load it.
 
+### Loading a ColumnStore version with cpimport: replication-plugin-columnstore-cpimport
+
+A new version of a ColumnStore index (a build or a reload) is loaded with LOAD DATA by default:
+the server feeds ColumnStore row by row from one of its threads, about 200,000 rows a second. With
+`replication-plugin-columnstore-cpimport` on (GUI **Analytic Child**, **ColumnStore Versions By
+cpimport**; default off), the version is loaded by `cpimport` on the database node instead (on a
+test child: 15 million rows in 15 seconds, about 1 million rows a second, against about 400,000
+with LOAD DATA, the database server itself idle). It pays off on tables of more than a few million
+rows: the jobs take up to about 30 seconds to start the load:
+
+- the replication plugin streams the version's rows over TCP to the jobs of the child's server, on a
+  port of `scheduler-db-servers-sender-ports` (or any port when the list is empty), which the
+  database node must reach on replication-manager's address, like a remote backup;
+- the jobs first check the node: `cpimport` in the image or the engines bundle, the ColumnStore
+  configuration, `/dev/shm` of 1 GB or more, the ColumnStore ports 8616 and 8630. When the check
+  fails, the version is loaded with LOAD DATA and the server shows **WARN0383** (configuration) with
+  the reason;
+- the version is switched in only when cpimport loaded every row and refused none; a load that
+  breaks builds the version again, with LOAD DATA;
+- one load per table at a time (ColumnStore refuses a second loader on a table and loses its rows);
+- it needs the API jobs mode (`scheduler-jobs-mode = "api"`); the live changes keep LOAD DATA.
+
+A ColumnStore server's `/dev/shm` is 2 GB (its block map lives there) and its jobs container sees
+ColumnStore's volumes: both arrive with its service definition at its next restart from
+replication-manager.
+
 ## A DuckDB index (since 4.0.1, enterprise)
 
 An index of a MariaDB child can be a DuckDB table (engine **DuckDB** in the New Child Cluster or the
