@@ -232,6 +232,24 @@ document differ a hundred times): `replication-plugin-restore-batch-gb` (default
 **Init Part Size (GB)**). Parts are spooled to disk on both sides, never held in memory; a reader
 loads at most 4 GB of parts at once. A seed's restore checkpoint takes it up to 256 MB.
 
+### MyRocks version loads: replication-plugin-rocksdb-commit-rows
+
+A new version (a build or a reload) of an index whose target engine is RocksDB (MyRocks) loads each
+of its parts with commits in the middle: every `replication-plugin-rocksdb-commit-rows` rows (default
+1000, GUI **Analytic Child**, **MyRocks Commit Rows**, since 4.0.1), on the load's session only, set
+before the load and put back after. The server's own settings are never changed, and nothing changes
+for another engine or for the live changes, which keep one transaction each.
+
+Why: in one transaction per part, MyRocks holds the whole part in memory and writes it at the commit,
+alone, so the writers wait on each other's commits and the load runs as a single write stream. Small
+commits are written together, and each writer needs far less memory, so more writers fit in **Init
+Writer Memory**.
+
+A part is then no longer atomic: one cut by a failure leaves rows in the new version's table only,
+never in the live one. That part is applied again with its keys deleted first, and the version's
+row count is checked against the source before it replaces the live table (a version that does not
+match is built again). `0` loads each part in one transaction, as before.
+
 ### Reload required
 
 A build is never resumed: a stop of the child's plugin during a build (a restart, a crash) drops the
