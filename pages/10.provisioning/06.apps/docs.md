@@ -164,8 +164,9 @@ page shows the path, expected status and certificate fields for these modes.
 ### Product monitors: Redis / Valkey and Memcached (4.0.1)
 
 A cache, search or streaming app is watched by the monitor plugin of its product instead of a plain port connect:
-`app-monitor-mode = "redis"` (Valkey and Redis), `"memcached"`, `"manticore"`, `"elasticsearch"`, `"kafka"` or
-`"rabbitmq"`. The `valkey`, `memcached`, `manticore`, `elasticsearch`, `kafka` and `rabbitmq` templates set it. The product check **is** the app's check: one check, one state for the app. Nothing
+`app-monitor-mode = "redis"` (Valkey and Redis), `"memcached"`, `"manticore"`, `"elasticsearch"`, `"kafka"`,
+`"rabbitmq"`, `"clickhouse"` or `"php"`. The `valkey`, `memcached`, `manticore`, `elasticsearch`, `kafka`, `rabbitmq`,
+`clickhouse` and `php` templates set it. The product check **is** the app's check: one check, one state for the app. Nothing
 else polls the app on the side. If the product does not answer, or refuses the login, the app fails as with a
 failed port connect (`APPERR013`, then Suspect and Failed after `app-error-debounce-threshold` checks), and it
 is checked again at every monitoring tick until it answers.
@@ -173,6 +174,8 @@ is checked again at every monitoring tick until it answers.
 | Product | What is read | Command |
 |---|---|---|
 | Redis / Valkey | version, role, memory used against `maxmemory` and its policy, evicted and expired keys, hit ratio, clients, ops/s, keys, the last RDB save and its status, AOF on/off and its write status, replication (the link to the master, or each replica with its offset lag) | `INFO` (after `AUTH` when a password is set) |
+| ClickHouse | version, uptime, memory tracked against `max_server_memory_usage` (a warning at 90%), merges and queries running, active parts, rows, bytes and tables, the partition with the most parts (a warning at 1000 parts, an error at 3000: inserts refused) | HTTP `/ping` and read-only queries of the system tables, as `CLICKHOUSE_USER` with `CLICKHOUSE_PASSWORD` |
+| PHP-FPM | the site's answer (`GET /`, a 5xx fails the app), then the pool: processes active, idle and total, connections and their rate, listen queue, how often the pool hit `pm.max_children` (a warning), slow requests | `GET /fpm-status?json` on port 9180, the status server the php configurator writes (tag `status`, set by the monitor) |
 | Memcached | version, bytes against `limit_maxbytes`, items, evictions, hit ratio, connections against `max_connections`, ops/s | `stats` |
 | Elasticsearch (4.0.1) | version, cluster name, health colour, nodes, active and unassigned shards, the documents and store size of the indices (the 16 largest one by one) | `GET /`, `_cluster/health`, `_cat/indices`, as `elastic` with `ELASTIC_PASSWORD` |
 | RabbitMQ (4.0.1) | version, connections, channels, exchanges, queues, consumers, messages ready and unacknowledged, publish and deliver rates, each node's memory, disk and alarms, the 32 largest queues | management API `/api/overview`, `/api/nodes`, `/api/queues`, as `RABBITMQ_DEFAULT_USER` with `RABBITMQ_DEFAULT_PASS` |
@@ -249,7 +252,7 @@ flex app keeps serving. `.../actions/restart/{node}` restarts the instance on th
 
 ## 10.6.6 Database engines from templates (PostgreSQL)
 
-A template with `prov-app-configurator = "postgres"` deploys a **database server of the
+A template with `app-monitor-mode = "postgres"` (4.0.1; `prov-app-configurator = "postgres"` before) deploys a **database server of the
 cluster**, not an app next to it: the server is monitored, counted in the database plan, and
 driven by the cluster's actions (rolling restart, upgrade, switchover, failover). The template
 gives the deployment definition only; the **shape follows the cluster topology**:
@@ -353,14 +356,19 @@ pages and actions. API: `GET /api/clusters/{cluster}/topology/derived-apps`.
 
 ## 10.6.10 Engines sized from the app plan: the configurator (4.0.1)
 
-An app whose template sets `prov-app-configurator = "<engine>"` gets its engine's configuration
-files written from its **plan** (its memory and cores) each time it starts: a resize followed by a
-restart applies the new size. Engines and what they size:
+An app gets its engine's configuration files written from its **plan** (its memory and cores) each
+time it starts: a resize followed by a restart applies the new size. The engine is the configurator
+**type its monitor declares** (`app-monitor-mode`): `rdbms` MariaDB/MySQL, `postgres`, `php`,
+`clickhouse`, `manticore`, `elasticsearch`, `kafka`, `memcached`, `redis` (Valkey), `rabbitmq`; a
+port, ping or http check declares none. An app or a template written with `prov-app-configurator`
+(before 4.0.1) is converted when it is read: its engine becomes its monitor mode, the key is dropped.
+The 4.0.1 templates are on the `release/4.0.1` branch of the catalogue repository (the default of
+`prov-app-template-repo-branch` in 4.0.1). Engines and what they size:
 
 | Engine | File | Sized |
 |---|---|---|
-| `php` | php-fpm pool, php.ini | workers, opcache, memory_limit |
-| `postgres` | conf.d | shared buffers, connections, vacuum (the database plan when the app is a server of the cluster) |
+| `php` | php-fpm pool, php.ini | workers, opcache, memory_limit; the pool status for its monitor (tag `status`, set by the monitor) |
+| `postgres` | conf.d | shared buffers, connections, vacuum (the database plan when the app is a server of the cluster); WAL and checkpoints (tag `walsizing`, set by its monitor): `max_wal_size` 5% of the disk within 4-64 GB, `min_wal_size` 2 GB, `checkpoint_timeout` 15 min, `checkpoint_completion_target` 0.9, `wal_compression` lz4 |
 | `manticore` | manticore.conf | searchd threads and caches |
 | `clickhouse` | config.d, users.d | server memory limit (85%), mark, uncompressed and query caches, a query's memory (60%) and threads, spill to disk |
 | `elasticsearch` | jvm.options.d | JVM heap: half the memory, at most 31 GB |
@@ -373,9 +381,33 @@ The rules come from the engine's moduleset, maintained on the OpenSVC collector 
 replication-manager (or the back office's newer copy). The template's start command writes the files
 before the image's entrypoint: `printenv APP_CONFIGURATOR_SCRIPT | sh; exec <entrypoint>`.
 
-**See and change it.** The app's **Configurator** tab shows, without restarting anything, the
-engine, where its rules come from (embedded or the back office's copy), the plan it was sized from
-and its values, the values used, and each file as the container will write it. A secret value
-(a password, a key) is shown `<redacted>`. The engine is edited in **App Overview**, *Configurator
-Engine* (`prov-app-configurator`); it applies at the next start. API:
+**Tags of a type.** Each type has its tags, cluster-wide (`prov-<type>-tags`: `prov-php-tags`,
+`prov-manticore-tags`...), shown in **Configs > Apps** as pills from its moduleset's catalogue, with
+who relies on each one (a monitor, an index). `POST /api/clusters/{cluster}/settings/actions/add-tag/{type}/{tag}`
+and `.../drop-tag/{type}/{tag}` (the database and proxy tags use the same routes with `db` and `proxy`).
+A tag that excludes one held by an index is refused (`WARN0382`); a tag an index relies on cannot be
+dropped. A new moduleset of a type waits for its accept when `prov-auto-update-compliance` is off
+(`WARN0168`): accept every type, or one (`.../settings/actions/accept-compliance/{type}`).
+
+**See it.** The app's **Configurator** tab shows, without restarting anything, the type, its
+moduleset and where it comes from (embedded, the back office's copy, or the accepted copy), the tags
+that selected a file, the plan it was sized from and its values, the values used, and each file as
+the container will write it. A secret value (a password, a key) is shown `<redacted>`. The type
+follows the monitor mode, edited in **App Overview**; a new type applies at the next start. API:
 `GET /api/clusters/{cluster}/apps/{app}/configurator`.
+
+**Index tables (Manticore, Elasticsearch).** The tags of these types also set how an analytic index
+makes its tables in the app, at its next version only (a reload): a live table is never altered, an
+index built with other tags shows *reload required*. The first index into an app of the type sets the
+analytic defaults, which you may drop:
+
+| Type | Tag | Effect on a new version |
+|---|---|---|
+| manticore | `columnar` (default) / `rowwise` | attribute storage |
+| manticore | `notextsearch` | strings as attributes only, no full-text field |
+| manticore | `nofastfetch` | no docstore copy of the columnar attributes (most of the `.spds` size) |
+| manticore | `compression` | docstore compressed with lz4hc |
+| elasticsearch | `nosource` | the document is not stored, rebuilt from doc values (synthetic `_source`) |
+| elasticsearch | `keywordonly` | strings as `keyword` only |
+| elasticsearch | `noindexnumerics` | numbers not indexed (doc values kept), except the partition and key columns |
+| elasticsearch | `bestcompression` | `best_compression` codec |
