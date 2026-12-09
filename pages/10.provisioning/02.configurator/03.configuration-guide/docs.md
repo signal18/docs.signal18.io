@@ -85,11 +85,13 @@ server's memory check counts both: when the global buffers, ColumnStore included
 `prov-db-memory`, the server shows WARN0322.
 
 **ColumnStore on disk** (4.0.1): `prov-db-columnstore-disk-aggregation` and
-`prov-db-columnstore-disk-join` (both on by default) let an aggregation or a join larger than the
+`prov-db-columnstore-disk-join` let an aggregation or a join larger than the
 join and aggregation memory go on in temporary files under `/var/lib/columnstore/tmp`, on the
 ColumnStore volume, instead of waiting for memory or failing with MCS-2001 ("Join or subselect
-exceeds memory limit"). ColumnStore's own default is off for both. Turn a switch off to keep
-ColumnStore's behaviour; applied at the next restart of the server. Note: when a query is killed
+exceeds memory limit"). Disk join is on by default. Disk aggregation is **off** by default: in our
+tests a large `GROUP BY` that spilled to disk returned wrong totals with no error, and a refused
+query is better than a false result. ColumnStore's own default is off for both. Changes apply at
+the next restart of the server. Note: when a query is killed
 while ColumnStore is short of memory, ColumnStore may keep that memory, and every following
 query fails with MCS-2001 until the server restarts.
 
