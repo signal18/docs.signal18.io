@@ -389,6 +389,26 @@ A tag that excludes one held by an index is refused (`WARN0382`); a tag an index
 dropped. A new moduleset of a type waits for its accept when `prov-auto-update-compliance` is off
 (`WARN0168`): accept every type, or one (`.../settings/actions/accept-compliance/{type}`).
 
+**One file or fragments (#1495).** An engine that reads extra configuration files (PostgreSQL's
+`include_dir`, ClickHouse's `config.d`, Valkey's `include`, RabbitMQ's `conf.d`, PHP's `pool.d` and
+`conf.d`) gets one file per tag. An engine that reads only one file (Manticore, Kafka, Memcached)
+gets its tags **merged into that file**: in the same section or block, a tag's setting replaces the
+base one in place, a new setting is added. Example, the Manticore tag `slowlog`
+(`POST .../settings/actions/add-tag/manticore/slowlog`, then a restart of the app) adds
+`query_log`, `query_log_min_msec = 1000` and `query_log_format = sphinxql` to the `searchd` block of
+`manticore.conf`: the queries slower than one second are logged in `/var/log/manticore/query.log`.
+The **Configurator** tab says which way a type is written (*one file, tags merged* or
+*fragments*).
+
+A MariaDB or MySQL cluster can choose: **Configs > Databases > System Resources > Config In One
+File** (`prov-db-config-single-file`, off by default, since 4.0.1). Off, each tag is a fragment of
+`replication-manager.d` linked into `conf.d`. On, `conf.d` holds one `replication-manager.cnf`:
+the tags merged in the order the server read the fragments (a later value replaces an earlier one,
+plugins to load and replication filters add up), and the options the server's own configuration
+check found unknown are left out, listed in a comment at the top of the file. The fragments stay
+in `replication-manager.d`, and the preserved, delta and agreed files of `custom.d` still apply
+over it. Each server takes it at its next configuration push and restart.
+
 **See it.** The app's **Configurator** tab shows, without restarting anything, the type, its
 moduleset and where it comes from (embedded, the back office's copy, or the accepted copy), the tags
 that selected a file, the plan it was sized from and its values, the values used, and each file as
