@@ -232,6 +232,48 @@ document differ a hundred times): `replication-plugin-restore-batch-gb` (default
 **Init Part Size (GB)**). Parts are spooled to disk on both sides, never held in memory; a reader
 loads at most 4 GB of parts at once. A seed's restore checkpoint takes it up to 256 MB.
 
+### Sort key of a version: sort-key (since 4.0.1)
+
+A new version of an index (a build or a reload) reaches the target in the order the source is read:
+its primary key's. A column store keeps its data more compact when equal values sit together:
+ColumnStore stores a string of 9 characters or more in a dictionary that only reuses a value seen
+close by, and DuckDB, S3 and packed Aria compress blocks of rows. An item's name scattered over the
+sales in primary-key order wrote one dictionary entry per row (4.86 GB on a 214M-row index, a
+GROUP BY on the items in 117 s; on 10M rows 194 MB and 3.76 s, against 18 MB and 0.51 s sorted
+by `i_id`).
+
+The index setting **Sort key** (`sort-key`, index form of the analytic child, beside the target
+engine; `sortKey` in the index API) names the columns of the index's rows, separated by commas (at
+most 8), that each part of a new version is sorted by before it is loaded, as a ClickHouse
+`ORDER BY`:
+
+```toml
+[[dwh.replication-plugin-index]]
+name = "sales_cs"
+target-engine = "columnstore"
+sort-key = "i_id"
+```
+
+- The sort happens in replication-manager's replication plugin, part by part (a part is
+  **Init Part Size**, 1 GB by default): never an `ORDER BY` sent to the source. Within a part each
+  value comes back many times, which is what the column store needs. An integer column sorts by
+  value; other columns sort by their bytes, so equal values come together; NULL sorts first.
+- Prefer an integer key that groups the strings you query (`i_id` groups the items' names).
+- Empty (the default): the rows go in the source's order, as before. A change is taken at the
+  index's next reload: the index is not rebuilt for it. The live changes are not sorted.
+- Column stores only: ColumnStore, DuckDB, S3 and packed Aria. It is refused on InnoDB, RocksDB,
+  TidesDB and PostgreSQL, which store rows in primary-key order, so another order costs random
+  inserts for no gain. It is also refused on Aria (no compression to gain), on ClickHouse (which
+  sorts by its own `ORDER BY`), on an index into an app, and with a **Reload engine** (its move to
+  the target engine copies the rows back into primary-key order).
+- Memory is bounded: `replication-plugin-sort-key-memory-mb` (GUI **Analytic Child**, **Sort Key
+  Memory (MB)**, default 256, about 8 million rows; 32 bytes per row; one part at a time). A part
+  with more rows is sorted in runs of that size, each sorted on its own. A spooled part is sorted
+  into a new file on disk and never copied into memory.
+- When a part is sorted in runs, or a sort-key column is not among the index's columns, the
+  index status shows a **Sort key** line and the server shows **WARN0385** until a build sorts the
+  index whole. To clear it, raise the sort memory, lower the part size, or fix the column.
+
 ### MyRocks version loads: replication-plugin-rocksdb-commit-rows
 
 A new version (a build or a reload) of an index whose target engine is RocksDB (MyRocks) loads each
