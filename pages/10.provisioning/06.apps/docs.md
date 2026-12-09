@@ -416,6 +416,33 @@ the container will write it. A secret value (a password, a key) is shown `<redac
 follows the monitor mode, edited in **App Overview**; a new type applies at the next start. API:
 `GET /api/clusters/{cluster}/apps/{app}/configurator`.
 
+**Configuration tags of each type (4.0.1).** Every type has a catalogue of tags in **Configs > Apps**
+(add or drop with `.../settings/actions/add-tag/{type}/{tag}`). A tag changes the files the next start
+writes: adding one pushes the configuration and asks for a restart of the type's apps (restart them
+when it suits you). Two tags of one group exclude each other.
+
+| Type | Tag | Effect |
+|---|---|---|
+| clickhouse | `slowlog` | `system.query_log` keeps the queries of 1 s or more only |
+| clickhouse | `zstd` | new and merged parts compressed with ZSTD level 3 (default LZ4) |
+| clickhouse | `analytic` | joins switch to a disk-backed algorithm when they outgrow memory (`join_algorithm = auto`), GROUP BY on the sorting key in order, one insert may write up to 10000 partitions (a CDC load of many days) |
+| clickhouse | `lowmemory` | a small server: 2 threads and 8192-row blocks per query, small merges |
+| valkey | `cache` / `persistent` (one of) | `cache`: nothing written to disk, least recently used keys evicted. `persistent`: append-only file synced every second, no key evicted (a write past maxmemory is refused). Neither: the template's default, append-only file and LRU eviction |
+| valkey | `slowlog` | commands of 1 ms or more in `SLOWLOG GET` (1024 kept), latency events of 100 ms or more |
+| kafka | `zstd` | the topics' log compressed with ZSTD |
+| kafka | `retentionshort` / `retentionlong` (one of) | the log kept one day / thirty days (default seven) |
+| memcached | `largeitems` | items up to 16 MB (`-I`, default 1 MB) |
+| memcached | `manyconnections` | 16384 connections (`-c`, default 4096) |
+| rabbitmq | `quorum` | a queue declared without a type is a quorum queue |
+| rabbitmq | `diskguard` | publishers blocked while the free disk is under the broker's memory limit |
+| manticore | `slowlog` | queries of 1 s or more in `/var/log/manticore/query.log` |
+| postgres | `walsizing` | WAL and checkpoints sized from the disk (set by its monitor) |
+| php | `status` | the pool status page its monitor reads (set by its monitor) |
+
+The Valkey and Memcached tags need the 4.0.1 templates of those apps (an app added before takes them
+with **Apply template**): their start commands read the settings the tags change from the configuration
+file instead of the command line.
+
 **Index tables (Manticore, Elasticsearch).** The tags of these types also set how an analytic index
 makes its tables in the app, at its next version only (a reload): a live table is never altered, an
 index built with other tags shows *reload required*. The first index into an app of the type sets the
