@@ -200,6 +200,7 @@ What the plugin finds opens states on the app's host, each in its own view:
 | `APPERR017` memory limit | warning | config | Redis/Valkey runs without `maxmemory`: the dataset can grow to the node's memory |
 | `APPERR018` connections | warning | workload | connections refused since the last check, or 90 % of the maximum open |
 | `APPERR021` health | warning / error | cluster (HA) | Elasticsearch yellow (a replica shard unassigned) / red (a primary unassigned); a Kafka partition under-replicated / without a leader; a RabbitMQ node down, or a memory or disk alarm (publishers blocked); Valkey loading its dataset (warning); a ClickHouse replicated table read only (error); RustFS degraded (a drive missing, warning) or not ready (a quorum lost, error) |
+| `APPERR026` resource sensor silent | warning | config | the app's resource sensor container (its APU, or DBU for a stateful app) has not reported for 10 minutes: its consumption is not measured (graphs at 0, Resources page empty). Read the sensor container's log. A database server without any reading for 10 minutes gets `WARN0218` the same way |
 | `APPERR025` route not published | warning | config | a route named in the instance's Cloud18 DNS zone while no gateway is set (`cloud18-gateway-domain-name`): its DNS record cannot be created, so its name never resolves. Set the gateway or drop the route; the route's local check stands for it meanwhile |
 
 An HA finding shows the app in warning; a workload or config finding leaves it running. A finding becomes a state once
