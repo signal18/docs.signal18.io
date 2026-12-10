@@ -212,13 +212,14 @@ alert; the state closes at the first check that no longer sees it. Alerts follow
 Every product monitor gives the same three things a database server gives:
 
 - **Its status as key/values**: everything the plugin read (the table above), a fixed list of keys per product. The
-  app page's **Monitor** panel shows the product, its status, role, release and last check, then every key and value
+  app page's **Monitor** panel shows the product, its role, release and last check, then every key and value
   in a searchable, sortable grid, the same for every product, as the database Status tab.
-- **Its status in one word**, derived from chosen keys: the product's own word when it has one (Elasticsearch
-  `GREEN` / `YELLOW` / `RED`, Valkey `LOADING`, ClickHouse `READONLY`, RustFS `READY` / `DEGRADED` / `NOT READY`),
-  else `OK`, `WARNING` or `ERROR` from its findings, and `DOWN` when the check fails. It is the badge of the app's row
-  in the **Database servers** table (instead of `MASTER` while the app runs), its card, and the **State** column of the
-  Inventory (beside the app's own state), coloured green, orange or red.
+- **Its health in repman's own words**, the same as a database's: a product problem (Elasticsearch health yellow or
+  red, Valkey loading its dataset, a ClickHouse table read only, RustFS not ready or a quorum lost...) is a state of
+  the app (`APPERR0xx`, WARN or ERROR) whose message names the problem in the product's terms, and an HA one makes the
+  app `AppWarning`. The **Database servers** table and its cards show the app's role (`MASTER`) and its state as for
+  a database server, the **Inventory** its state (`APPRUNNING`, `APPWARNING`, `FAILED`); no product word is shown as
+  a badge. The product's own word stays in the raw key/values (`status`).
 - **Its version** as the product reports it (`SELECT version()`, `GET /`, `INFO server`, `stats`...), shown in the
   Inventory **Engine** and **Version** columns like a database's.
 
