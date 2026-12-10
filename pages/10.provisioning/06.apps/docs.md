@@ -165,7 +165,7 @@ page shows the path, expected status and certificate fields for these modes.
 
 A cache, search or streaming app is watched by the monitor plugin of its product instead of a plain port connect:
 `app-monitor-mode = "redis"` (Valkey and Redis), `"memcached"`, `"manticore"`, `"elasticsearch"`, `"kafka"`,
-`"rabbitmq"`, `"clickhouse"` or `"php"`. The `valkey`, `memcached`, `manticore`, `elasticsearch`, `kafka`, `rabbitmq`,
+`"rabbitmq"`, `"clickhouse"`, `"rustfs"` or `"php"`. The `valkey`, `memcached`, `manticore`, `elasticsearch`, `kafka`, `rabbitmq`,
 `clickhouse` and `php` templates set it. The product check **is** the app's check: one check, one state for the app. Nothing
 else polls the app on the side. If the product does not answer, or refuses the login, the app fails as with a
 failed port connect (`APPERR013`, then Suspect and Failed after `app-error-debounce-threshold` checks), and it
@@ -180,6 +180,10 @@ is checked again at every monitoring tick until it answers.
 | Elasticsearch (4.0.1) | version, cluster name, health colour, nodes, active and unassigned shards, the documents and store size of the indices (the 16 largest one by one) | `GET /`, `_cluster/health`, `_cat/indices`, as `elastic` with `ELASTIC_PASSWORD` |
 | RabbitMQ (4.0.1) | version, connections, channels, exchanges, queues, consumers, messages ready and unacknowledged, publish and deliver rates, each node's memory, disk and alarms, the 32 largest queues | management API `/api/overview`, `/api/nodes`, `/api/queues`, as `RABBITMQ_DEFAULT_USER` with `RABBITMQ_DEFAULT_PASS` |
 | Kafka (4.0.1) | release, brokers, controller, topics, partitions (offline, under-replicated), the end offsets of each topic (the first 32 by name) | Kafka's `Metadata`, `ListOffsets`, `ApiVersions` |
+| RustFS (4.0.1) | version, ready, read and write quorum, storage status, missing and unavailable drives, degraded reasons | `GET /health/ready` on the app's port (no login) |
+
+Valkey also reports whether it is loading its dataset (`loading`, its percent and ETA), and ClickHouse its read-only
+replicated tables and its replication queue.
 
 The password, when the server requires one, is read from the app's secret `VALKEY_PASSWORD` (or `REDIS_PASSWORD`,
 `REQUIREPASS`) at each check. It is never written in a log, a state or the API. A full `app-host` name
@@ -195,18 +199,46 @@ What the plugin finds opens states on the app's host, each in its own view:
 | `APPERR016` memory | warning | workload | memory at 90 % of its limit while keys are evicted, or with `noeviction` (writes refused once full) |
 | `APPERR017` memory limit | warning | config | Redis/Valkey runs without `maxmemory`: the dataset can grow to the node's memory |
 | `APPERR018` connections | warning | workload | connections refused since the last check, or 90 % of the maximum open |
-| `APPERR021` health | warning / error | cluster (HA) | Elasticsearch yellow (a replica shard unassigned) / red (a primary unassigned); a Kafka partition under-replicated / without a leader; a RabbitMQ node down, or a memory or disk alarm (publishers blocked) |
+| `APPERR021` health | warning / error | cluster (HA) | Elasticsearch yellow (a replica shard unassigned) / red (a primary unassigned); a Kafka partition under-replicated / without a leader; a RabbitMQ node down, or a memory or disk alarm (publishers blocked); Valkey loading its dataset (warning); a ClickHouse replicated table read only (error); RustFS degraded (a drive missing, warning) or not ready (a quorum lost, error) |
+| `APPERR025` route not published | warning | config | a route named in the instance's Cloud18 DNS zone while no gateway is set (`cloud18-gateway-domain-name`): its DNS record cannot be created, so its name never resolves. Set the gateway or drop the route; the route's local check stands for it meanwhile |
 
-An HA finding shows the app in warning; a workload or config finding leaves it running. Each state closes at the
-first check that no longer sees it. Alerts follow the states as for any app.
+An HA finding shows the app in warning; a workload or config finding leaves it running. A finding becomes a state once
+`app-error-debounce-threshold` consecutive checks (3 by default) have seen it, so a value that flickers does not
+alert; the state closes at the first check that no longer sees it. Alerts follow the states as for any app.
+
+### Status, version and support of an app (4.0.1)
+
+Every product monitor gives the same three things a database server gives:
+
+- **Its status as key/values**: everything the plugin read (the table above), a fixed list of keys per product. The
+  app page's **Monitor** panel shows the product, its status, role, release and last check, then every key and value
+  in a searchable, sortable grid, the same for every product, as the database Status tab.
+- **Its status in one word**, derived from chosen keys: the product's own word when it has one (Elasticsearch
+  `GREEN` / `YELLOW` / `RED`, Valkey `LOADING`, ClickHouse `READONLY`, RustFS `READY` / `DEGRADED` / `NOT READY`),
+  else `OK`, `WARNING` or `ERROR` from its findings, and `DOWN` when the check fails. It is the badge of the app's row
+  in the **Database servers** table (instead of `MASTER` while the app runs), its card, and the **State** column of the
+  Inventory (beside the app's own state), coloured green, orange or red.
+- **Its version** as the product reports it (`SELECT version()`, `GET /`, `INFO server`, `stats`...), shown in the
+  Inventory **Engine** and **Version** columns like a database's.
+
+The Inventory **Support** column (and the Monitor panel's *Release* line) reads that version against the same release
+table and image list as the databases' rolling upgrades: whether its line is long-term support, the vendor's end of
+support, the newest release of its line, and the next LTS release when it is not on one. The table holds the vendors'
+published policies: ClickHouse LTS lines (`.3` and `.8`), Valkey's long-term lines (the latest minor of each major) and
+end-of-support dates, Elasticsearch's end of support per major; Memcached, Manticore and RustFS publish no LTS policy
+(*no LTS policy*). The release list comes from the back office (`plugins/data/repos.json`). A product with LTS lines
+also counts in the cluster's security score item *Running a supported LTS release*, as a database server does.
+
+The Inventory **Tags** column of an app shows the configurator tags of its type (`prov-<type>-tags`: the Valkey tags
+for a Valkey app, the PostgreSQL tags for a PostgreSQL server).
 
 Each of these apps is also listed in the cluster's **Database servers** table as a **MASTER** (Failed when it is
 down), Valkey and Memcached alike, several Memcached masters in one cluster included. Its replication rows will be the
 CDC links that feed it (the Redis and Memcached CDC destinations, to come); a Redis replica's own status is shown in its
 Monitor panel only. The expanded row shows the Monitor panel and the name opens the app page.
 
-The app page shows a **Monitor** panel in Overview: product and version, role, a memory bar, hit ratio, evictions,
-clients, ops/s, persistence, and the replication links. With `graphite-metrics` on, the same values are graphed as
+The app page shows a **Monitor** panel in Overview (see *Status, version and support of an app* above) with the
+replication links. With `graphite-metrics` on, the same values are graphed as
 `app.<app name>.<value>` (`used_memory`, `maxmemory`, `memory_pct`, `evicted_keys`, `hit_ratio`,
 `connected_clients`, `ops_per_sec`, `curr_items`, `replication_offset_lag`).
 
