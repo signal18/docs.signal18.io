@@ -239,9 +239,9 @@ CDC links that feed it (the Redis and Memcached CDC destinations, to come); a Re
 Monitor panel only. The expanded row shows the Monitor panel and the name opens the app page.
 
 The app page shows a **Monitor** panel in Overview (see *Status, version and support of an app* above) with the
-replication links. With `graphite-metrics` on, the same values are graphed as
-`app.<app name>.<value>` (`used_memory`, `maxmemory`, `memory_pct`, `evicted_keys`, `hit_ratio`,
-`connected_clients`, `ops_per_sec`, `curr_items`, `replication_offset_lag`).
+replication links. With `graphite-metrics` on, the values each product monitor declares are graphed
+as `app.<cluster>.<app name>.<value>` and drawn on the cluster's **Monitoring > Graphs** page, under
+the app's type in the *Monitor type* selector (see [Monitoring overview](/monitoring/overview)).
 
 To turn it off: per app, set `app-monitor-mode` back to `port` (app page, "Monitor mode"). For the whole cluster, set
 `monitor-app-product = false` (Settings, Monitoring, "App Product Monitors"), and these apps are probed on their port.

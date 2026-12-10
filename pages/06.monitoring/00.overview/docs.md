@@ -58,6 +58,49 @@ replication-manager runs a continuous monitoring loop that tracks every server i
 - All collected counters are pushed to the embedded Graphite database and exposed as Prometheus metrics
 - See [Metrics](../01.configuration-guide/01.metrics) for Graphite and Prometheus configuration
 
+### 6.1.2.8 The Graphs page: databases, proxies and apps (4.0.1)
+
+A cluster's **Monitoring > Graphs** page has two selectors next to *Last N hours* and *Steps*:
+
+- **Monitor type**: the kinds of monitored objects present in the cluster. *Databases* is the page as
+  before (workload, replication, resources, InnoDB, memory). *Proxies* appears when the cluster has
+  proxies. Each app product whose apps are checked by a product monitor gets its own entry:
+  *ClickHouse*, *Elasticsearch*, *Manticore*, *Memcached*, *Valkey*, *RustFS* (and Kafka, RabbitMQ,
+  PHP). An app checked by its port only has nothing to graph and is not listed.
+- **Show**: *All* the members of that type, or one of them alone.
+
+For an app type, each chart is one value its monitor publishes, over time:
+
+| Type | Charts |
+|---|---|
+| ClickHouse | memory tracked against the server limit, queries and merges running, active parts (and the most parts in one partition), rows, size on disk, replication queue |
+| Elasticsearch | documents, store size, active and unassigned shards, indices, nodes |
+| Manticore | queries per second, connections per second, documents, index size on disk and in memory |
+| Memcached | memory used against the limit, commands per second, gets hit and missed per second, hit ratio, items, evictions per second, connections |
+| Valkey | memory used against maxmemory, commands per second, key lookups hit and missed per second, hit ratio, keys, keys evicted and expired per second, clients connected and blocked, replica lag |
+| RustFS | ready, read and write quorum (1 = yes), drives missing or unavailable |
+| Proxies | bytes sent to and received from the backends per second, backend connections, worst backend latency |
+
+How *All* draws several members: a value that counts events (queries, gets, evictions, bytes) is
+drawn as a rate per second, **summed** over the members; a value that is a level (memory, documents,
+keys, a lag) is drawn as **one line per member**, never added up. An app is checked once a minute
+(`app-monitor-interval`): its lines move by steps of that interval, and a value appears two checks
+after the app's first check (a rate needs two readings).
+
+With *Databases* and one server chosen in *Show*, the database charts and the consumed DBU are that
+server's alone; the cluster's own units (Compute APU, failover apps, backup BKU, archive BAU,
+gateway GWU), which belong to no single server, are shown with *All* only.
+
+How the database charts combine the servers: a count or a rate is summed (queries per second,
+threads, network bytes), a level is the highest server's (replication delay: the most behind
+replica, never the sum of the delays; schema size; InnoDB checkpoint age; memory). The InnoDB mutex
+and latch charts show waits per second.
+
+The values are stored in the embedded Graphite as `app.<cluster>.<app>.<value>` (apps) and
+`proxy.<type><id>.<backend>.<value>` (proxies), next to the `mysql.<host>.*` series of the
+databases. Each product monitor sends a fixed list of values, so the number of series per app is
+bounded. They need `graphite-metrics` on.
+
 ---
 
 ## 6.1.3 Monitoring Loop
