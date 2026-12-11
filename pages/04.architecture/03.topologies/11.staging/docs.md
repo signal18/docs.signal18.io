@@ -589,6 +589,7 @@ that reason).
 | Kafka | enterprise |
 | Valkey (Redis) | enterprise |
 | ClickHouse | enterprise |
+| Parquet files in a bucket (preview) | enterprise |
 | format `json` (and `columns`) | free |
 | formats `msgpack`, `avro` | enterprise |
 
@@ -693,6 +694,54 @@ the totals) was identical line by line to the same index in InnoDB, after live i
 and changes of a joined table, and after a reload run while the source kept changing.
 
 Not available yet on a ClickHouse index: **Partition purge after days** (refused).
+
+## An index as Parquet files in a bucket (since 4.0.1, enterprise, preview)
+
+An index of a query or a copy of tables can be written as **Parquet files in an S3-compatible bucket**
+(AWS S3, RustFS, MinIO), read by DuckDB, ClickHouse or any lakehouse tool. It is an **enterprise** plugin
+(`repl-mariadb-s3files-cdc`), a **preview** in 4.0.1: storage with its own keys only (not the Cloud18 SSO),
+no compaction of the small files of the changes yet; Delta Lake, Iceberg and Azure Blob come later.
+
+**Set up.** Add the storage to the cluster's **S3 Providers** (endpoint, region, access key; the secret key is
+kept encrypted). In **Settings, S3 CDC Stream**, set **Parquet Files S3 Provider** to it (empty: no Parquet
+index runs, the off switch), and optionally **Parquet Files Bucket** (made when missing; empty: the
+provider's own bucket, else `repman-cdc`) and **Parquet Files Prefix** (empty: the source cluster's name).
+Then add an index with **Target engine** `s3files`. The keys reach the plugin in its environment only.
+
+| Setting | Default | |
+|---|---|---|
+| `replication-plugin-s3files-s3-provider` | empty (off) | the S3 provider written into |
+| `replication-plugin-s3files-bucket` | the provider's bucket | made when missing |
+| `replication-plugin-s3files-prefix` | the source cluster | `<prefix>/<schema>/<table>/` |
+
+**What the bucket holds**, under `<prefix>/<schema>/<table>/`:
+
+- `<generation>/init/`: the initial load, one Parquet file per part of the load;
+- `<generation>/changes/rows/` and `changes/del-*/`: each micro checkpoint's rows and deleted keys, the
+  files named by the checkpoint's sequence and GTID;
+- `_current.json`: the generation and the last checkpoint readers take;
+- `reader.duckdb.sql`: the view that reads the table.
+
+A checkpoint is made visible only after all its files are written (its manifest, then `_current.json`): a
+checkpoint cut by a crash is never read, and it is written again when the plugin restarts. A **reload**
+writes a new generation; readers keep the previous one until the new initial load is complete and its row
+count equals the source's; older generations are deleted.
+
+**Reading it.** The files hold each change as it came; the view merges them (merge-on-read: the newest row
+of each key, less the deleted keys). With DuckDB:
+
+```sql
+INSTALL httpfs; LOAD httpfs;
+CREATE SECRET (TYPE s3, KEY_ID '...', SECRET '...', ENDPOINT 'host:9000', URL_STYLE 'path', USE_SSL false);
+-- then run the content of <prefix>/<schema>/<table>/reader.duckdb.sql, which creates the view
+SELECT count(*) FROM orders_wide;
+```
+
+Columns are typed: integers, exact decimals, dates, datetimes (the value as MariaDB shows it), strings.
+
+**Bounds.** A Parquet file of the changes is cut at 256 MB of values; the plugin's memory is one row group
+(128 MB or 1 million rows) per file being written. After 20000 micro checkpoints in one generation the
+index asks for a reload (until compaction comes).
 
 ## The S3 engine of a child on the Cloud18 storage (since 4.0.1)
 
