@@ -16,6 +16,8 @@ Since 3.1.43, PostgreSQL servers are monitored as a cluster like MariaDB and MyS
 
 The replicated members of a WAL streaming or logical cluster each live on one agent with their own data volume on the cluster's data pool (`prov-db-volume-data`): they never move with a failover, replication-manager promotes another member instead. Only the active-passive instance moves, on its DRBD volume.
 
+With no primary known (a start, a reload), the primary is the server the standbys' WAL receivers or the subscribers' subscriptions name (4.0.1). WAL senders and replication slots alone designate nothing: a `pg_receivewal`, a `pg_recvlogical`, the slot of a CDC feed or an unused slot.
+
 ## 4.4.14.2 Switchover, failover and rejoin
 
 Measured on the Cloud18 preprod cluster with traffic on, every step through the API, health confirmed after each:

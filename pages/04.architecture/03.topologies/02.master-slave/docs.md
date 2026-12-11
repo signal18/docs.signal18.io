@@ -14,6 +14,10 @@ taxonomy:
 
 By default **replication-manager** assumes a flat rejoin topology but can also promote multi-tier topology with some additional settings, the scenario being that you stop a slave and his master dies or change, when the old master rejoins the topology, it can keep his slave under himself instead of switching the slave to the new master.
 
+##### How the master is found at start (4.0.1)
+
+When replication-manager starts, or reloads a cluster, and knows no master yet, it designates the server every replica of the cluster replicates from, directly or through an intermediate replica (multi-tier). A server is never designated, nor opened to writes, because sessions read its binary logs: replication-manager's own binlog reader, a CDC or a backup tool open such sessions on any server. Servers that no replica points to stay without a master (ERR00010, ERR00012) until replication is bootstrapped or a server rejoins. A cluster of a single server is its own master, as before.
+
 
 
 ##### `replication-multi-tier-slave` (2.0), `multi-tier-slave` (1.0)
