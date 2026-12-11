@@ -14,6 +14,18 @@ taxonomy:
 | Type | list |
 | Example | "127.0.0.1:5055,127.0.0.1:5056" |
 
+A database server added or removed in the GUI (**Add Monitor**, **Remove Monitor**) or with the API (`/api/clusters/{cluster}/actions/addserver/{host}/{port}`, `.../dropserver/{host}/{port}`) is kept in the cluster's dynamic configuration: the change survives a restart and reaches the other replication-manager through the configuration git. An add takes one more node of the cluster's per-node DBU plan: it is refused (HTTP 409, with the reason) when the plan pot cannot sell those units. Adding or removing a server never changes the topology: bootstrap replication or rejoin the new server to set it up. A drop answers 404 for a server the cluster does not monitor.
+
+##### `db-servers-hosts-added` (4.0.1)
+
+| Item | Value |
+| ---- | ----- |
+| Description | Database servers added with the GUI or the API to a cluster whose `db-servers-hosts` is set in the system configuration (`/etc`, the command line or the environment). Written by replication-manager, never by hand: they are monitored on top of the system list at every start. |
+| Type | list |
+| Example | "db4:3306" |
+
+When `db-servers-hosts` is set in the system configuration, it is immutable: an added server goes to `db-servers-hosts-added`, and it can be removed again. A server of the system list cannot be removed with the GUI or the API: the API answers HTTP 409 with the reason and nothing is removed, and the GUI disables **Remove Monitor** with the reason in its tooltip. Remove it from the system configuration instead.
+
 ##### `db-servers-credential` (2.0), `user` (1.1)
 
 | Item | Value |
