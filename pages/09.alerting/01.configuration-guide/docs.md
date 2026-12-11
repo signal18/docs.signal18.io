@@ -182,6 +182,26 @@ Slack alerts use an incoming webhook URL. Slack alerting is global to the replic
 | Default | `""` |
 | Example | See Slack → App Management → Incoming Webhooks for your workspace URL |
 
+##### `alert-webhook-allowed-networks` (4.0.1)
+
+| | |
+|---|---|
+| Description | Networks (CIDR or a single address, comma-separated) the Slack and Mattermost alert webhooks may reach even when they are private or internal. |
+| Type | String, server setting (Global settings, admin) |
+| Default | `""` |
+| Example | `10.20.0.0/16, 192.168.5.10` |
+
+From 4.0.1 the Slack and Mattermost alerts are sent by one client that connects only to the addresses the
+instance allows, checks every redirect and gives up after the hook timeout. Its errors never show the webhook
+URL (it holds the hook's token) nor the answer of the remote server.
+
+- Loopback, link-local and cloud metadata addresses are always refused.
+- Private networks (RFC 1918, IPv6 unique local) are allowed on-premise and refused on an instance connected to
+  Cloud18.
+- `alert-webhook-allowed-networks` adds exceptions in both modes, for example a Mattermost server on an
+  internal network of a Cloud18 instance. Link-local and metadata addresses stay refused even when listed.
+- The setting applies at once, without a restart.
+
 ##### `alert-slack-channel`
 
 | | |
