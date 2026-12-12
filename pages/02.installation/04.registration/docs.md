@@ -284,17 +284,20 @@ instance's pull repository. Then:
 | Your situation | What you receive | New plugins and updates |
 |---|---|---|
 | Registered, no contract yet | A **test licence**: the paid plugins work while it runs | 1 month, renewed while your instance is registered |
-| Support or Support + Services contract | Your **licence**, with the paid plugins | Delivered until the end of your contract. **What you received is yours for life.** |
-| Partner | Your **licence**, with the paid plugins | Delivered until the end of your partner subscription. **What you received is yours for life.** |
+| Support or Support + Services contract | Your **licence**, with the paid plugins | Delivered until the end of your contract. **What you received is yours for life** on your version. |
+| Partner | Your **licence**, with the paid plugins | Delivered until the end of your partner subscription. **What you received is yours for life** on your version. |
 
 What happens when a contract ends:
 
 - **30 days before:** a warning in your dashboard, so you can renew in time.
 - **A paid licence that ends cuts one single thing: you no longer receive new plugins and updates.** Everything you
   already have keeps working: the plugins delivered to you, arbitration, monitoring and failover. What you paid for is
-  yours for life; nothing is ever removed from your instance.
+  yours for life on your version; nothing is ever removed from your instance.
 - **A test licence that ends** (never paid): its paid plugins are no longer used. Nothing is deleted; they work again
   as soon as a licence covers them.
+- **Upgrading replication-manager** to a version that changes the plugin protocol needs plugins built for that
+  protocol: those are new plugins, delivered with a current contract. An upgrade that keeps the protocol keeps
+  your plugins working.
 - **Renewing** restores updates at once, with no restart.
 
 **If your instance does not behave like this** (a plugin refused, a licence not shown, a plan not confirmed, a
