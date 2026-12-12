@@ -221,41 +221,46 @@ Every registered instance starts on the **Free** plan. Plans are per URI — a u
 
 🟦 replication-manager 3.1 and later · 🟧 replication-manager 4.0 and later (plugins)
 
-| Feature | Free | Support | Support + Services | Partner |
-|---|:---:|:---:|:---:|:---:|
-| 🟦 Community security alert plugins and score | x | x | x | x |
-| 🟦 Community workload alert plugins and tags | x | x | x | x |
-| 🟦 Community resource documentation and blogs | x | x | x | x |
-| 🟦 Configuration backup and restore via GitLab | x | x | x | x |
-| 🟦 Cluster role sharing with external SSO users | x | x | x | x |
-| 🟦 Marketplace namespace (consumer) | x | x | x | x |
-| 🟦 Marketplace free credit | x | x | x | x |
-| 🟦 Direct chat with Signal18 team and partners | x | x | x | x |
-| 🟦 Enterprise advisory plugins (embedded defaults) | x | x | x | x |
-| 🟦 Automatic enterprise advisory plugin updates (daily) | | x | x | x |
-| 🟦 Arbitration for monitoring HA (split-brain resolution) | | x | x | x |
-| 🟦 Alert forwarding to Signal18 operations team | | x | x | x |
-| 🟦 Bug fixes and feature requests | | x | x | x |
-| 🟦 Developer sponsorship | | x | x | x |
-| 🟦 12 days/year DBA professional services | | | x | x |
-| 🟦 Professional service remote engagement | | | x | x |
-| 🟦 Marketplace provider (publish clusters for sale) | | | | x |
-| 🟦 Per-database and per-application unit pricing | | | | x |
-| 🟦 Infrastructure description via Google Spreadsheet | | | | x |
-| 🟦 Invoicing of your marketplace customers | | | | x |
-| 🟦 Partner-level collaboration and SLA coordination | | | | x |
-| 🟧 Community plugins: CDC to ColumnStore, MariaDB, PostgreSQL (table copy), Manticore, Elasticsearch, RabbitMQ, Memcached; restic archives; LVM, ZFS and script snapshots; security and workload log plugins | x | x | x | x |
-| 🟧 CDC to ClickHouse (an index or a table copy) | | x | x | x |
-| 🟧 CDC to Kafka (an index published on a topic) | | x | x | x |
-| 🟧 CDC to PostgreSQL: indexes (a denormalizing query each) in partitioned PostgreSQL tables | | x | x | x |
-| 🟧 CDC to S3 (an index as tables, partition by partition) | | x | x | x |
-| 🟧 CDC to Parquet files in a bucket (preview) | | x | x | x |
-| 🟧 CDC to Valkey / Redis (an index as keys) | | x | x | x |
-| 🟧 DuckDB analytic child (chosen tables in DuckDB) | | x | x | x |
-| 🟧 CDC from PostgreSQL into MariaDB (logical decoding) | | x | x | x |
-| 🟧 Filesystem snapshots of a database volume (on premise) | | x | x | x |
-| 🟧 Volume snapshots on storage arrays | | x | x | x |
-| 🟧 Archives to Proxmox Backup Server and Plakar | | x | x | x |
+<table>
+<thead><tr><th>Feature</th><th style="text-align:center">Free</th><th style="text-align:center">Support</th><th style="text-align:center">Support + Services</th><th style="text-align:center">Partner</th></tr></thead>
+<tbody>
+<tr style="background-color:#e6f4ea"><td>🟦 Community security alert plugins and score</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Community workload alert plugins and tags</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Community resource documentation and blogs</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Configuration backup and restore via GitLab</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Cluster role sharing with external SSO users</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Marketplace namespace (consumer)</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Marketplace free credit</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Direct chat with Signal18 team and partners</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Enterprise advisory plugins (embedded defaults)</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Automatic enterprise advisory plugin updates (daily)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Arbitration for monitoring HA (split-brain resolution)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Alert forwarding to Signal18 operations team</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Bug fixes and feature requests</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Developer sponsorship</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 12 days/year DBA professional services</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Professional service remote engagement</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Marketplace provider (publish clusters for sale)</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Per-database and per-application unit pricing</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Infrastructure description via Google Spreadsheet</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Invoicing of your marketplace customers</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
+<tr><td>🟦 Partner-level collaboration and SLA coordination</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟧 Community plugins: CDC to ColumnStore, MariaDB, PostgreSQL (table copy), Manticore, Elasticsearch, RabbitMQ, Memcached; restic archives; LVM, ZFS and script snapshots; security and workload log plugins</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 CDC to ClickHouse (an index or a table copy)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 CDC to Kafka (an index published on a topic)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 CDC to PostgreSQL: indexes (a denormalizing query each) in partitioned PostgreSQL tables</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 CDC to S3 (an index as tables, partition by partition)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 CDC to Parquet files in a bucket (preview)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 CDC to Valkey / Redis (an index as keys)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 DuckDB analytic child (chosen tables in DuckDB)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 CDC from PostgreSQL into MariaDB (logical decoding)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 Filesystem snapshots of a database volume (on premise)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 Volume snapshots on storage arrays</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr><td>🟧 Archives to Proxmox Backup Server and Plakar</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+</tbody>
+</table>
+
+Rows with a green background are **community** features: included in every plan, Free included.
 
 A registered instance without a contract receives a 1-month **test licence**: the 4.0 paid plugins work during it (see below).
 
