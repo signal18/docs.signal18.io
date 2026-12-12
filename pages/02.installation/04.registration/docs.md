@@ -219,6 +219,8 @@ Every registered instance starts on the **Free** plan. Plans are per URI — a u
 
 ### What each plan unlocks
 
+**To adjust your plan** (Cloud18 subscription, support subscription and its quote, your contract and invoices): your member page, [www.signal18.io/members](https://www.signal18.io/members), tab **Your Account**.
+
 🟦 replication-manager 3.1 and later · 🟧 replication-manager 4.0 and later (plugins)
 
 Row colours: <span style="background-color:#e6f4ea;padding:0 6px">community, every plan</span> <span style="background-color:#e8f0fe;padding:0 6px">from Support</span> <span style="background-color:#fef7e0;padding:0 6px">Support + Services</span> <span style="background-color:#fce8e6;padding:0 6px">Partner only</span>
