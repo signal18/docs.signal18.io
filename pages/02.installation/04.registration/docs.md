@@ -264,9 +264,9 @@ What happens when a contract ends:
   yours for life on your plugin protocol version; nothing is ever removed from your instance.
 - **A test licence that ends** (never paid): its paid plugins are no longer used. Nothing is deleted; they work again
   as soon as a licence covers them.
-- **Upgrading replication-manager** to a version that changes the plugin protocol needs plugins built for that
-  protocol: those are new plugins, delivered with a current contract. An upgrade that keeps the protocol keeps
-  your plugins working.
+- **What you paid for is what existed during your contract, and you keep it.** What we build afterwards (new
+  plugins, and plugins built for a newer plugin protocol of a newer replication-manager) is delivered only with a
+  renewed licence.
 - **Renewing** restores updates at once, with no restart.
 
 **If your instance does not behave like this** (a plugin refused, a licence not shown, a plan not confirmed, a
