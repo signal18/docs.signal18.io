@@ -35,6 +35,140 @@ See [Subscription Plans](#2-5-6-subscription-plans) for the full plan comparison
 
 ---
 
+<a id="2-5-7-subscription-plans"></a><a id="2-5-6-subscription-plans"></a>
+
+## What you get: plans, plugins and licence
+
+Every registered instance starts on the **Free** plan. Plans are per URI — a user with several repman instances can put each on a different tier.
+
+| Plan | Value | Description |
+|---|---|---|
+| Free | `free` | Default — community plugins (security, workload advisor), config backup & restore, cluster role sharing, marketplace access, direct chat |
+| Support | `support` | All Free features plus arbitration for monitoring HA, automatic enterprise advisory updates, alert forwarding, bug fixes, developer sponsorship, feature requests |
+| Support + Services | `support-services` | All Support features plus a pack of DBA professional service days (the number of days is set by the pack you buy), delivered remotely |
+| Partner | `partner` | All Support features plus marketplace provider — publish clusters for sale |
+
+### What each plan unlocks
+
+**To adjust your plan** (Cloud18 subscription, support subscription and its quote, your contract and invoices): your member page, [www.signal18.io/members](https://www.signal18.io/members), tab **Your Account**.
+
+🟦 replication-manager 3.1 and later · 🟧 replication-manager 4.0 and later (plugins)
+
+Row colours: <span style="background-color:#e6f4ea;padding:0 6px">community, every plan</span> <span style="background-color:#e8f0fe;padding:0 6px">from Support</span> <span style="background-color:#fef7e0;padding:0 6px">Support + Services</span> <span style="background-color:#fce8e6;padding:0 6px">Partner only</span>
+
+<table>
+<thead><tr><th>Feature</th><th style="text-align:center">Free</th><th style="text-align:center">Support</th><th style="text-align:center">Support + Services</th><th style="text-align:center">Partner</th></tr></thead>
+<tbody>
+<tr style="background-color:#e6f4ea"><td>🟦 Community security alert plugins and score</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Community workload alert plugins and tags</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Community resource documentation and blogs</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Configuration backup and restore via GitLab</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Cluster role sharing with external SSO users</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Marketplace namespace (consumer)</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Marketplace free credit</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Direct chat with Signal18 team and partners</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Enterprise advisory plugins (embedded defaults)</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟦 Secret store plugins (KV): versioned local secret store, HashiCorp Vault / OpenBao (KV v2, database engine for generated passwords)</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟦 Automatic enterprise advisory plugin updates (daily)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟦 Arbitration for monitoring HA (split-brain resolution)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟦 Alert forwarding to Signal18 operations team</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟦 Bug fixes and feature requests</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟦 Developer sponsorship</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#fef7e0"><td>🟦 DBA professional services, sold as packs of days</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#fef7e0"><td>🟦 Professional service remote engagement</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#fce8e6"><td>🟦 Marketplace provider (publish clusters for sale)</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#fce8e6"><td>🟦 Per-database and per-application unit pricing</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#fce8e6"><td>🟦 Infrastructure description via Google Spreadsheet</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#fce8e6"><td>🟦 Invoicing of your marketplace customers</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#fce8e6"><td>🟦 Partner-level collaboration and SLA coordination</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟧 CDC to ColumnStore</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟧 CDC to MariaDB</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟧 CDC to PostgreSQL (table copy)</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟧 CDC to Manticore</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟧 CDC to Elasticsearch</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟧 CDC to RabbitMQ</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟧 CDC to Memcached</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟧 Archives with restic</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e6f4ea"><td>🟧 Snapshots with LVM, ZFS or your own script</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 CDC to ClickHouse (an index or a table copy)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 CDC to Kafka (an index published on a topic)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 CDC to PostgreSQL: indexes (a denormalizing query each) in partitioned PostgreSQL tables</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 CDC to S3 (an index as tables, partition by partition)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 Your data copied continuously into files on object storage (S3 or compatible), in Parquet, the open file format analytics tools read directly: DuckDB, Spark, Snowflake, Databricks, Athena, BigQuery (preview)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 CDC to Valkey / Redis (an index as keys)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 DuckDB analytic child (chosen tables in DuckDB)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 CDC from PostgreSQL into MariaDB (logical decoding)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 Filesystem snapshots of a database volume (on premise)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 Volume snapshots on storage arrays. <em>You need it if your database files live on a volume of one of these arrays:</em> NetApp ONTAP 9, Pure FlashArray, Dell PowerStore, TrueNAS, HPE 3PAR / Primera / Alletra 9000, Dell PowerMax / VMAX, Dell XtremIO, Huawei OceanStor Dorado, Hitachi VSP. <em>Preview: not yet validated on a real array; tell us yours at sales@signal18.io.</em> On a server with LVM or ZFS, the community snapshots are enough.</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 Archives to Proxmox Backup Server and Plakar</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+</tbody>
+</table>
+
+
+A registered instance without a contract receives a 1-month **test licence**: the 4.0 paid plugins work during it (see below).
+
+### Your licence: what you receive and how long it lasts
+
+These rules apply strictly from **replication-manager 3.1.55 and 4.0.3**. On an earlier version, ask us at **sales@signal18.io** before relying on them.
+
+When you choose a plan, your instance asks for it; Signal18 confirms it against your contract and answers in your
+instance's pull repository. Then:
+
+| Your situation | What you receive | New plugins and updates |
+|---|---|---|
+| Registered, no contract yet | A **test licence**: the paid plugins work while it runs | 1 month, renewed while your instance is registered |
+| Support or Support + Services contract | Your **licence**, with the paid plugins | Delivered until the end of your contract. **What you received is yours for life** on your plugin protocol version. |
+| Partner | Your **licence**, with the paid plugins | Delivered until the end of your partner subscription. **What you received is yours for life** on your plugin protocol version. |
+
+What happens when a contract ends:
+
+- **30 days before:** a warning in your dashboard, so you can renew in time.
+- **A paid licence that ends cuts one single thing: you no longer receive new plugins and updates.** Everything you
+  already have keeps working: the plugins delivered to you, arbitration, monitoring and failover. What you paid for is
+  yours for life on your plugin protocol version; nothing is ever removed from your instance.
+- **A test licence that ends** (never paid): its paid plugins are no longer used. Nothing is deleted; they work again
+  as soon as a licence covers them.
+- **What you paid for is what existed during your contract, and you keep it.** What we build afterwards (new
+  plugins, and plugins built for a newer plugin protocol of a newer replication-manager) is delivered only with a
+  renewed licence.
+- **Renewing** restores updates at once, with no restart.
+
+**If your instance does not behave like this** (a plugin refused, a licence not shown, a plan not confirmed, a
+feature stopping), please contact us at **sales@signal18.io**: it is on us to fix, not on you.
+
+### Requesting a plan
+
+You never set a plan by hand: your instance **requests** it, Signal18 **confirms** it.
+
+1. **Request.** GUI: **Setup → Cloud18 → Registration**, **Subscription** row, **Change**, pick the
+   plan, confirm. API (admin):
+
+   ```bash
+   curl -sk -X POST https://repman-host:10005/api/register/subscription \
+     -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+     -d '{"plan":"support"}'
+   ```
+
+   Plans: `free`, `support`, `support-services`, `partner`, `developer`. The request is written in the
+   instance's configuration (`cloud18-subscription-plan`) and pushed to your config repository at once
+   (answer `202`).
+2. **Answer.** Signal18 checks the request against your contract and answers in your **pull
+   repository**, file `cloud18.toml`: the plan now active, a state and, when needed, a message.
+3. **Read it.** The **Change** window shows *Requested plan*, *active* and the state; the API gives
+   the same:
+
+   ```bash
+   curl -sk https://repman-host:10005/api/register/subscription -H "Authorization: Bearer $TOKEN"
+   # {"email":"…","uri":"mycompany.ovh.fr-1","plan":"support","planActive":"support","state":"active","message":""}
+   ```
+
+   `state` stays `pending` until the active plan is the one you requested. A plan that your contract
+   does not cover is not applied: the previous plan stays active and the message says why. A plan with
+   a contract (Support, Support + Services, Partner) is confirmed once the contract is signed; ask
+   **sales@signal18.io**.
+
+---
+
 ## Quick start — what to do
 
 This page describes **replication-manager 3.1.54 and later**. On an earlier release, upgrade first: the
@@ -205,138 +339,6 @@ the subscription and removes the repositories. If the push does not get through,
 ---
 
 <a name="2-5-6-subscription-plans"></a>
-
-## 2.5.7 Subscription Plans
-
-Every registered instance starts on the **Free** plan. Plans are per URI — a user with several repman instances can put each on a different tier.
-
-| Plan | Value | Description |
-|---|---|---|
-| Free | `free` | Default — community plugins (security, workload advisor), config backup & restore, cluster role sharing, marketplace access, direct chat |
-| Support | `support` | All Free features plus arbitration for monitoring HA, automatic enterprise advisory updates, alert forwarding, bug fixes, developer sponsorship, feature requests |
-| Support + Services | `support-services` | All Support features plus a pack of DBA professional service days (the number of days is set by the pack you buy), delivered remotely |
-| Partner | `partner` | All Support features plus marketplace provider — publish clusters for sale |
-
-### What each plan unlocks
-
-**To adjust your plan** (Cloud18 subscription, support subscription and its quote, your contract and invoices): your member page, [www.signal18.io/members](https://www.signal18.io/members), tab **Your Account**.
-
-🟦 replication-manager 3.1 and later · 🟧 replication-manager 4.0 and later (plugins)
-
-Row colours: <span style="background-color:#e6f4ea;padding:0 6px">community, every plan</span> <span style="background-color:#e8f0fe;padding:0 6px">from Support</span> <span style="background-color:#fef7e0;padding:0 6px">Support + Services</span> <span style="background-color:#fce8e6;padding:0 6px">Partner only</span>
-
-<table>
-<thead><tr><th>Feature</th><th style="text-align:center">Free</th><th style="text-align:center">Support</th><th style="text-align:center">Support + Services</th><th style="text-align:center">Partner</th></tr></thead>
-<tbody>
-<tr style="background-color:#e6f4ea"><td>🟦 Community security alert plugins and score</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟦 Community workload alert plugins and tags</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟦 Community resource documentation and blogs</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟦 Configuration backup and restore via GitLab</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟦 Cluster role sharing with external SSO users</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟦 Marketplace namespace (consumer)</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟦 Marketplace free credit</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟦 Direct chat with Signal18 team and partners</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟦 Enterprise advisory plugins (embedded defaults)</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟦 Secret store plugins (KV): versioned local secret store, HashiCorp Vault / OpenBao (KV v2, database engine for generated passwords)</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟦 Automatic enterprise advisory plugin updates (daily)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟦 Arbitration for monitoring HA (split-brain resolution)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟦 Alert forwarding to Signal18 operations team</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟦 Bug fixes and feature requests</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟦 Developer sponsorship</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#fef7e0"><td>🟦 DBA professional services, sold as packs of days</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#fef7e0"><td>🟦 Professional service remote engagement</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#fce8e6"><td>🟦 Marketplace provider (publish clusters for sale)</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#fce8e6"><td>🟦 Per-database and per-application unit pricing</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#fce8e6"><td>🟦 Infrastructure description via Google Spreadsheet</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#fce8e6"><td>🟦 Invoicing of your marketplace customers</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#fce8e6"><td>🟦 Partner-level collaboration and SLA coordination</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟧 CDC to ColumnStore</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟧 CDC to MariaDB</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟧 CDC to PostgreSQL (table copy)</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟧 CDC to Manticore</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟧 CDC to Elasticsearch</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟧 CDC to RabbitMQ</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟧 CDC to Memcached</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟧 Archives with restic</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e6f4ea"><td>🟧 Snapshots with LVM, ZFS or your own script</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 CDC to ClickHouse (an index or a table copy)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 CDC to Kafka (an index published on a topic)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 CDC to PostgreSQL: indexes (a denormalizing query each) in partitioned PostgreSQL tables</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 CDC to S3 (an index as tables, partition by partition)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 Your data copied continuously into files on object storage (S3 or compatible), in Parquet, the open file format analytics tools read directly: DuckDB, Spark, Snowflake, Databricks, Athena, BigQuery (preview)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 CDC to Valkey / Redis (an index as keys)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 DuckDB analytic child (chosen tables in DuckDB)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 CDC from PostgreSQL into MariaDB (logical decoding)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 Filesystem snapshots of a database volume (on premise)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 Volume snapshots on storage arrays. <em>You need it if your database files live on a volume of one of these arrays:</em> NetApp ONTAP 9, Pure FlashArray, Dell PowerStore, TrueNAS, HPE 3PAR / Primera / Alletra 9000, Dell PowerMax / VMAX, Dell XtremIO, Huawei OceanStor Dorado, Hitachi VSP. <em>Preview: not yet validated on a real array; tell us yours at sales@signal18.io.</em> On a server with LVM or ZFS, the community snapshots are enough.</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 Archives to Proxmox Backup Server and Plakar</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-</tbody>
-</table>
-
-
-A registered instance without a contract receives a 1-month **test licence**: the 4.0 paid plugins work during it (see below).
-
-### Your licence: what you receive and how long it lasts
-
-These rules apply strictly from **replication-manager 3.1.55 and 4.0.3**. On an earlier version, ask us at **sales@signal18.io** before relying on them.
-
-When you choose a plan, your instance asks for it; Signal18 confirms it against your contract and answers in your
-instance's pull repository. Then:
-
-| Your situation | What you receive | New plugins and updates |
-|---|---|---|
-| Registered, no contract yet | A **test licence**: the paid plugins work while it runs | 1 month, renewed while your instance is registered |
-| Support or Support + Services contract | Your **licence**, with the paid plugins | Delivered until the end of your contract. **What you received is yours for life** on your plugin protocol version. |
-| Partner | Your **licence**, with the paid plugins | Delivered until the end of your partner subscription. **What you received is yours for life** on your plugin protocol version. |
-
-What happens when a contract ends:
-
-- **30 days before:** a warning in your dashboard, so you can renew in time.
-- **A paid licence that ends cuts one single thing: you no longer receive new plugins and updates.** Everything you
-  already have keeps working: the plugins delivered to you, arbitration, monitoring and failover. What you paid for is
-  yours for life on your plugin protocol version; nothing is ever removed from your instance.
-- **A test licence that ends** (never paid): its paid plugins are no longer used. Nothing is deleted; they work again
-  as soon as a licence covers them.
-- **What you paid for is what existed during your contract, and you keep it.** What we build afterwards (new
-  plugins, and plugins built for a newer plugin protocol of a newer replication-manager) is delivered only with a
-  renewed licence.
-- **Renewing** restores updates at once, with no restart.
-
-**If your instance does not behave like this** (a plugin refused, a licence not shown, a plan not confirmed, a
-feature stopping), please contact us at **sales@signal18.io**: it is on us to fix, not on you.
-
-### Requesting a plan
-
-You never set a plan by hand: your instance **requests** it, Signal18 **confirms** it.
-
-1. **Request.** GUI: **Setup → Cloud18 → Registration**, **Subscription** row, **Change**, pick the
-   plan, confirm. API (admin):
-
-   ```bash
-   curl -sk -X POST https://repman-host:10005/api/register/subscription \
-     -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-     -d '{"plan":"support"}'
-   ```
-
-   Plans: `free`, `support`, `support-services`, `partner`, `developer`. The request is written in the
-   instance's configuration (`cloud18-subscription-plan`) and pushed to your config repository at once
-   (answer `202`).
-2. **Answer.** Signal18 checks the request against your contract and answers in your **pull
-   repository**, file `cloud18.toml`: the plan now active, a state and, when needed, a message.
-3. **Read it.** The **Change** window shows *Requested plan*, *active* and the state; the API gives
-   the same:
-
-   ```bash
-   curl -sk https://repman-host:10005/api/register/subscription -H "Authorization: Bearer $TOKEN"
-   # {"email":"…","uri":"mycompany.ovh.fr-1","plan":"support","planActive":"support","state":"active","message":""}
-   ```
-
-   `state` stays `pending` until the active plan is the one you requested. A plan that your contract
-   does not cover is not applied: the previous plan stays active and the message says why. A plan with
-   a contract (Support, Support + Services, Partner) is confirmed once the contract is signed; ask
-   **sales@signal18.io**.
-
----
 
 ## 2.5.8 Moving an instance to a new host
 
