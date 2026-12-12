@@ -91,13 +91,13 @@ refused*). Ask the person who registered your domain first to add your account, 
 
 ## 2.5.3 Registering from the GUI
 
-You need: the replication-manager **admin** account, a Cloud18 account (see the quick start), and
+You need: the replication-manager **admin** account, a Cloud18 account ([create it](https://cloud18.io/signup)), and
 outbound HTTPS from the replication-manager host to `gitlab.signal18.io` and the Cloud18 sign-in service.
 
 1. Open **Setup → Cloud18 → Registration**.
 2. On the **Connect** row, click **Register**. The window *Register with Cloud18* opens.
 3. Fill in:
-   - **Cloud18 email** and **Cloud18 password**: your existing Cloud18 account;
+   - **Cloud18 email** and **Cloud18 password**: your existing Cloud18 account (none yet: [cloud18.io/signup](https://cloud18.io/signup));
    - **Domain**, **Subdomain**, **Zone**: the three parts of the URI (the window shows the resulting URI).
 4. Click **Register**. The window follows the registration and closes when it is done.
 
@@ -143,7 +143,7 @@ Request fields of `POST /api/register`:
 
 | Field | Required | Description |
 |---|---|---|
-| `email` | Yes | Your Cloud18 account email |
+| `email` | Yes | Your Cloud18 account email ([create an account](https://cloud18.io/signup)) |
 | `password` | Yes | Its password |
 | `uri` | Yes | `domain.subdomain.zone` |
 | `plan` | No | A plan to request at once (see 2.5.7); `free` when omitted |
@@ -268,7 +268,7 @@ Row colours: <span style="background-color:#e6f4ea;padding:0 6px">community, eve
 <tr style="background-color:#e8f0fe"><td>🟧 DuckDB analytic child (chosen tables in DuckDB)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
 <tr style="background-color:#e8f0fe"><td>🟧 CDC from PostgreSQL into MariaDB (logical decoding)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
 <tr style="background-color:#e8f0fe"><td>🟧 Filesystem snapshots of a database volume (on premise)</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#e8f0fe"><td>🟧 Volume snapshots on storage arrays</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#e8f0fe"><td>🟧 Volume snapshots on storage arrays. <em>You need it if your database files live on a volume of one of these arrays:</em> NetApp ONTAP 9, Pure FlashArray, Dell PowerStore, TrueNAS, HPE 3PAR / Primera / Alletra 9000, Dell PowerMax / VMAX, Dell XtremIO, Huawei OceanStor Dorado, Hitachi VSP. <em>Preview: not yet validated on a real array; tell us yours at sales@signal18.io.</em> On a server with LVM or ZFS, the community snapshots are enough.</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
 <tr style="background-color:#e8f0fe"><td>🟧 Archives to Proxmox Backup Server and Plakar</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
 </tbody>
 </table>
