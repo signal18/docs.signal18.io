@@ -67,6 +67,7 @@ MariaDB 10.5.2 introduced dedicated fine-grained privileges that replace the nee
 | `REPLICATION MASTER ADMIN` | `RESET MASTER`, purge binary logs |
 | `READ_ONLY ADMIN` | `SET GLOBAL read_only = 1/0` — isolate master during switchover |
 | `CONNECTION ADMIN` | Connect even when `max_connections` is exhausted; bypass `max_connections` |
+| `SLAVE MONITOR` | `SHOW SLAVE STATUS` / `SHOW REPLICA STATUS` — **required from MariaDB 10.5.9, so on 10.6, 10.11 and 11.x**: there `REPLICATION CLIENT` no longer gives it, and without it replication-manager cannot see the replication state |
 
 ```sql
 CREATE USER 'repman'@'%' IDENTIFIED BY 'repman_password';
@@ -77,7 +78,8 @@ GRANT SELECT, PROCESS, RELOAD,
       REPLICATION SLAVE ADMIN,
       REPLICATION MASTER ADMIN,
       READ_ONLY ADMIN,
-      CONNECTION ADMIN
+      CONNECTION ADMIN,
+      SLAVE MONITOR          -- MariaDB 10.5.9 and later (10.6, 10.11, 11.x)
   ON *.* TO 'repman'@'%';
 
 GRANT ALL PRIVILEGES

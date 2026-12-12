@@ -32,7 +32,7 @@ The plugin subsystem is controlled by two global settings:
 
 ```toml
 [Default]
-log-plugin       = true   # master switch — enable external plugin evaluation
+log-plugin       = true   # master switch — off by default: no plugin runs without it
 log-level-plugin = 0      # verbosity: 0=off … 4=debug
 ```
 

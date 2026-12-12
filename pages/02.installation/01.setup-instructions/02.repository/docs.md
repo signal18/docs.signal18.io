@@ -68,6 +68,10 @@ This is caused by an epoch removed in 3.x packages. Resolve it as follows:
 # Set version
 version="3.1"
 
+# Tools to import the key (absent from a minimal Debian 12 / Ubuntu install)
+apt-get update
+apt-get install -y gnupg dirmngr lsb-release
+
 # Import GPG signing key
 gpg --recv-keys --keyserver keyserver.ubuntu.com FAE20E50
 gpg --export FAE20E50 > /etc/apt/trusted.gpg.d/signal18.gpg

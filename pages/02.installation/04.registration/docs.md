@@ -13,9 +13,9 @@ The goal of Cloud18 registration in replication-manager is to connect your open 
 > 1. **Signal18 commercial infrastructure** — a set of hosted services that enrich the open source replication-manager experience with additional features and support
 > 2. **DBaaS marketplace** — a marketplace delivered by Signal18 and partner infrastructures where complex database applications can be consumed as a service via replication-manager, deployed on Docker or Podman containers and in some cases on virtual machines
 
-Registering your replication-manager instance with Cloud18 just links your instance under a free plan to a Signal18 identity found at [gitlab.signal18.io](https://gitlab.signal18.io), and brings:
+Registering your replication-manager instance with Cloud18 links it, under the free plan, to your Cloud18 account (the one you use to sign in on [signal18.io](https://www.signal18.io)), and brings:
 
-- **Config backup and restore** — all replication-manager configurations versioned in a private GitLab repository, recoverable on any new instance in one command
+- **Config backup and restore** — all replication-manager configurations versioned in a private GitLab repository, kept off your host
 - **Community security alert plugins and score** — security auditing, CIS Benchmark checks, and scoring plugins kept up to date automatically
 - **Community workload alert plugins and tags** — workload anomaly detection, performance monitoring, and configuration tag plugins
 - **Community resource documentation and blogs** — access to community knowledge base, documentation, and blog content
@@ -37,207 +37,176 @@ See [Subscription Plans](#2-5-6-subscription-plans) for the full plan comparison
 
 ## Quick start — what to do
 
-Pick your situation:
+This page describes **replication-manager 3.1.54 and later**. On an earlier release, upgrade first: the
+older registration (creating a GitLab account and confirming it by email) is no longer offered.
 
-**Your replication-manager has internet access** → register from its GUI:
-**Global Settings → Register**, fill email / password / domain / sub-domain /
-zone, click the link in the confirmation email, done (details in 2.5.7).
+**Your replication-manager has internet access** → register it in one step:
 
-**Your production is air-gapped (PCI DSS)** → your licences come with your
-support contract, one per seat, nothing to declare:
+1. Have a **Cloud18 account**. No account yet: create it at
+   [cloud18.io/signup](https://cloud18.io/signup), confirm the email Cloud18 sends you and choose
+   your password there. replication-manager never creates the account for you.
+2. In the replication-manager GUI, open **Setup → Cloud18 → Registration**, click **Register**, type
+   your Cloud18 email and password, your domain, sub-domain and zone, and click **Register**
+   (details in [2.5.3](#2-5-3-registering-from-the-gui)).
+3. Wait for **registered** (usually under a minute). Done: no restart, no email to confirm.
 
-1. Your packages are in your GitLab project **`<company>/licences`** (one
-   `<company>.<YYYYMM>.<seat>.tar.gz` per seat); your member page, **Resources → Licences**
-   (`https://www.signal18.io/members#resources`), links each one.
-2. Each seat has its licence, bound to its URI `company.YYYYMM.seat` (for
-   example `acme.202612.1`): on the instance that uses it set
-   `cloud18-domain = "acme"`, `cloud18-sub-domain = "202612"`,
-   `cloud18-sub-domain-zone = "1"`.
-3. Load the package with `replication-manager license-pull <file>`, or in
-   **Setup → Cloud18 → Support Plugins Package** (see **2.5.12** below).
+**Your production is air-gapped (PCI DSS)** → no registration on the instance. You load the
+licence package Signal18 gives you, from the GUI or the API (see [2.5.12](#2-5-12-air-gapped-pci-dss-offline-licence)).
 
-Made a typo? **Unregister** the instance in the list and register it again.
-
-**You script your onboarding** → call the API directly (2.5.3).
+**You script your onboarding** → the same registration through the API ([2.5.4](#2-5-4-registering-with-the-api)).
 
 ---
 
-## 2.5.2 Concepts — Domain, Subdomain, Zone
+## 2.5.2 Concepts — domain, sub-domain, zone and your two repositories
 
-Every registered instance is identified by three slugs that together form a unique identifier to your replication-manager running instance:
+Every registered instance is named by three short words, its **URI** `domain.subdomain.zone`:
 
-| Field | Role | Example |
+| Field | What it is | Example |
 |---|---|---|
-| `domain` | Organisation or company namespace — maps to a **GitLab group** | `mycompany` |
-| `subdomain` | Datacenter or environment label | `ovh` |
-| `zone` | Cluster zone identifier | `fr-1` |
+| `domain` | Your company. It becomes your **group** on `gitlab.signal18.io` | `mycompany` |
+| `subdomain` | A datacenter, a site or an environment | `ovh` |
+| `zone` | The zone of that site | `fr-1` |
 
-The three fields are combined as `domain.subdomain.zone` (the **URI**) when calling the API.
+Each part is lowercase letters, digits and dashes, starting with a letter or a digit (63 characters
+at most). The URI must be unique: two instances never share one, except the two nodes of the same
+active/standby pair.
 
-Inside GitLab the following objects are created:
+Registering creates, under your group, **two repositories** for the instance:
 
-| Object | Path |
-|---|---|
-| GitLab group | `gitlab.signal18.io/mycompany/` |
-| Main config repository | `gitlab.signal18.io/mycompany/mycompany-ovh-fr-1.git` |
-| Peer distribution repository | `gitlab.signal18.io/mycompany/mycompany-ovh-fr-1-pull.git` |
+| Repository | Path (for `mycompany.ovh.fr-1`) | What it holds |
+|---|---|---|
+| Config repository | `mycompany/ovh-fr-1` | Your instance's configuration and its history, pushed by replication-manager (secrets encrypted, see [2.5.11](#2-5-11-secret-storage)) |
+| Pull repository | `mycompany/ovh-fr-1-pull` | What Signal18 sends back to the instance: plugins, the answer to your plan request (`cloud18.toml`), your licence |
 
-`subdomain.zone` must be unique within the same `domain`. `domain.subdomain.zone` is globally unique across all registered instances.
+replication-manager sets `git-url` and `git-url-pull` to these two repositories itself: do not set them.
+
+**Who may use a domain.** The first registration of a domain creates its group, owned by the Cloud18
+account that registered it. Any later registration under the same domain must be made with an account
+that is a **maintainer** of that group: otherwise it is refused (*URI not available* or *Cloud18 login
+refused*). Ask the person who registered your domain first to add your account, or write to us.
 
 ---
 
-## 2.5.3 Registering via the API
+<a name="2-5-3-registering-from-the-gui"></a>
 
-Registration is a **two-step** process. The admin user calls both endpoints in sequence.
+## 2.5.3 Registering from the GUI
 
-### Step 1 — Create the GitLab account
+You need: the replication-manager **admin** account, a Cloud18 account (see the quick start), and
+outbound HTTPS from the replication-manager host to `gitlab.signal18.io` and the Cloud18 sign-in service.
+
+1. Open **Setup → Cloud18 → Registration**.
+2. On the **Connect** row, click **Register**. The window *Register with Cloud18* opens.
+3. Fill in:
+   - **Cloud18 email** and **Cloud18 password**: your existing Cloud18 account;
+   - **Domain**, **Subdomain**, **Zone**: the three parts of the URI (the window shows the resulting URI).
+4. Click **Register**. The window follows the registration and closes when it is done.
+
+What you can see:
+
+| Message | What it means | What to do |
+|---|---|---|
+| `registered <uri> as <email>` | Done | Nothing |
+| `reconnected to <uri> as <email>` | The URI was already this instance's (or its standby's): the instance got new access to its repositories | Nothing |
+| *Cloud18 login refused* | Wrong email or password, or your account is not a maintainer of the domain | Check the password on the Cloud18 sign-in page; see *Who may use a domain* above |
+| *URI not available* | The domain or the URI belongs to someone else | Choose another sub-domain or zone, or ask the domain's owner to add you |
+| A message asking you to confirm your email | Your Cloud18 account is not activated yet | Click the link in the Cloud18 email, choose your password, then **Register again** |
+| `this replication-manager is registered as <uri>` | The instance is already registered under another URI | **Unregister** it first (2.5.6) |
+
+When the registration is done, the **Status** row shows **ONLINE**, the **URI** row shows your URI, and
+the **Subscription** row appears.
+
+---
+
+<a name="2-5-4-registering-with-the-api"></a>
+
+## 2.5.4 Registering with the API
+
+The API is the one the GUI calls. Log in as `admin`, start the registration, then follow its status.
 
 ```bash
-# Obtain an admin token first
-TOKEN=$(curl -s -X POST https://repman-host:10005/api/login \
+# 1. admin token
+TOKEN=$(curl -sk -X POST https://repman-host:10005/api/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"repman"}' | jq -r .token)
+  -d '{"username":"admin","password":"<admin password>"}' | jq -r .token)
 
-# Step 1: create the GitLab account — GitLab sends a confirmation email
-curl -X POST https://repman-host:10005/api/register \
+# 2. start the registration (answers 202 at once)
+curl -sk -X POST https://repman-host:10005/api/register \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{
-    "email":    "admin@mycompany.com",
-    "password": "gitlab_password",
-    "uri":      "mycompany.ovh.fr-1"
-  }'
+  -d '{"email":"admin@mycompany.com","password":"<Cloud18 password>","uri":"mycompany.ovh.fr-1"}'
+
+# 3. follow it until "state" is no longer "pending"
+curl -sk https://repman-host:10005/api/register/status -H "Authorization: Bearer $TOKEN"
 ```
 
-This creates a GitLab account at [gitlab.signal18.io](https://gitlab.signal18.io) and triggers GitLab's own email confirmation. **No external mailer is needed** — GitLab handles all email delivery through its built-in SMTP.
-
-**Step 1 request fields:**
+Request fields of `POST /api/register`:
 
 | Field | Required | Description |
 |---|---|---|
-| `email` | Yes | Email address — used as the GitLab username |
-| `password` | Yes | Password for the new GitLab account (min 8 chars) |
-| `uri` | Yes | `domain.subdomain.zone` — all lowercase, alphanumeric and hyphens |
+| `email` | Yes | Your Cloud18 account email |
+| `password` | Yes | Its password |
+| `uri` | Yes | `domain.subdomain.zone` |
+| `plan` | No | A plan to request at once (see 2.5.7); `free` when omitted |
 
-**Step 1 responses:**
-
-| HTTP | Meaning |
-|---|---|
-| `202 Accepted` | GitLab account created — confirmation email sent by GitLab |
-| `400 Bad Request` | Invalid input (missing field, bad URI format, weak password) |
-| `401 Unauthorized` | No valid JWT provided |
-| `403 Forbidden` | Authenticated user is not `admin` |
-| `409 Conflict` | Email already confirmed or zone already registered |
-| `502 Bad Gateway` | CRM API unreachable |
-
-### Step 2 — Confirm email and complete registration
-
-Click the confirmation link in the GitLab email, then call:
-
-```bash
-# Step 2: confirm email and create group + projects
-curl -X POST https://repman-host:10005/api/register/confirm \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email":    "admin@mycompany.com",
-    "password": "gitlab_password",
-    "uri":      "mycompany.ovh.fr-1"
-  }'
-```
-
-The CRM verifies that the GitLab account is confirmed (`confirmed_at` is set), then creates the domain group and both Git projects. On success, replication-manager automatically runs the connect flow — no restart required.
-
-**Step 2 responses:**
+Answers of `POST /api/register`:
 
 | HTTP | Meaning |
 |---|---|
-| `201 Created` | Registration complete — Cloud18 connect flow ran successfully |
-| `201 Created` + `connect_error` field | Projects created but connect failed — see [2.5.4](#2-5-4-what-happens-on-success) |
-| `400 Bad Request` | Email not yet confirmed — click the GitLab confirmation link first |
-| `401 Unauthorized` | No valid JWT provided |
-| `403 Forbidden` | Authenticated user is not `admin` |
-| `404 Not Found` | GitLab account not found — complete step 1 first |
-| `409 Conflict` | Zone already registered |
-| `502 Bad Gateway` | CRM API unreachable |
+| `202 Accepted` | Registration started: follow `/api/register/status` |
+| `400 Bad Request` | A field is missing, or the URI is not three valid parts |
+| `403 Forbidden` | The caller is not the replication-manager administrator |
+| `409 Conflict` | A registration is already running |
+
+`GET /api/register/status` always answers `200`; its `state` tells the result:
+
+| `state` | Meaning |
+|---|---|
+| `pending` | Running |
+| `complete` | Registered (or reconnected); `message` says which |
+| `verify` | The Cloud18 account waits for its email confirmation: confirm it, then call `/api/register` again |
+| `credentials` | Cloud18 refused the email and password, or the account may not use this domain |
+| `taken` | The URI or the domain belongs to someone else |
+| `error` | Anything else; `message` says what |
+
+The command line client does the same: `replication-manager-cli register --uri mycompany.ovh.fr-1
+--email admin@mycompany.com` (it asks the Cloud18 password, never stored in your shell history).
+If it offers to create a Cloud18 account, answer **no** and create it at
+[cloud18.io/signup](https://cloud18.io/signup): a 3.1.54 instance refuses to create accounts.
 
 ---
 
-## 2.5.4 What Happens on Success
+## 2.5.5 What registration does
 
-When the CRM API returns `201` on the confirm step, replication-manager automatically runs the **connect flow** without requiring a restart:
+1. Signs in to Cloud18 with your email and password, and gets a one-time access to `gitlab.signal18.io`.
+2. Creates your domain's group (first registration) or checks that you may use it.
+3. Creates the config and pull repositories (or finds them, for a reconnect).
+4. Creates the instance's **own access tokens**, one per repository. They are the only GitLab
+   credentials the instance keeps; it renews them by itself before they end.
+5. Sets the URI, `git-url` and `git-url-pull`, turns `cloud18` on and pushes its configuration.
+6. Keeps your Cloud18 email and password **encrypted with the instance key**, so that it can register
+   again by itself under the same URI if GitLab ever refuses its tokens (**Register Again By Itself**,
+   `cloud18-auto-reregister`). Unregistering erases them.
 
-1. Sets `cloud18-domain`, `cloud18-sub-domain`, `cloud18-sub-domain-zone` from the URI
-2. Stores the GitLab credentials (`cloud18-gitlab-user`, `cloud18-gitlab-password`)
-3. Authenticates to `gitlab.signal18.io` with basic auth and obtains an OAuth token
-4. Creates a **personal access token** named `domain-subdomain-zone` in GitLab
-5. Idempotently creates the main and pull Git projects under the domain group
-6. Sets `git-url` and `git-url-pull` in the running configuration
-7. Clones the config repository into the working directory (if `monitoring-restore-config-on-start` is set)
-
-After this, replication-manager continuously pushes configuration changes to GitLab on every tick — no restart required.
-
-If step 3–7 fail (e.g. GitLab is temporarily unreachable), the response still returns `201` but includes a `connect_error` field. In that case trigger connect manually by setting `cloud18=true` in global settings once GitLab is reachable.
+If GitLab refuses the instance's tokens and it cannot register again by itself, the dashboard shows
+the warning **GWARN022**: click **Register again** on the Connect row with the same URI; the instance
+reconnects to its repositories, nothing is lost.
 
 ---
 
-## 2.5.5 Registering via the CLI
+## 2.5.6 Unregistering
 
-The `replication-manager-cli register` command drives the same two-step flow from the terminal. It prompts for the GitLab password interactively (hidden input) so the password never appears in shell history.
+GUI: **Setup → Cloud18 → Registration**, **Unregister**. API: `POST /api/register/unregister` (admin).
 
-### Default mode — register and wait
-
-```bash
-replication-manager-cli register \
-  --host  repman-host \
-  --port  10005 \
-  --user  admin \
-  --email admin@mycompany.com \
-  --uri   mycompany.ovh.fr-1
-```
-
-```
-GitLab password for admin@mycompany.com: ••••••••
-GitLab account requested for admin@mycompany.com.
-A confirmation email will be sent by GitLab. Please click the link to confirm.
-Waiting for confirmation (up to 5 minutes) …
-Registration complete. Cloud18 is now active for mycompany.ovh.fr-1.
-```
-
-The CLI polls `GET /api/register/status` every 10 seconds for up to 5 minutes while you click the GitLab confirmation link. Once confirmed it exits with a success message.
-
-### Manual confirm mode
-
-If the background poller already ran (or you want explicit control), pass `--confirm` after clicking the link:
-
-```bash
-replication-manager-cli register \
-  --host  repman-host \
-  --port  10005 \
-  --user  admin \
-  --email admin@mycompany.com \
-  --uri   mycompany.ovh.fr-1 \
-  --confirm
-```
-
-This calls `POST /api/register/confirm` once and exits immediately with the result.
-
-### Flags
-
-| Flag | Required | Description |
-|---|---|---|
-| `--email` | Yes | Email address for the GitLab account |
-| `--uri` | Yes | Registration URI in `domain.subdomain.zone` format |
-| `--confirm` | No | Skip polling — call confirm endpoint directly (use after clicking the email link) |
-| `--host` | Yes | replication-manager server hostname or IP |
-| `--port` | No | API port (default `10005`) |
-| `--user` | No | API user (default `admin`) |
+The instance writes the request in its configuration and pushes it; once it has reached GitLab,
+Cloud18 is turned off on the instance and the kept email and password are erased. Signal18 then ends
+the subscription and removes the repositories. If the push does not get through, the API answers
+`503` and Cloud18 stays on: try again. After unregistering you can register under another URI.
 
 ---
 
 <a name="2-5-6-subscription-plans"></a>
 
-## 2.5.6 Subscription Plans
+## 2.5.7 Subscription Plans
 
 Every registered instance starts on the **Free** plan. Plans are per URI — a user with several repman instances can put each on a different tier.
 
@@ -271,7 +240,7 @@ Every registered instance starts on the **Free** plan. Plans are per URI — a u
 | Marketplace provider (publish clusters for sale) | | | | x |
 | Per-database and per-application unit pricing | | | | x |
 | Infrastructure description via Google Spreadsheet | | | | x |
-| CRM invoicing for marketplace customers | | | | x |
+| Invoicing of your marketplace customers | | | | x |
 | Partner-level collaboration and SLA coordination | | | | x |
 
 ### Your licence: what you receive and how long it lasts
@@ -303,93 +272,76 @@ What happens when a contract ends:
 **If your instance does not behave like this** (a plugin refused, a licence not shown, a plan not confirmed, a
 feature stopping), please contact us at **sales@signal18.io**: it is on us to fix, not on you.
 
-Plans can be changed at any time from **Global Settings → Register → Marketplace** in the GUI, or via the API:
+### Requesting a plan
 
-```bash
-TOKEN=$(curl -s -X POST https://repman-host:10005/api/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"repman"}' | jq -r .token)
+You never set a plan by hand: your instance **requests** it, Signal18 **confirms** it.
 
-# Get the current plan for your instance
-curl -s "https://repman-host:10005/api/register/subscription?uri=mycompany.ovh.fr-1" \
-  -H "Authorization: Bearer $TOKEN"
+1. **Request.** GUI: **Setup → Cloud18 → Registration**, **Subscription** row, **Change**, pick the
+   plan, confirm. API (admin):
 
-# Change to the Support plan
-curl -s -X POST https://repman-host:10005/api/register/subscription \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"uri":"mycompany.ovh.fr-1","plan":"support"}'
-```
+   ```bash
+   curl -sk -X POST https://repman-host:10005/api/register/subscription \
+     -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+     -d '{"plan":"support"}'
+   ```
 
----
+   Plans: `free`, `support`, `support-services`, `partner`, `developer`. The request is written in the
+   instance's configuration (`cloud18-subscription-plan`) and pushed to your config repository at once
+   (answer `202`).
+2. **Answer.** Signal18 checks the request against your contract and answers in your **pull
+   repository**, file `cloud18.toml`: the plan now active, a state and, when needed, a message.
+3. **Read it.** The **Change** window shows *Requested plan*, *active* and the state; the API gives
+   the same:
 
-## 2.5.7 Registering via the GUI
+   ```bash
+   curl -sk https://repman-host:10005/api/register/subscription -H "Authorization: Bearer $TOKEN"
+   # {"email":"…","uri":"mycompany.ovh.fr-1","plan":"support","planActive":"support","state":"active","message":""}
+   ```
 
-Open **Global Settings → Register** in the replication-manager dashboard. Click **Register** to open the two-step wizard:
-
-1. **Step 1** — fill in email, GitLab password, domain, subdomain, and zone, then click **Send Confirmation Email**. GitLab sends a confirmation link to the provided address.
-2. **Step 2** — click the link in the GitLab email to confirm your account, then return to the dashboard and click **Complete Registration**. The server verifies the confirmation and creates the group and projects automatically.
-
-The Register button is disabled while Cloud18 is already connected. Disconnect first to re-register.
-
-### The former web console
-
-The standalone page `/register-instance` on the CRM is no longer used: an
-air-gapped client's licences are in its GitLab project `<company>/licences`, linked from its member
-page, **Resources → Licences**.
+   `state` stays `pending` until the active plan is the one you requested. A plan that your contract
+   does not cover is not applied: the previous plan stays active and the message says why. A plan with
+   a contract (Support, Support + Services, Partner) is confirmed once the contract is signed; ask
+   **sales@signal18.io**.
 
 ---
 
-## 2.5.8 Starting Fresh from GitLab (Restore)
+## 2.5.8 Moving an instance to a new host
 
-To bootstrap a new replication-manager host from an existing GitLab config repository:
+Your configuration and its history are in your config repository: you can read them on
+`gitlab.signal18.io` with your Cloud18 account at any time.
 
-```toml
-# config.toml
-cloud18                          = true
-cloud18-domain                   = "mycompany"
-cloud18-sub-domain               = "ovh"
-cloud18-sub-domain-zone          = "fr-1"
-cloud18-gitlab-user              = "admin@mycompany.com"
-cloud18-gitlab-password          = "gitlab_password"
-monitoring-restore-config-on-start = true
-```
+To move a registered instance to a new host and keep its URI:
 
-Or as command-line flags:
+1. Copy from the old host to the new one your configuration directory (`/etc/replication-manager`) and
+   the instance's encryption key (`monitoring-key-path`, by default
+   `/etc/replication-manager/.replication-manager.key`). Without the key the new host cannot read the
+   secrets of your configuration, and registering under the same URI is refused as *URI not available*.
+2. Start replication-manager on the new host and register it under **the same URI** with your Cloud18
+   account (2.5.3). It answers `reconnected to <uri>` and gets its own access tokens to the same
+   repositories.
 
-```bash
-replication-manager monitor \
-  --cloud18 \
-  --monitoring-restore-config-on-start \
-  --cloud18-domain          mycompany \
-  --cloud18-sub-domain      ovh \
-  --cloud18-sub-domain-zone fr-1 \
-  --cloud18-gitlab-user     admin@mycompany.com \
-  --cloud18-gitlab-password gitlab_password
-```
-
-When `monitoring-restore-config-on-start` is set, replication-manager:
-
-1. Authenticates to `gitlab.signal18.io` and obtains a personal access token
-2. Clones `gitlab.signal18.io/mycompany/mycompany-ovh-fr-1.git` into the working directory — replacing any existing local config
-3. Clones the pull mirror `mycompany-ovh-fr-1-pull.git` into `<working-dir>/.pull`
-4. Clears the flag so the restore does not repeat on the next restart
-5. Reads `cloud18.toml` and reconstructs all cluster definitions
+Stop the old host first: two instances must never push to the same URI, except the two nodes of an
+active/standby pair. If the old host is lost together with its key, write to us before registering again.
 
 ---
+
+<a name="2-5-7-configuration-reference"></a>
 
 ## 2.5.9 Configuration Reference
 
+You do not need any of these settings to register: **Register** sets them. They are listed so you can
+read them in your configuration.
+
 | Parameter | Default | Scope | Description |
 |---|---|---|---|
-| `cloud18` | `false` | server | Enable GitLab config sync and SSO integration |
-| `cloud18-domain` | `""` | server | Organisation namespace (maps to GitLab group) |
-| `cloud18-sub-domain` | `""` | server | Datacenter or environment label |
-| `cloud18-sub-domain-zone` | `""` | server | Geo-zone identifier |
-| `cloud18-gitlab-user` | `""` | server | GitLab username or email used to authenticate |
-| `cloud18-gitlab-password` | `""` | server | GitLab password (stored AES-encrypted) |
-| `cloud18-crm-api-url` | `https://api.crm.ovh-fr-2.signal18.cloud18.io` | server | CRM API base URL called by `POST /api/register` |
-| `monitoring-restore-config-on-start` | `false` | server | Clone config from GitLab on startup and wipe local working directory |
+| `cloud18` | `false` | server | On once the instance is registered |
+| `cloud18-domain` | `""` | server | Domain of the URI (your group) |
+| `cloud18-sub-domain` | `""` | server | Sub-domain of the URI |
+| `cloud18-sub-domain-zone` | `""` | server | Zone of the URI |
+| `cloud18-gitlab-user` | `""` | server | Your Cloud18 account email, set by Register |
+| `cloud18-gitlab-password` | `""` | server | Your Cloud18 password, set by Register, stored encrypted with the instance key |
+| `cloud18-subscription-plan` | `free` | server | The plan the instance requests (2.5.7) |
+| `cloud18-auto-reregister` | `true` | server | Register again by itself under the same URI when GitLab refuses the instance's tokens |
 | `cloud18-self-service-clusters` | `false` | server | Let Cloud18 users create clusters on this infrastructure without the subscription chain (see below) |
 | `cloud18-self-service-max-clusters-per-user` | `3` | server | Clusters one Cloud18 identity may sponsor here through self-service |
 | `cloud18-self-service-cache-seconds` | `10` | server | Seconds the self-service status (pool, templates, enabled-script verdict) is served from a snapshot: one computation per interval whatever the request rate on `GET /api/cloud18/self-service`, `0` computes at every request |
@@ -464,19 +416,7 @@ it in *Settings → Cloud → Self-Service Clusters* or with `cloud18-self-servi
 
 ---
 
-## 2.5.10 GitLab Object Mapping
-
-| replication-manager concept | GitLab object |
-|---|---|
-| Organisation (`domain`) | GitLab group `gitlab.signal18.io/<domain>/` |
-| Instance slot (`subdomain-zone`) | GitLab project `<domain>-<subdomain>-<zone>` under the group |
-| Peer distribution | GitLab project `<domain>-<subdomain>-<zone>-pull` under the group |
-| Config history | Commits in the main project repository |
-| Team access | GitLab group and project membership with role assignments |
-
----
-
-## 2.5.11 Secret Storage
+## 2.5.10 Secret Storage
 
 All secrets (passwords, encryption keys) are **AES-encrypted** at the replication-manager host before being written to GitLab. The encryption key is generated locally and never leaves the host.
 
@@ -488,115 +428,80 @@ replication-manager host
      encrypted value  →  GitLab repository  (ciphertext only)
 ```
 
-See [Security — Configuration Guide](/security/configuration-guide) for key generation and rotation.
+Keep a copy of the key (`monitoring-key-path`) somewhere safe: it is what lets a new host take over
+your URI (2.5.8). See [Security — Configuration Guide](/security/configuration-guide) for key
+generation and rotation.
 
 ---
 
-## 2.5.12 Air-Gapped / PCI DSS — Offline Licence
+<a name="2-5-12-air-gapped-pci-dss-offline-licence"></a>
 
-**Air-gapped** means the replication-manager instance runs with **no outbound
-network**, on purpose. It is a legitimate and common security choice — typically a
-PCI DSS cardholder-data environment, where **PCI DSS v4.0 Requirement 1** restricts
-all traffic into and out of the zone (req. 1.3.1/1.3.2), or any comparably isolated
-network. The balance for staying offline is that the instance reaches none of the
-Cloud18 infrastructure at runtime, so:
+## 2.5.11 Air-Gapped / PCI DSS — Offline Licence
 
-- you lose the **plugins Cloud18 delivers continuously** — the community and
-  enterprise security/workload advisories and the CVE and compliance refreshes an
-  online instance picks up automatically; and
-- you lose the **live proof of your entitlement**, the signed licence that unlocks
-  the advanced features — **cluster arbitration** today, and what comes next (for
-  example the enterprise disk driver).
+**Air-gapped** means the replication-manager instance runs with **no outbound network**, on purpose:
+typically a PCI DSS cardholder-data environment (PCI DSS v4.0 Requirement 1 restricts all traffic into
+and out of the zone) or any comparably isolated network. Such an instance is never registered: it
+cannot reach Cloud18. Instead, Signal18 gives you a **licence package**, a signed file you carry into
+the zone and load yourself. It brings what an online instance receives through its pull repository:
+the plugins of your plan, your signed licence and its settings.
 
-Air-gapped delivery gives both back as **signed files** you carry in by hand: you
-prepare everything from a connected work network, and Signal18 builds and signs the
-plugins **and** your licence against your support contract, for you to deposit into
-the isolated zone. Because the licence is bound to that contract, the set-up starts
-by linking you to Cloud18 and checking it:
+Available from **replication-manager 3.1.54** (*Load licence package*). On an earlier release, write
+to **sales@signal18.io** before planning an air-gapped installation.
 
-```
-  You — on a connected work network          Signal18 — Cloud18
-  ─────────────────────────────────          ───────────────────
-  1  Sign up on signal18.io  ──────────────▶  Cloud18 account
-  2  Open the Cloud18 section,
-     declare your instance    ────────────▶  identity  domain.subdomain.zone
-     (domain / sub-domain / zone)                    │
-                                                      ▼
-                                            3  Back office prepares the technical
-                                               delivery: builds + signs the
-                                               plugins and your licence plugin
-                                               for your version
-                                                      │
-                                                      ▼
-                                            4  Checks your support contract in the
-                                               ERP — the plan and its end date set
-                                               the licence
-                                                      │
-  5  Collect the signed files  ◀───────────────────── delivery ready
-     (plugins + licence)
-     │
-     ▼
-  6  Deposit into the air-gapped zone, start, verify
-```
+### What you receive
 
-The licence itself is a **signed plugin** (`plugin-licence`): replication-manager
-verifies it locally against the plugin-signing public key already embedded for
-plugin verification, with no network. It:
-
-- is bound to **one instance identity** (`domain.subdomain.zone`) — it does not
-  apply to any other instance;
-- carries the **expiry of your support contract**: a warning is raised as it nears,
-  a **two-month renewal grace** keeps full function just after the end date, and
-  only once that grace elapses is the advanced feature set held back — **monitoring
-  is never cut**;
-- never blocks monitoring: without a valid licence the instance simply runs the
-  community (`free`) feature set.
-
-> Releases older than the licence plugin read the previous signed **file**
-> (`license.json` + `license.sig`, via `cloud18-license-file`); it is delivered
-> alongside the plugin for them, so an older instance keeps working until you
-> upgrade to the plugin.
-
-### Requirements
-
-- For the **licence plugin**: **replication-manager v3.1.48 or newer**.
-- For the legacy **licence file** (`license.json`): v3.1.41 or newer — delivered
-  alongside the plugin so an instance still on an older release keeps working.
-- The on-premise package must include the plugin binaries and the embedded
-  plugin-signing public key (standard in the packages).
+- One package per seat of your support contract, a `.tar.gz` file, available from your member area on
+  [signal18.io](https://www.signal18.io/members#resources), **Resources → Licences**.
+- Each package is bound to **one instance identity**, a URI `domain.subdomain.zone` (for example
+  `acme.202612.1`), and built for **one platform** (for example `linux/amd64`) and one plugin protocol
+  version. Tell us your replication-manager version and platform when you order, so the package matches.
+- Everything in it is signed by Signal18 and checked by replication-manager with the key it already
+  embeds: no network is needed.
 
 ### Procedure
 
-1. **Declare each instance from your work network** using the
-   [Web Console](#registering-via-the-web-console-no-replication-manager-needed)
-   (one sub-domain per instance). Your domain must match your registered client
-   name at Signal18 — licences are only issued for known clients **under a support
-   contract** (the back office reads its plan and end date from the ERP).
-2. **Collect the delivery**: shortly after registration, Signal18 drops into the
-   instance's `-pull` GitLab project the `plugins/` binaries for your
-   version/platform — **including the signed `plugin-licence`** (and its `.sig`),
-   and, for older releases, the `license.json` + `license.sig`. Clone the `-pull`
-   project from your work network.
-3. **Deposit into the production zone** through your standard change-management
-   procedure (everything is Ed25519-signed and re-verified locally).
-4. **Configure the instance**:
+1. **Name the instance.** In the `[Default]` section of the instance's configuration, set the URI of the
+   seat and turn the plugins on (plugins, the licence included, run only with `log-plugin = true`):
 
-```toml
-cloud18-domain          = "yourcompany"
-cloud18-sub-domain      = "prod1"        # identical to the declaration
-cloud18-sub-domain-zone = "fr-1"
-```
+   ```toml
+   [Default]
+   cloud18-domain          = "acme"
+   cloud18-sub-domain      = "202612"
+   cloud18-sub-domain-zone = "1"
+   log-plugin              = true
+   ```
 
-   Place the `plugins/` directory — with `plugin-licence` **and** its `.sig` — in
-   the instance plugin location. The licence loads and is verified like any other
-   plugin; there is **no extra setting** for it.
-   *Older releases, before the plugin:* also copy `license.json` and `license.sig`
-   into the same directory and set
-   `cloud18-license-file = "/etc/replication-manager/license.json"`
-   (replication-manager finds the detached `.sig` next to it).
-5. **Start and verify**: arbitration and the enterprise plugins are available, and
-   no licence warning is raised. A warning means the declared identity does not
-   match the signed one, or the support contract has lapsed past its two-month
-   renewal grace.
+   Leave `cloud18` off and `git-url-pull` empty: an instance that pulls a repository refuses a package
+   (it receives it through its repository). Restart replication-manager after editing the file.
+2. **Carry the package in** through your change-management procedure, and copy it into the instance's
+   **data directory** (`monitoring-datadir`; `/var/lib/replication-manager` for a package installation).
+   The file must be inside that directory.
+3. **Load it.** GUI: **Setup → Cloud18 → Registration**, row **Licence package**: type the file name
+   (relative to the data directory, or its full path), click **Load**. API (admin token as in 2.5.4):
 
-No outbound network is ever required in production.
+   ```bash
+   curl -sk -X POST https://repman-host:10005/api/clusters/settings/actions/license-pull \
+     -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+     -d '{"path":"acme.202612.1.tar.gz"}'
+   # {"package":"…","checksum":"…","unchanged":false,"loaded":["plugin-licence", …],"refused":[]}
+   ```
+
+   No restart is needed. Do not unpack the file and copy plugins by hand: the package places each file
+   where replication-manager expects it and checks every signature.
+4. **Check.** The answer lists the plugins **loaded** and **refused**. A refused package or plugin
+   raises the warning **GWARN023** with the reason (a package built for another platform or protocol
+   version, a signature that does not match, a file outside the data directory). The warning stays
+   until the next successful load.
+
+**Renewing** is the same: load the new package the same way. Loading the same package again changes
+nothing. What each licence gives you and for how long is described in
+*Your licence* under [Subscription Plans](#2-5-6-subscription-plans): monitoring and failover never
+depend on it.
+
+---
+
+## If it does not work like this
+
+If any step of this page does not behave as written (a registration refused, a plan not confirmed, a
+package refused, a licence not shown), contact us at **sales@signal18.io** with the message you see:
+it is on us to fix, not on you.

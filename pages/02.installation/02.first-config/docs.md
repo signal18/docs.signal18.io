@@ -17,6 +17,8 @@ replication-manager uses a TOML configuration file. The default file is `config.
 # Global settings — applied to all clusters
 monitoring-save-config = true
 include = "/etc/replication-manager/cluster.d"
+prov-orchestrator = "onpremise"
+log-plugin = true
 
 [cluster1]
 # Settings for this cluster only
@@ -31,6 +33,14 @@ replication-credential      = "repl_user:repl_password"
 **`[Default]`** is required. Variables placed here are enforced across all clusters — use it for instance-level settings like data directories, log paths, API credentials, and the `include` pointer. Most operational settings should go in a named cluster section so they can differ per cluster.
 
 A single `[Default]` section with no separate cluster section is valid for single-cluster deployments.
+
+> **`prov-orchestrator = "onpremise"` in `[Default]`.** The `replication-manager-pro` package defaults to
+> `prov-orchestrator = "opensvc"`: without an OpenSVC cluster to talk to, it does not start with this
+> configuration. Set `prov-orchestrator = "onpremise"` in `[Default]` (as below) unless you deploy with
+> OpenSVC or Kubernetes. The `replication-manager-osc` package already defaults to `onpremise`.
+>
+> **Plugins** (the community and enterprise checks, and the licence of an air-gapped instance) only run
+> with `log-plugin = true` in `[Default]`; it is off by default.
 
 ---
 
@@ -60,6 +70,8 @@ monitoring-save-config = true
 include = "/etc/replication-manager/cluster.d"
 http-server = true
 http-bind-address = "0.0.0.0"
+prov-orchestrator = "onpremise"
+log-plugin = true
 ```
 
 **`/etc/replication-manager/cluster.d/production.toml`** — one file per cluster:
@@ -98,6 +110,8 @@ monitoring-save-config = true
 http-server            = true
 http-bind-address      = "0.0.0.0"
 api-credentials        = "admin:change-me,dba:change-me"
+prov-orchestrator      = "onpremise"
+log-plugin             = true
 
 [mycluster]
 title                       = "mycluster"
