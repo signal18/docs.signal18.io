@@ -292,6 +292,31 @@ curl -s -X POST https://repman-host:10005/api/register/subscription \
   -d '{"uri":"mycompany.ovh.fr-1","plan":"support"}'
 ```
 
+### Your licence and its end
+
+Once a plan is accepted, Signal18 delivers the instance's **licence**: a signed file (`license.json` and its
+signature `license.sig`) bound to the instance's URI, carrying the plan, its kind (a **test** licence of one month,
+renewed while the instance is registered, or a **support** licence that follows your contract) and its end date.
+
+- **Connected instance** (replication-manager 3.1.55 / 4.0.3 or newer): the licence arrives in the delivery
+  (`-pull`) repository and is applied at the next pull, by itself, no setting and no restart. Its signature and
+  its URI are checked; a licence issued for another instance is refused.
+- **Air-gapped seat**: the licence comes in the seat's package (2.5.12).
+- **Global Settings → Cloud18 → Licence** shows the plan, the kind, the end and the state of the licence held.
+- The licence's plan unlocks the paid features. It never changes the plan you requested.
+
+As the end nears, replication-manager tells you, with what to do:
+
+| State | When | What happens |
+|---|---|---|
+| — | valid | normal |
+| `WARN0315` | 30 days before the end | a warning: renew your contract |
+| `WARN0316` | the end has passed, during a **two-month renewal grace** | everything keeps working: renew before the grace ends |
+| `ERR00122` | the grace has ended | arbitration is turned off and a standby replication-manager pauses; **the databases, their monitoring and their failover keep running** |
+
+A renewed licence clears the state at the next pull, without a restart. A licence once delivered is never removed
+from your instance.
+
 ---
 
 ## 2.5.7 Registering via the GUI
@@ -531,6 +556,8 @@ plugin verification, with no network. It:
 ### Requirements
 
 - For the **licence plugin**: **replication-manager v3.1.48 or newer**.
+- For the **licence file** read with no setting, with its end and the three states above:
+  **v3.1.55 / v4.0.3 or newer**.
 - For the legacy **licence file** (`license.json`): v3.1.41 or newer — delivered
   alongside the plugin so an instance still on an older release keeps working.
 - The on-premise package must include the plugin binaries and the embedded
@@ -564,10 +591,12 @@ cloud18-sub-domain-zone = "fr-1"
    *Older releases, before the plugin:* also copy `license.json` and `license.sig`
    into the same directory and set
    `cloud18-license-file = "/etc/replication-manager/license.json"`
-   (replication-manager finds the detached `.sig` next to it).
+   (replication-manager finds the detached `.sig` next to it). From v3.1.55 / v4.0.3, a
+   `license.json` the package brings is read by itself, like on a connected instance.
 5. **Start and verify**: arbitration and the enterprise plugins are available, and
-   no licence warning is raised. A warning means the declared identity does not
-   match the signed one, or the support contract has lapsed past its two-month
-   renewal grace.
+   no licence warning is raised. `GWARN015` means the licence file was refused (the
+   declared identity does not match the signed one, or its signature file is
+   missing); `WARN0315`, `WARN0316` and `ERR00122` are the end of the licence (see
+   **Your licence and its end** in 2.5.6).
 
 No outbound network is ever required in production.
