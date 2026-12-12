@@ -242,6 +242,21 @@ Every registered instance starts on the **Free** plan. Plans are per URI — a u
 | Infrastructure description via Google Spreadsheet | | | | x |
 | Invoicing of your marketplace customers | | | | x |
 | Partner-level collaboration and SLA coordination | | | | x |
+| **From replication-manager 4.0: plugins** | | | | |
+| Community plugins: CDC to ColumnStore, MariaDB, Manticore, Elasticsearch, RabbitMQ, Memcached; restic archives; LVM, ZFS and script snapshots; security and workload log plugins | x | x | x | x |
+| CDC to ClickHouse (an index or a table copy) | | x | x | x |
+| CDC to Kafka (an index published on a topic) | | x | x | x |
+| CDC to PostgreSQL (enterprise edition) | | x | x | x |
+| CDC to S3 (an index as tables, partition by partition) | | x | x | x |
+| CDC to Parquet files in a bucket (preview) | | x | x | x |
+| CDC to Valkey / Redis (an index as keys) | | x | x | x |
+| DuckDB analytic child (chosen tables in DuckDB) | | x | x | x |
+| CDC from PostgreSQL into MariaDB (logical decoding) | | x | x | x |
+| Filesystem snapshots of a database volume (on premise) | | x | x | x |
+| Volume snapshots on storage arrays | | x | x | x |
+| Archives to Proxmox Backup Server and Plakar | | x | x | x |
+
+A registered instance without a contract receives a 1-month **test licence**: the 4.0 paid plugins work during it (see below).
 
 ### Your licence: what you receive and how long it lasts
 
