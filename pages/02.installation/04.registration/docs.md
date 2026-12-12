@@ -276,6 +276,8 @@ Every registered instance starts on the **Free** plan. Plans are per URI — a u
 
 ### Your licence: what you receive and how long it lasts
 
+These rules apply strictly from **replication-manager 3.1.55 and 4.0.3**. On an earlier version, ask us at **sales@signal18.io** before relying on them.
+
 When you choose a plan, your instance asks for it; Signal18 confirms it against your contract and answers in your
 instance's pull repository. Then:
 
