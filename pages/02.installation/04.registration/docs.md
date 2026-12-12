@@ -214,7 +214,7 @@ Every registered instance starts on the **Free** plan. Plans are per URI — a u
 |---|---|---|
 | Free | `free` | Default — community plugins (security, workload advisor), config backup & restore, cluster role sharing, marketplace access, direct chat |
 | Support | `support` | All Free features plus arbitration for monitoring HA, automatic enterprise advisory updates, alert forwarding, bug fixes, developer sponsorship, feature requests |
-| Support + Services | `support-services` | All Support features plus 12 days per year of DBA professional services and remote engagement |
+| Support + Services | `support-services` | All Support features plus a pack of DBA professional service days (the number of days is set by the pack you buy), delivered remotely |
 | Partner | `partner` | All Support features plus marketplace provider — publish clusters for sale |
 
 ### What each plan unlocks
@@ -241,7 +241,7 @@ Row colours: <span style="background-color:#e6f4ea;padding:0 6px">community, eve
 <tr style="background-color:#e8f0fe"><td>🟦 Alert forwarding to Signal18 operations team</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
 <tr style="background-color:#e8f0fe"><td>🟦 Bug fixes and feature requests</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
 <tr style="background-color:#e8f0fe"><td>🟦 Developer sponsorship</td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
-<tr style="background-color:#fef7e0"><td>🟦 12 days/year DBA professional services</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
+<tr style="background-color:#fef7e0"><td>🟦 DBA professional services, sold as packs of days</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
 <tr style="background-color:#fef7e0"><td>🟦 Professional service remote engagement</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td><td style="text-align:center">x</td></tr>
 <tr style="background-color:#fce8e6"><td>🟦 Marketplace provider (publish clusters for sale)</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
 <tr style="background-color:#fce8e6"><td>🟦 Per-database and per-application unit pricing</td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:center">x</td></tr>
