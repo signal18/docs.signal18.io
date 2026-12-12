@@ -244,10 +244,10 @@ Every registered instance starts on the **Free** plan. Plans are per URI — a u
 | 🟦 Infrastructure description via Google Spreadsheet | | | | x |
 | 🟦 Invoicing of your marketplace customers | | | | x |
 | 🟦 Partner-level collaboration and SLA coordination | | | | x |
-| 🟧 Community plugins: CDC to ColumnStore, MariaDB, Manticore, Elasticsearch, RabbitMQ, Memcached; restic archives; LVM, ZFS and script snapshots; security and workload log plugins | x | x | x | x |
+| 🟧 Community plugins: CDC to ColumnStore, MariaDB, PostgreSQL (table copy), Manticore, Elasticsearch, RabbitMQ, Memcached; restic archives; LVM, ZFS and script snapshots; security and workload log plugins | x | x | x | x |
 | 🟧 CDC to ClickHouse (an index or a table copy) | | x | x | x |
 | 🟧 CDC to Kafka (an index published on a topic) | | x | x | x |
-| 🟧 CDC to PostgreSQL (enterprise edition) | | x | x | x |
+| 🟧 CDC to PostgreSQL: indexes (a denormalizing query each) in partitioned PostgreSQL tables | | x | x | x |
 | 🟧 CDC to S3 (an index as tables, partition by partition) | | x | x | x |
 | 🟧 CDC to Parquet files in a bucket (preview) | | x | x | x |
 | 🟧 CDC to Valkey / Redis (an index as keys) | | x | x | x |
