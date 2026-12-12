@@ -221,6 +221,8 @@ Every registered instance starts on the **Free** plan. Plans are per URI — a u
 
 🟦 replication-manager 3.1 and later · 🟧 replication-manager 4.0 and later (plugins)
 
+Row colours: <span style="background-color:#e6f4ea;padding:0 6px">community, every plan</span> <span style="background-color:#e8f0fe;padding:0 6px">from Support</span> <span style="background-color:#fef7e0;padding:0 6px">Support + Services</span> <span style="background-color:#fce8e6;padding:0 6px">Partner only</span>
+
 <table>
 <thead><tr><th>Feature</th><th style="text-align:center">Free</th><th style="text-align:center">Support</th><th style="text-align:center">Support + Services</th><th style="text-align:center">Partner</th></tr></thead>
 <tbody>
@@ -269,7 +271,6 @@ Every registered instance starts on the **Free** plan. Plans are per URI — a u
 </tbody>
 </table>
 
-Row colours: <span style="background-color:#e6f4ea;padding:0 6px">community, every plan</span> <span style="background-color:#e8f0fe;padding:0 6px">from Support</span> <span style="background-color:#fef7e0;padding:0 6px">Support + Services</span> <span style="background-color:#fce8e6;padding:0 6px">Partner only</span>
 
 A registered instance without a contract receives a 1-month **test licence**: the 4.0 paid plugins work during it (see below).
 
