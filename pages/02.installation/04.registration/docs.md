@@ -31,7 +31,7 @@ Registering your replication-manager instance with Cloud18 links it, under the f
 - **Marketplace credit** — free credit to get started on the cloud
 - **Marketplace provider** — expose your replication-manager infrastructure for sale
 
-See [Subscription Plans](#2-5-6-subscription-plans) for the full plan comparison.
+See [What you get](#2-5-6-subscription-plans) just below for the full plan comparison.
 
 ---
 
@@ -338,7 +338,6 @@ the subscription and removes the repositories. If the push does not get through,
 
 ---
 
-<a name="2-5-6-subscription-plans"></a>
 
 ## 2.5.8 Moving an instance to a new host
 
@@ -530,7 +529,7 @@ to **sales@signal18.io** before planning an air-gapped installation.
 
 **Renewing** is the same: load the new package the same way. Loading the same package again changes
 nothing. What each licence gives you and for how long is described in
-*Your licence* under [Subscription Plans](#2-5-6-subscription-plans): monitoring and failover never
+*Your licence* under [What you get](#2-5-6-subscription-plans): monitoring and failover never
 depend on it.
 
 ---
