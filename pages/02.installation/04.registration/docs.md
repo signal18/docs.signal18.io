@@ -281,13 +281,13 @@ These rules apply strictly from **replication-manager 3.1.55 and 4.0.3**. On an 
 When you choose a plan, your instance asks for it; Signal18 confirms it against your contract and answers in your
 instance's pull repository. Then:
 
-| Your situation | What you receive | How long |
+| Your situation | What you receive | New plugins and updates |
 |---|---|---|
-| Registered, no contract yet | A **test licence**: the paid plugins work | 1 month, renewed while your instance is registered |
-| Support or Support + Services contract | Your **licence**, with the paid plugins and their updates | Until the end of your contract (end of its last month) |
-| Partner | Your **licence**, with the paid plugins and their updates | Until the end of your partner subscription |
+| Registered, no contract yet | A **test licence**: the paid plugins work while it runs | 1 month, renewed while your instance is registered |
+| Support or Support + Services contract | Your **licence**, with the paid plugins | Delivered until the end of your contract. **What you received is yours for life.** |
+| Partner | Your **licence**, with the paid plugins | Delivered until the end of your partner subscription. **What you received is yours for life.** |
 
-What happens around the end date:
+What happens when a contract ends:
 
 - **30 days before:** a warning in your dashboard, so you can renew in time.
 - **A paid licence that ends cuts one single thing: you no longer receive new plugins and updates.** Everything you
