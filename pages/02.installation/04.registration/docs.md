@@ -274,6 +274,30 @@ Every registered instance starts on the **Free** plan. Plans are per URI — a u
 | CRM invoicing for marketplace customers | | | | x |
 | Partner-level collaboration and SLA coordination | | | | x |
 
+### Your licence: what you receive and how long it lasts
+
+When you choose a plan, your instance asks for it; Signal18 confirms it against your contract and answers in your
+instance's pull repository. Then:
+
+| Your situation | What you receive | How long |
+|---|---|---|
+| Registered, no contract yet | A **test licence**: the paid plugins work | 1 month, renewed while your instance is registered |
+| Support or Support + Services contract | Your **licence**, with the paid plugins and their updates | Until the end of your contract (end of its last month) |
+| Partner | Your **licence**, with the paid plugins and their updates | Until the end of your partner subscription |
+
+What happens around the end date:
+
+- **30 days before:** a warning in your dashboard, so you can renew in time.
+- **A paid licence that ends cuts one single thing: you no longer receive new plugins and updates.** Everything you
+  already have keeps working: the plugins delivered to you, arbitration, monitoring and failover. What you paid for is
+  yours for life; nothing is ever removed from your instance.
+- **A test licence that ends** (never paid): its paid plugins are no longer used. Nothing is deleted; they work again
+  as soon as a licence covers them.
+- **Renewing** restores updates at once, with no restart.
+
+**If your instance does not behave like this** (a plugin refused, a licence not shown, a plan not confirmed, a
+feature stopping), please contact us at **sales@signal18.io**: it is on us to fix, not on you.
+
 Plans can be changed at any time from **Global Settings → Register → Marketplace** in the GUI, or via the API:
 
 ```bash
