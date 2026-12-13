@@ -170,25 +170,27 @@ from the orchestrator.
 
 ### What a database consumes
 
-The DBU line of the month statement bills what the database servers really use, by the same
-rule as applications. Each running database server counts its measured DBU, rounded up to a
-whole DBU and never less than one: the peak of cpu, memory, IOPS and disk read by the resource
-sensor in its container. A stopped or failed server counts nothing. A cluster that is not
-provisioned, or whose servers are all down, consumes nothing: its whole plan is billed at the
-under-commit rate, 0.2 times the unit price at the default 80.
+Unit monitoring counts the DBU the database servers really use and compares them with the
+technical plan, which is what the cluster is sized and reserved for. It uses the same rule as
+for applications. Each running database server counts its measured DBU, rounded up to a whole
+DBU and never less than one. The measured DBU is the peak of cpu, memory, IOPS and disk read by
+the resource sensor in the server's container. A stopped or failed server counts nothing. A
+cluster that is not provisioned, or whose servers are all down, uses nothing: its whole
+technical plan is unused-plan credit, at the under-commit rate (80 % by default).
 
 The configured size of the servers (`prov-db-cpu-cores`, `prov-db-memory` and the other prov-db
-settings) is not what is billed. The dynamic resize never takes it under the plan, so billing
-it would never credit an idle cluster, and a configuration grown above the plan would be billed
-as over-commit while nothing uses it.
+settings) is not what is counted. The dynamic resize never takes it under the technical plan.
+Counting it would never show an unused plan, and a configuration grown above the plan would
+count as over-commit while nothing uses it.
 
-A running server with no measurement, because its sensor has not reported in the last three
-minutes, counts its share of the plan (the plan divided by the servers). A silent sensor is
-not taken to mean the server is idle: such a server is neither credited nor billed over the plan.
+A running server with no measurement counts its share of the technical plan (the plan divided
+by the servers). This happens when its sensor has not reported in the last three minutes. A
+silent sensor is not taken to mean the server is idle, so such a server shows no unused-plan
+credit and nothing over the technical plan.
 
-Example, unit price 36, default ratios: a plan of 6 DBU on two servers measured at 0.4 and 1.6
-DBU counts 1 + 2 = 3 DBU. The month costs 6 × 36 − 3 × 36 × 0.8 = 129.60 instead of 216. The
-same plan measured at 4.2 and 3.1 DBU counts 5 + 4 = 9 DBU: 6 × 36 + 3 × 36 × 2.5 = 486.
+Example: a technical plan of 6 DBU on two servers. Measured at 0.4 and 1.6 DBU, the servers count
+1 + 2 = 3 DBU, and 3 DBU of the plan are unused-plan credit. Measured at 4.2 and 3.1 DBU, they
+count 5 + 4 = 9 DBU, which is 3 DBU of over-commit above the technical plan.
 
 ## From a unit to a running service
 
