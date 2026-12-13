@@ -79,21 +79,20 @@ This directory is separate from `/etc/replication-manager/` so that the template
 
 ## 2.1.13.5 Sample Configuration Files
 
-Package installations include ready-to-use samples:
+Package installations include a sample cluster file:
 
 ```bash
-# Package installation
-ls /etc/replication-manager/
-
-# Use a master-slave + HAProxy sample
-cp /etc/replication-manager/config.toml.sample.masterslave-haproxy \
-   /etc/replication-manager/config.toml
+# Package installation: the sample cluster file, next to config.toml
+ls /etc/replication-manager/cluster.d/
+cp /etc/replication-manager/cluster.d/cluster1.toml.sample \
+   /etc/replication-manager/cluster.d/cluster1.toml
+# then set db-servers-hosts, db-servers-credential and replication-credential in it
 ```
 
 ```bash
 # Tarball installation
-cp /usr/local/replication-manager/etc/config.toml.sample.masterslave-haproxy \
-   /usr/local/replication-manager/etc/config.toml
+cp /usr/local/replication-manager/etc/cluster.d/cluster1.toml.sample \
+   /usr/local/replication-manager/etc/cluster.d/cluster1.toml
 ```
 
 ---

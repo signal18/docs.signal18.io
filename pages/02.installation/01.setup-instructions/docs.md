@@ -7,7 +7,7 @@ taxonomy:
 
 **replication-manager** ships as a self-contained binary with no external library dependencies. Choose the method that fits your environment — all paths lead to the same monitoring daemon.
 
-The current stable version is **3.1**. Check [GitHub Releases](https://github.com/signal18/replication-manager/releases) for the latest release or review the [changelog](/change-logs/features31).
+Two release lines are maintained: **4.0** (new installations) and **3.1** (bug fixes for existing 3.1 installations); the package repository has one component for each ([Repository](repository)). Check [GitHub Releases](https://github.com/signal18/replication-manager/releases) for the latest release or review the [changelog](/change-logs/features31).
 
 | Section | Description |
 |---|---|
