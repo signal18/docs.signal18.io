@@ -131,7 +131,7 @@ feature stopping), please contact us at **sales@signal18.io**: it is on us to fi
   the reason. They start by themselves, with no restart, as soon as a licence arrives.
 - **When a test licence ends**, running paid plugins stop within a minute, with no restart; a replication link
   is stopped and kept as it is (state **ERR00132** says why) and resumes when a licence arrives.
-- **Arbitration** once unlocked stays unlocked on your release line; a licence end never turns it off.
+- **Arbitration** once unlocked stays unlocked on your branch (3.1.x, 4.0.x); a licence end never turns it off.
 - **Free plugins** never depend on a licence.
 
 ### Requesting a plan
