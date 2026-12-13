@@ -213,24 +213,16 @@ A replica whose replication stopped on a data divergence error (duplicate key 10
 1051, 1146, 1054, 1060, 1061, 1091, 1677) no longer matches its master, and replication does not repair
 it. It is shown as ERR00150, an error in the default alert triggers, with what to do.
 
-##### `autorejoin-diverged-slave-reseed` (3.1.56, 4.0.4)
-| Item          | Value |
-| ----          | ----- |
-| Description   | Reseed, once, a replica whose replication stopped on a data divergence error, with the armed rejoin reseed method, when `autorejoin` is on. |
-| Type          | boolean |
-| Default Value | false |
-
-The reseed uses the first armed of `autorejoin-mysqldump`, `backup-load-script`,
+With `autorejoin` on and a rejoin reseed method armed, the replica is reseeded once, as the rejoin
+reseeds a server, with the first armed of `autorejoin-mysqldump`, `backup-load-script`,
 `autorejoin-logical-backup`, `autorejoin-physical-backup`: the replica's data is replaced with the
-master's, rows written on the replica only included. Without `autorejoin` or any of them, or with
-this switch off, nothing is reseeded: ERR00150 tells to reseed the replica by hand (server menu,
-Reseed). A reseed that did not repair it is not retried by itself: a divergence that comes back on
-that replica before it has replicated an hour without one is left to you (something writes to the
+master's, rows written on the replica only included. Without `autorejoin` or any of them, nothing is
+reseeded: ERR00150 tells to reseed the replica by hand (server menu, Reseed).
+
+A reseed that did not repair it is not retried by itself: a divergence that comes back on that
+replica before it has replicated an hour without one is left to you (something writes to the
 replica, or a replication filter differs), ERR00150 says so; after an hour of replication, a new
 divergence is reseeded again.
-
-It is off by default: the reseed replaces the replica's data with the master's, rows written on the
-replica only included, so you decide when it may run.
 
 The lost events capture reads the old master's binary log with the replication account
 (`replication-credential`), the account `mariadb-binlog` uses: it needs the `REPLICATION SLAVE`
