@@ -235,7 +235,7 @@ the state.
 
 The lost events capture reads the old master's binary log with the replication account
 (`replication-credential`), the account `mariadb-binlog` uses: it needs the `REPLICATION SLAVE`
-privilege.
+privilege (`BINLOG MONITOR` too from MariaDB 10.5).
 
 ## 4.5.2.2.2 All cluster down
 
