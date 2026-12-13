@@ -96,8 +96,8 @@ Copy a sample configuration file to config.toml auto loaded configuration:
 
 ## 2.2.2 Sample configuration for package
 
-`sudo cp /etc/replication-manager/etc/config.toml.sample.masterslave-haproxy  /etc/replication-manager/config.toml`
+`sudo cp /etc/replication-manager/cluster.d/cluster1.toml.sample /etc/replication-manager/cluster.d/cluster1.toml`
 
 ## 2.2.3 Sample configuration for archive  
 
-`sudo cp /usr/local/replication-manager/etc/config.toml.sample.masterslave-haproxy  /usr/local/replication-manager/etc/config.toml`
+`sudo cp /usr/local/replication-manager/etc/cluster.d/cluster1.toml.sample /usr/local/replication-manager/etc/cluster.d/cluster1.toml`

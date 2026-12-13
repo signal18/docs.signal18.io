@@ -12,6 +12,19 @@ Signal18 provides signed package repositories for Debian/Ubuntu and CentOS/RHEL.
 
 ---
 
+### Which version: 4.0 or 3.1
+
+The repository has one component per release line. Pick it once, in the commands below:
+
+| Line | Component | Latest | For |
+|---|---|---|---|
+| **4.0** | `4.0` | 4.0.3 | New installations: plugins (CDC destinations, archives, snapshots), every feature of this documentation marked 4.0 |
+| **3.1** | `3.1` | 3.1.55 | Existing 3.1 installations that stay on the 3.1 line (bug fixes only) |
+
+Both lines register with Cloud18 the same way and receive their own plugin set.
+
+---
+
 ## 2.1.4.2 CentOS / RHEL
 
 ### 2.1.4.2.1 Configure the repository
@@ -20,11 +33,13 @@ Signal18 provides signed package repositories for Debian/Ubuntu and CentOS/RHEL.
 cat > /etc/yum.repos.d/signal18.repo <<'EOF'
 [signal18]
 name=Signal18 repositories
-baseurl=http://repo.signal18.io/centos/${releasever}/${basearch}/3.1/
+baseurl=http://repo.signal18.io/centos/${releasever}/${basearch}/4.0/
 gpgcheck=0
 enabled=1
 EOF
 ```
+
+Use `3.1` instead of `4.0` in `baseurl` to stay on the 3.1 line.
 
 ### 2.1.4.2.2 Install
 
@@ -65,8 +80,8 @@ This is caused by an epoch removed in 3.x packages. Resolve it as follows:
 ### 2.1.4.3.1 Configure the repository and install
 
 ```bash
-# Set version
-version="3.1"
+# Release line: 4.0 (new installations) or 3.1
+version="4.0"
 
 # Tools to import the key (absent from a minimal Debian 12 / Ubuntu install)
 apt-get update
@@ -105,4 +120,11 @@ Enable and start the service:
 systemctl enable --now replication-manager
 ```
 
-Proceed to [Configuration](/installation/configuration) to set up your first cluster.
+The package ships `/etc/replication-manager/config.toml` with no cluster, and a sample cluster file
+`cluster.d/cluster1.toml.sample`. **Before the first start, declare your first cluster**: copy the sample to
+`cluster.d/cluster1.toml` and set your database hosts and credentials in it (see
+[First Config](/installation/first-config)). Started with no cluster at all, 4.0.3 and 3.1.55 stop with
+*No clusters discovered*.
+
+Change the default `admin` password before you open the GUI to anyone ([First Login](/installation/first-login)),
+then set up your first cluster ([First Config](/installation/first-config)).

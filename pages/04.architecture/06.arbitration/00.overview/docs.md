@@ -114,6 +114,12 @@ Before 3.1.56 and 4.0.4, the restarted instance found no master in that case: th
 
 If another server answers too (the old master back on its own, for instance), the peer's word cannot tell two writable servers apart: the instance designates nothing and changes nothing, and the operator chooses (switchover, or bootstrap replication), as before.
 
+##### A short failure of the master's check on the standby (3.1.56, 4.0.4)
+
+A check of the master that fails for a moment (a name lookup timeout, a refused connection) shows it *Suspect* until it answers again, or until `failover-falsepositive-ping-counter` checks in a row have failed, which declares it *Failed*. When the master answers again, both instances show it *Master* again at once and start the count over. Nothing is written on the databases and the master is the same.
+
+Before 3.1.56 and 4.0.4, the standby kept such a master *Suspect* for good, with its failure count: the master looked down on the standby while it served, and later short failures added up, so the standby could declare a live master *Failed* after a single failed check. An active whose master had no replica attached did the same.
+
 ---
 
 ### 4.7.1.5 Split-brain master protection
