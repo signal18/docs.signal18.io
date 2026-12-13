@@ -213,7 +213,7 @@ A replica whose replication stopped on a data divergence error (duplicate key 10
 1051, 1146, 1054, 1060, 1061, 1091, 1677) no longer matches its master, and replication does not repair
 it. It is shown as ERR00150, an error in the default alert triggers, with what to do.
 
-##### `autorejoin-diverged-slave-reseed` (3.1.57, 4.0.4)
+##### `autorejoin-diverged-slave-reseed` (3.1.56, 4.0.4)
 | Item          | Value |
 | ----          | ----- |
 | Description   | Reseed, once per divergence, a replica whose replication stopped on a data divergence error, with the armed rejoin reseed method, when `autorejoin` is on. |
