@@ -163,6 +163,22 @@ replication-manager plugin-sign --binary share/plugins/plugin-connection-storm \
     --out share/plugins/plugin-connection-storm.sig
 ```
 
+### 11.1.5.2 The official key, and a build with a local key
+
+Every official build (release packages, release and nightly images) ships the official Signal18 public key in `<ShareDir>/plugins/plugin-signing.pub`; every plugin delivered to an instance is signed with it. Its SHA-256 fingerprint is `a8281c2e2c2cadf0d4d9bc9566c94887f7850030a8a1328d38cda7c4353e250e`. To check a key file:
+
+```bash
+plugin-signer check-key --public-key /usr/share/replication-manager/plugins/plugin-signing.pub
+```
+
+A build from source without the signer credentials signs its plugins with a local key and ships that local public key. It still works for development, but an instance running it refuses every delivered plugin. The build prints a `WARNING: LOCAL PLUGIN SIGNING KEY` banner, and the instance opens **GWARN032** for as long as `plugin-signing-public-key` is not the official key. To receive delivered plugins, point `plugin-signing-public-key` at the official public key or run an official build.
+
+### 11.1.5.3 A refused file in the pull
+
+The plugins an instance receives come through its pull repository, and each file is checked before it is installed. If a pulled file fails the check while the plugin's installed copy is still valid, the installed copy is kept and keeps running. The instance then opens one **GWARN033@&lt;plugin&gt;** naming the refused pulled file. If no valid copy is installed, the plugin is missing, and every cluster shows **WARN0206** for it. Either state goes away once the pull delivers a valid file or stops holding the refused one.
+
+Every plugin family of a release is published in the official set: log, replication (`replplugin-*`), archive (`archiveplugin-*`) and, for plans that include them, the enterprise plugins.
+
 ---
 
 ## 11.1.6 Security Considerations
