@@ -16,7 +16,7 @@ By default **replication-manager** assumes a flat rejoin topology but can also p
 
 ##### How the master is found at start (4.0.1)
 
-When replication-manager starts, or reloads a cluster, and knows no master yet, it designates the server every replica of the cluster replicates from, directly or through an intermediate replica (multi-tier). A server is never designated, nor opened to writes, because sessions read its binary logs: replication-manager's own binlog reader, a CDC or a backup tool open such sessions on any server. Servers that no replica points to stay without a master (ERR00010, ERR00012) until replication is bootstrapped or a server rejoins. A cluster of a single server is its own master, as before.
+When replication-manager starts, or reloads a cluster, and knows no master yet, it designates the server every replica of the cluster replicates from, directly or through an intermediate replica (multi-tier). A server is never designated, nor opened to writes, because sessions read its binary logs: replication-manager's own binlog reader, a CDC or a backup tool open such sessions on any server. Servers that no replica points to stay without a master (ERR00010, ERR00012) until replication is bootstrapped or a server rejoins. When the replicas lead to different servers, no master is designated either, and `ERR00147` names each of those servers with its replicas (4.0.4), so that you can choose the master and repoint the other replicas, or bootstrap replication. A cluster of a single server is its own master, as before.
 
 
 
