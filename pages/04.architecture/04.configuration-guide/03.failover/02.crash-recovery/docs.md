@@ -218,7 +218,7 @@ it. It is shown as ERR00150, an error in the default alert triggers, with what t
 | ----          | ----- |
 | Description   | Reseed, once, a replica whose replication stopped on a data divergence error, with the armed rejoin reseed method, when `autorejoin` is on. |
 | Type          | boolean |
-| Default Value | true |
+| Default Value | false |
 
 The reseed uses the first armed of `autorejoin-mysqldump`, `backup-load-script`,
 `autorejoin-logical-backup`, `autorejoin-physical-backup`: the replica's data is replaced with the
@@ -229,9 +229,8 @@ that replica before it has replicated an hour without one is left to you (someth
 replica, or a replication filter differs), ERR00150 says so; after an hour of replication, a new
 divergence is reseeded again.
 
-When you upgrade, a cluster that has `autorejoin` and one of these reseed methods on starts reseeding
-its diverged replicas. Set `autorejoin-diverged-slave-reseed = false` before the upgrade to keep only
-the state.
+It is off by default: the reseed replaces the replica's data with the master's, rows written on the
+replica only included, so you decide when it may run.
 
 The lost events capture reads the old master's binary log with the replication account
 (`replication-credential`), the account `mariadb-binlog` uses: it needs the `REPLICATION SLAVE`
