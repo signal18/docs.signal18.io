@@ -59,12 +59,6 @@ They are used for provisioning new nodes, reseeding broken replicas, and point-i
 
 ---
 
-### When a backup is completed (3.1.56, 4.0.4)
-
-A backup is completed only when its file holds a backup of its tool: an xbstream with data for mariabackup and xtrabackup, a tar for pg_basebackup, a dump with data for mysqldump, mydumper, dumpling and pg_dumpall. The job reporting "done" is not enough. When nothing reached replication-manager (the jobs of the database could not connect, or their stream was refused), the backup is failed: it shows as failed in Maintenance > Backups with an end time and its reason, it is never used by a restore or a reseed, and it opens WARN0366 for its server (and the WARN0115 alert for a physical backup) until a backup of that server completes. Without `backup-keep-until-valid`, a failed backup has overwritten the previous file of its type, so replication-manager stops offering that file; with it, the previous backup is put back.
-
-A reseed moves no replication link: every channel is stopped during the restore, and the managed channel is positioned on the primary only when it already points to it, or when none exists yet. A channel pointing elsewhere stays stopped (WARN0252 says why); rejoin the server to move it. A reseed that stops says why in WARN0410. With `prov-db-dynamic-resource`, resources are never shrunk while a server of the cluster is restored or reseeded.
-
 ### 7.2.2.1 Backup Types
 
 A server's backup directory holds one backup of each type: its tool, compressed or not, encrypted
