@@ -168,64 +168,6 @@ In some cascading failure scenarios **replication-manager** have not way to foun
 | Type          | Boolean |
 | Default Value | false |
 
-### The position an old master replicates from
-
-A MariaDB replica resumes at its `gtid_slave_pos`: what it replicated. A server that was a replica,
-became master by a switchover and wrote has its own transactions only in its `gtid_binlog_pos`:
-re-slaved on its old `gtid_slave_pos`, its new master would send it its own transactions again, and
-it would apply them a second time and stop (an account that exists, error 1396; a duplicate key,
-1062; a missing row, 1032).
-
-So **replication-manager** reads both positions on the returning server before it re-slaves it, and
-when its binary log ends on its own transactions past its replica position:
-
-- the automatic rejoin, the rejoin of a replica pointing to the wrong source and the connection set
-  before a direct dump use its current position (`MASTER_USE_GTID=SLAVE_POS, MASTER_DEMOTE_TO_SLAVE=1`
-  from MariaDB 10.10, `CURRENT_POS` before), as a switchover does;
-- the rejoin methods that reset its binary log (`ignore-delta-force`, `reset-master-reslave`) set
-  its `gtid_slave_pos` right after the `RESET MASTER`: to what the new master received from it at the
-  failover, else to its current position read before the reset;
-- an operator flashback on a crash that recorded no failover GTID is refused.
-
-MySQL and Percona Server replicate on their executed GTID set, which holds their own transactions:
-unchanged.
-
-Before it re-slaves the returning server, the rejoin also lists the transactions it holds prepared
-(`XA RECOVER`; `pg_prepared_xacts` on PostgreSQL). They survive a restart and keep their locks, and a
-replication applying the same rows waits on them: they are shown as WARN0400 until none is left.
-replication-manager never commits or rolls them back: that belongs to their application.
-
-### Lost events not captured
-
-The lost events are read from the old master with `mariadb-binlog --read-from-remote-server`. A client
-older than the server can refuse it (`Master reported unrecognized MariaDB version`): the binary log
-is then read again with the replication protocol, which does not depend on the client's version.
-
-When the capture still fails, the crash keeps the reason: the lost events viewer shows **not
-captured** with it (what the old master held past the failover position is unknown, not zero), and
-WARN0182 stays open until a capture of that crash succeeds. Re-arm the rejoin of the server to capture
-again while its binary log still holds the events.
-
-### A diverged replica
-
-A replica whose replication stopped on a data divergence error (duplicate key 1062, row not found
-1032, an account, database, table, column or key that exists or is missing: 1396, 1007, 1008, 1050,
-1051, 1146, 1054, 1060, 1061, 1091, 1677) no longer matches its master, and replication does not repair
-it. It is shown as ERR00150, an error in the default alert triggers, with what to do.
-
-##### `autorejoin-diverged-slave-reseed` (3.1.57, 4.0.4)
-| Item          | Value |
-| ----          | ----- |
-| Description   | Reseed, once per divergence, a replica whose replication stopped on a data divergence error, with the armed rejoin reseed method, when `autorejoin` is on. |
-| Type          | boolean |
-| Default Value | true |
-
-The reseed uses the first armed of `autorejoin-mysqldump`, `backup-load-script`,
-`autorejoin-logical-backup`, `autorejoin-physical-backup`: the replica's data is replaced with the
-master's. Without `autorejoin` or any of them, or with this switch off, nothing is reseeded: ERR00150
-tells to reseed the replica by hand (server menu, Reseed). A reseed that did not repair it is not
-retried by itself.
-
 ## 4.5.2.2.2 All cluster down
 
 The default rejoining method is to not promote a slave as a master when the no crash information state can be found and to wait for the old master to recover.
