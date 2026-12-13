@@ -8,7 +8,7 @@ taxonomy:
 
 **replication-manager** is checking all master failures up to N times, and when all false positive checks pass, the default behavior is to send alerts and put itself in waiting mode until a user forces the failover or that the master self-heals.
 
-N is `failover-falsepositive-ping-counter` failed checks of the master in a row: the master shows *Suspect* meanwhile, and a check that reads it again ends the sequence, the master is *Master* again and the count starts over (on a standby replication-manager too since 4.0.4).
+N is `failover-falsepositive-ping-counter` failed checks of the master in a row: the master shows *Suspect* meanwhile, and a check that reads it again ends the sequence, the master is *Master* again and the count starts over (on a standby replication-manager too since 3.1.56 and 4.0.4).
 
 This default is know as the On-call mode and configured `failover-mode = "manual"`
 
