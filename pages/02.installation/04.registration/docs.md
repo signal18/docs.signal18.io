@@ -118,6 +118,22 @@ What happens when a contract ends:
 **If your instance does not behave like this** (a plugin refused, a licence not shown, a plan not confirmed, a
 feature stopping), please contact us at **sales@signal18.io**: it is on us to fix, not on you.
 
+### How replication-manager uses your licence (3.1.55 and 4.0.3)
+
+- **Where it reads it:** at start and after each pull of your pull repository, replication-manager reads the
+  licence file (`license.json` and its signature) by itself, checks Signal18's signature and that it names
+  this instance. An offline seat's licence is loaded with **Load licence package**. No setting is needed.
+- **Paid plugins** (the CDC destinations, DuckDB, PostgreSQL feed, snapshots on storage arrays, archives to
+  PBS and Plakar; on 3.1 the enterprise advisories) **start only when this instance holds a licence**: a paid
+  licence, valid or expired, or a test licence still running. A copied plugin or a licence of another instance
+  does not start them.
+- **When they do not start**, nothing is deleted: the dashboard shows **GWARN031** with the plugins concerned and
+  the reason. They start by themselves, with no restart, as soon as a licence arrives.
+- **When a test licence ends**, running paid plugins stop within a minute, with no restart; a replication link
+  is stopped and kept as it is (state **ERR00132** says why) and resumes when a licence arrives.
+- **Arbitration** once unlocked stays unlocked on your release line; a licence end never turns it off.
+- **Free plugins** never depend on a licence.
+
 ### Requesting a plan
 
 You never set a plan by hand: your instance **requests** it, Signal18 **confirms** it.
