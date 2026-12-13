@@ -104,6 +104,16 @@ Before 3.1.50, the standby that detected the failure first could win the arbitra
 
 **Known limitation.** The standby treats the active as alive as long as the active's API answers its heartbeat. If the active's API answers while its monitoring loop is stuck (paused, deadlocked, or blocked on a database), the standby keeps waiting and the failover is delayed until the active recovers or stops answering. A delayed failover is the lesser harm compared with two instances failing over at once.
 
+##### The active restarts after the standby failed over (3.1.56, 4.0.4)
+
+When the active instance stops together with its master database (the same host goes down, for instance), the standby fails over alone: it wins the arbitration and promotes the replica. If the old active starts again while its old master is still down, it takes the active role back: when both instances are standby, the main one (the lower `arbitration-external-unique-id`) becomes active, and the other one goes back to standby.
+
+The restarted instance then asks its peer which master the failover elected and monitors that master at once, provided everything agrees: the peer still monitors that server as its master, the elected server answers, it replicates from no server, no other server answers, no replica points to another master, and the instance itself recorded no later master change. It changes nothing on the servers and no replication link. When the old master comes back, it rejoins under the elected master, as after any failover.
+
+Before 3.1.56 and 4.0.4, the restarted instance found no master in that case: the elected server had no replica to prove its role (its only replica, the old master, was down). The cluster stayed without a master (`ERR00012` *Could not find a master in topology*, `ERR00021` *Cluster state down*) and was not monitored until the old master came back.
+
+If another server answers too (the old master back on its own, for instance), the peer's word cannot tell two writable servers apart: the instance designates nothing and changes nothing, and the operator chooses (switchover, or bootstrap replication), as before.
+
 ---
 
 ### 4.7.1.5 Split-brain master protection
