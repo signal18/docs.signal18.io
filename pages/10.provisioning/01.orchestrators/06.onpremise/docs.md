@@ -56,3 +56,25 @@ original provisioning note above.
 | Type | String |
 | Default | "root"  |
 | Example | "admin" |
+
+### What the monitor reads over SSH, and how long it waits (3.1.55, 4.0.3)
+
+With `onpremise-ssh = true`, replication-manager uses SSH while it monitors, besides the provisioning and
+the jobs:
+
+- every 30 monitoring ticks it checks that each database and proxy host answers the SSH connection,
+  authentication included. A host that fails raises **WARN0178** "On-premise SSH unreachable", which names
+  the host and the reason;
+- every 30 monitoring ticks it reads each database host's capacity for the node list (CPU cores, kernel,
+  memory and CPU frequency, with the `linux` database tag). A host that cannot be read is left out of the
+  list.
+
+Each SSH connection the monitor opens is bounded by the database timeouts: the connect, the handshake and
+the authentication by `db-servers-connect-timeout` (5 s by default), each command by
+`db-servers-exec-timeout` (10 s by default); a command's output is read up to 64 KiB. The hosts are checked
+and read together, so the monitoring tick waits at most one `db-servers-connect-timeout`, whatever the number
+of hosts. A host that accepts the connection and never answers fails the check; it no longer stops the
+monitoring.
+
+With `onpremise-ssh = false`, the default, replication-manager opens no SSH connection while it monitors:
+there is no node list with capacity, no WARN0178, and the monitoring of the databases is unchanged.
