@@ -216,26 +216,15 @@ it. It is shown as ERR00150, an error in the default alert triggers, with what t
 ##### `autorejoin-diverged-slave-reseed` (3.1.56, 4.0.4)
 | Item          | Value |
 | ----          | ----- |
-| Description   | Reseed, once, a replica whose replication stopped on a data divergence error, with the armed rejoin reseed method, when `autorejoin` is on. |
+| Description   | Reseed, once per divergence, a replica whose replication stopped on a data divergence error, with the armed rejoin reseed method, when `autorejoin` is on. |
 | Type          | boolean |
 | Default Value | true |
 
 The reseed uses the first armed of `autorejoin-mysqldump`, `backup-load-script`,
 `autorejoin-logical-backup`, `autorejoin-physical-backup`: the replica's data is replaced with the
-master's, rows written on the replica only included. Without `autorejoin` or any of them, or with
-this switch off, nothing is reseeded: ERR00150 tells to reseed the replica by hand (server menu,
-Reseed). A reseed that did not repair it is not retried by itself: a divergence that comes back on
-that replica before it has replicated an hour without one is left to you (something writes to the
-replica, or a replication filter differs), ERR00150 says so; after an hour of replication, a new
-divergence is reseeded again.
-
-When you upgrade, a cluster that has `autorejoin` and one of these reseed methods on starts reseeding
-its diverged replicas. Set `autorejoin-diverged-slave-reseed = false` before the upgrade to keep only
-the state.
-
-The lost events capture reads the old master's binary log with the replication account
-(`replication-credential`), the account `mariadb-binlog` uses: it needs the `REPLICATION SLAVE`
-privilege (`BINLOG MONITOR` too from MariaDB 10.5).
+master's. Without `autorejoin` or any of them, or with this switch off, nothing is reseeded: ERR00150
+tells to reseed the replica by hand (server menu, Reseed). A reseed that did not repair it is not
+retried by itself.
 
 ## 4.5.2.2.2 All cluster down
 
