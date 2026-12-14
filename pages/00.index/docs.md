@@ -12,7 +12,7 @@ taxonomy:
 
 ## What's new in 4.0: the plugin interface
 
-In 4.0 every capability of replication-manager is a plugin behind one interface per family: replication and CDC links, monitors of databases and apps, checks, archives, volume snapshots, orchestrators and routing. Plugins are signed, delivered through your instance's registration, and the enterprise ones start with a licence of your instance. Read **[Plugin Interface (4.0)](/plugins/plugin-interface)** first.
+In 4.0 every capability of replication-manager is a plugin behind one interface per family: replication and CDC links, monitors of databases and apps, checks, archives, volume snapshots, orchestrators and routing. Plugins are signed, delivered through your instance's registration, and the enterprise ones start with a licence of your instance. Read **[Plugin Interface (4.0)](/plugins/plugin-interface)** first, then the [4.0 Features](/change-logs/features40).
 
 ---
 
@@ -180,7 +180,8 @@ In 4.0 every capability of replication-manager is a plugin behind one interface 
     - 14.6. [2.3 Features](/change-logs/feature23)
     - 14.7. [3.0 Features](/change-logs/features30)
     - 14.8. [3.1 Features](/change-logs/features31)
-    - 14.9. [Roadmap](/change-logs/roadmap)
+    - 14.9. [4.0 Features](/change-logs/features40)
+    - 14.10. [Roadmap](/change-logs/roadmap)
 
 15. **FAQ**
     - 15.1. [Installation & Setup](/faq/installation-setup)
