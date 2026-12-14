@@ -92,6 +92,26 @@ The orchestrators and the proxies are interfaces too, with every backend built i
 - A refused pulled file, while the installed copy is still valid: the installed copy keeps running, and the instance shows **GWARN033**. A plugin with no valid copy: every cluster shows **WARN0206** with the reason.
 - The official images and packages never contain an enterprise plugin binary. The release build checks it and fails otherwise.
 
+### A new build of a running plugin
+
+A delivered plugin replaces the installed one at once, even while it runs: the new file is written next to it, then renamed over it. A plugin run at each check (a monitoring or log check) uses the new build at its next run.
+
+A plugin that runs all the time, such as a replication or CDC link, keeps running its old build until it restarts. The global setting **Plugin Upgrade** (`plugin-upgrade`, an instance setting) decides when it restarts on the new build:
+
+| Mode | What a running plugin does |
+|---|---|
+| **auto** (default) | It restarts on the new build by itself. It stops cleanly at its checkpoint and starts again from that position: the link and its position do not change. |
+| **restart** | It keeps its build until its next restart: a crash, a change of its settings, or a stop and start of the link. |
+| **request** | Planned: an operator chooses when. Not available yet. |
+
+With **auto**, a plugin restarts on a new build only when:
+
+- the new build speaks the same wire version as this replication-manager. A build of another wire, or one too old to say its wire, waits for a restart by hand;
+- no work would be lost. The restart waits while an index is loading or being rebuilt, or while a restore feeds the plugin.
+
+While a plugin waits, the cluster shows **CINF0044** with the plugin, the new build and what it waits for. The plugin log records each upgrade with the old and the new build (checksum, size, date). The plugin's own log names the build at each start.
+
+
 ---
 
 ## 11.1.4 The embedded signature and the official key
