@@ -4,15 +4,17 @@ taxonomy:
     category: docs
 ---
 
-## 11.6.1 Developing Plugins
+## 11.7.1 Developing Plugins
 
-External plugins are standalone Go binaries that follow a simple JSON stdin/stdout contract. No special framework is required — only the `wire` package from the replication-manager module.
+This page shows how to write a **log plugin** (a workload, security, score or schema check). Log plugins are standalone Go binaries that follow a simple JSON stdin/stdout contract. No special framework is required — only the `wire` package from the replication-manager module.
+
+The other plugin families (replication and CDC links, archives, volume snapshots) have their own contracts: see [Writing a plugin](/plugins/plugin-interface) on the Plugin Interface (4.0) page.
 
 ---
 
-## 11.6.2 Quick Start
+## 11.7.2 Quick Start
 
-### 11.6.2.1 Create the plugin directory
+### 11.7.2.1 Create the plugin directory
 
 ```
 cluster/logplugin/plugins/plugin-<category>-<name>/
@@ -21,7 +23,7 @@ cluster/logplugin/plugins/plugin-<category>-<name>/
 
 Category conventions: `workload`, `security`, `score`, `binlog`.
 
-### 11.6.2.2 Write the plugin
+### 11.7.2.2 Write the plugin
 
 ```go
 package main
@@ -62,27 +64,30 @@ func main() {
 }
 ```
 
-### 11.6.2.3 Build the plugin
+### 11.7.2.3 Build the plugin
 
 ```bash
 cd cluster/logplugin/plugins/plugin-<category>-<name>
 go build -o ../../../../share/plugins/plugin-<category>-<name> .
 ```
 
-### 11.6.2.4 Sign the plugin (if signature verification is enabled)
+### 11.7.2.4 Sign the plugin (if signature verification is enabled)
+
+The signature is embedded in the binary (since 4.0.3 and 3.1.55); no `.sig` file is written:
 
 ```bash
 replication-manager plugin-sign \
-    --binary share/plugins/plugin-<category>-<name> \
-    --key etc/plugin-signing.key \
-    --out share/plugins/plugin-<category>-<name>.sig
+    --plugin-private-key /etc/repman-build/plugin-signing.key \
+    share/plugins/plugin-<category>-<name>
 ```
+
+The instance must verify with the matching public key (`plugin-signing-public-key`). An instance that uses your key refuses the plugins signed with the official key.
 
 ---
 
-## 11.6.3 Wire Protocol Reference
+## 11.7.3 Wire Protocol Reference
 
-### 11.6.3.1 wire.Request
+### 11.7.3.1 wire.Request
 
 ```go
 type Request struct {
@@ -99,11 +104,11 @@ type Request struct {
 }
 ```
 
-`Tables` is the schema dictionary snapshot, present on the primary's request only: per table `schema`, `name`, `engine`, `row_format`, `rows`, `data_length`, `avg_row_length` and `columns` (name, type, nullable, charset, collation) since wire v3; `indexes` (name, unique, primary, type, columns with `sub_part`), `auto_increment`, `index_length` and `columns[].extra` since wire v4 (replication-manager 3.1.42). The wire version is additive: a plugin written for an older version keeps working.
+`Tables` is the schema dictionary snapshot, present on the primary's request only: per table `schema`, `name`, `engine`, `row_format`, `rows`, `data_length`, `avg_row_length` and `columns` (name, type, nullable, charset, collation) since wire v3; `indexes` (name, unique, primary, type, columns with `sub_part`), `auto_increment`, `index_length` and `columns[].extra` since wire v4 (replication-manager 3.1.42). The JSON is additive: the fields of an older version keep their meaning. The signature is not: a plugin is signed for one wire version, and a replication-manager that speaks another one refuses it. Rebuild and sign the plugin against the wire of the release that runs it.
 
 `ServerVariables` keys are always **lowercase** (e.g. `require_secure_transport`, not `REQUIRE_SECURE_TRANSPORT`). Boolean values may be `"ON"` / `"OFF"` or `"1"` / `"0"` depending on the MariaDB/MySQL version — always test both.
 
-### 11.6.3.2 wire.DBUser
+### 11.7.3.2 wire.DBUser
 
 ```go
 type DBUser struct {
@@ -115,7 +120,7 @@ type DBUser struct {
 }
 ```
 
-### 11.6.3.3 wire.Finding
+### 11.7.3.3 wire.Finding
 
 ```go
 type Finding struct {
@@ -133,7 +138,7 @@ type Finding struct {
 | `"ERROR"` | Main HA log |
 | `"SECURITY"` | Dedicated `security.log` + SecurityStateMachine |
 
-### 11.6.3.4 wire.ScoreCheck
+### 11.7.3.4 wire.ScoreCheck
 
 ```go
 type ScoreCheck struct {
@@ -143,7 +148,7 @@ type ScoreCheck struct {
 }
 ```
 
-### 11.6.3.5 wire.Response
+### 11.7.3.5 wire.Response
 
 ```go
 type Response struct {
@@ -154,7 +159,7 @@ type Response struct {
 
 ---
 
-## 11.6.4 Configuration Helpers
+## 11.7.4 Configuration Helpers
 
 The `wire` package provides helpers to read configuration from the request `Config` map with typed conversion and an environment variable fallback.
 
@@ -192,7 +197,7 @@ Where `<PLUGIN_NAME_UPPER>` is the plugin name without the `plugin-` prefix, wit
 
 ---
 
-## 11.6.5 Error Code Assignment
+## 11.7.5 Error Code Assignment
 
 Assign error codes from the appropriate range:
 
@@ -206,7 +211,7 @@ Check existing codes in the current plugins to avoid collisions.
 
 ---
 
-## 11.6.6 Registering GUI Configuration
+## 11.7.6 Registering GUI Configuration
 
 To expose plugin configuration in the replication-manager GUI, add the plugin to `pluginKnownKeys()` in `share/dashboard_react/src/Pages/Settings/PluginsSettings.jsx`:
 
@@ -224,7 +229,7 @@ Also add entries in `pluginKeyType()`, `pluginKeyRange()`, `pluginKeyLabel()`, `
 
 ---
 
-## 11.6.7 Adding an Automated Remediation
+## 11.7.7 Adding an Automated Remediation
 
 If the finding has a fix via a compliance module tag, add an entry to `secTagMap` in `cluster/cluster_sec_fix.go`:
 
@@ -240,7 +245,7 @@ If the fix requires a server restart, add `go cluster.RollingRestart()` after th
 
 ---
 
-## 11.6.8 Testing a Plugin Locally
+## 11.7.8 Testing a Plugin Locally
 
 The simplest way to test a plugin is to pipe a sample JSON request into it:
 
@@ -263,7 +268,7 @@ For integration testing, enable the plugin in a development cluster, set `log-le
 
 ---
 
-## 11.6.9 Checklist
+## 11.7.9 Checklist
 
 - [ ] Plugin binary placed in `share/plugins/`
 - [ ] Signature file created if signing is enabled

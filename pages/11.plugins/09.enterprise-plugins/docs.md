@@ -4,7 +4,7 @@ taxonomy:
     category: docs
 ---
 
-## 10.8 Enterprise Plugins
+## 11.9 Enterprise Plugins
 
 > **Available since:** replication-manager **v3.1.24**
 
@@ -16,7 +16,7 @@ On the **free plan**, these plugins still run using the version embedded in the 
 
 ---
 
-## 10.8.1 Advisory Sources
+## 11.9.1 Advisory Sources
 
 The advisory database is assembled daily by the Signal18 back office from:
 
@@ -29,7 +29,7 @@ The advisory database is assembled daily by the Signal18 back office from:
 
 ---
 
-## 10.8.2 The Three Plugins
+## 11.9.2 The Three Plugins
 
 ### enterprise-security
 
@@ -68,7 +68,7 @@ Covers **CRITICAL and HIGH severity** crash, deadlock, optimizer regression, and
 
 ---
 
-## 10.8.3 Version Matching
+## 11.9.3 Version Matching
 
 Each advisory entry carries two version fields:
 
@@ -98,7 +98,7 @@ Advisories can also target non-database products using the `flavor` field:
 
 ---
 
-## 10.8.4 Subscription Plan Gating
+## 11.9.4 Subscription Plan Gating
 
 ### Back-office delivery
 
@@ -118,7 +118,7 @@ The embedded advisory database still runs — it just won't receive new CVEs dis
 
 ---
 
-## 10.8.5 Enterprise Configurator Helpers
+## 11.9.5 Enterprise Configurator Helpers
 
 ### Tag content viewer
 
@@ -141,7 +141,7 @@ Returns per-tag changes: which tags were **added**, **removed**, or **modified**
 
 ---
 
-## 10.8.6 Configuration
+## 11.9.6 Configuration
 
 No per-plugin configuration is needed for the advisory plugins. The JSON databases are managed entirely by the back office.
 
@@ -163,7 +163,7 @@ enabled = true
 
 ---
 
-## 10.8.7 GUI
+## 11.9.7 GUI
 
 - **Settings → Plugins**: enable/disable toggle and help description for each enterprise plugin (security, replication, workload, compliance)
 - **Security button** (navbar): shows the count of open security alerts (not the score letter)
@@ -174,7 +174,7 @@ enabled = true
 
 ---
 
-## 10.8.8 Enterprise Compliance Refresh
+## 11.9.8 Enterprise Compliance Refresh
 
 > **Available since:** replication-manager **v3.1.25**
 
@@ -256,7 +256,7 @@ On restart, these are loaded **instead of the embedded modules** to preserve the
 
 ---
 
-## 10.8.9 Advisory JSON Format
+## 11.9.9 Advisory JSON Format
 
 All three plugins use the same JSON schema. The file is stored at `{ShareDir}/plugins/data/enterprise-{type}-issues.json`.
 

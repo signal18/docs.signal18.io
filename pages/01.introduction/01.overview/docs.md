@@ -11,6 +11,8 @@ taxonomy:
 
 **replication-manager** delivers multi-cluster sharding and routing solutions to address scalability and high availability challenges.
 
+**What's new in 4.0: the plugin interface.** The core monitors, elects and fails over. Every other capability is a plugin behind one interface per family: replication and CDC links, monitors of databases and apps, checks, archives, volume snapshots, orchestrators and routing. Some plugins are built in, others are signed programs delivered to your instance; the enterprise ones start with a licence of your instance. See [Plugin Interface (4.0)](/plugins/plugin-interface).
+
 ## 1.1.2 History
 
 **replication-manager** was initially written to close the gap between Galera Cluster and MySQL Master HA. While Galera Cluster addresses many clustering needs, it has limitations around performance and cluster-wide locking. **replication-manager** leverages newer MySQL and MariaDB features including Global Transaction ID, Semi-Synchronous replication, and binary log flashback to provide high availability and node switchover with minimal performance impact.

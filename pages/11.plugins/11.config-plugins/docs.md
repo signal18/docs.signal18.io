@@ -4,7 +4,7 @@ taxonomy:
     category: docs
 ---
 
-## 11.8.1 Config Plugins
+## 11.11.1 Config Plugins
 
 > **Available since:** replication-manager **v3.1.44**
 
@@ -22,7 +22,7 @@ log-plugin = true
 
 ---
 
-## 11.8.2 config-system-tables
+## 11.11.2 config-system-tables
 
 **Finding:** `ERR00116` (error)  
 **Since:** 3.1.44 — MariaDB, MySQL and Percona Server

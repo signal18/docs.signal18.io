@@ -4,7 +4,7 @@ taxonomy:
     category: docs
 ---
 
-## 11.7.1 Schema Plugins
+## 11.10.1 Schema Plugins
 
 > **Tier:** Community — requires a free registered instance at gitlab.signal18.io
 > **Available since:** replication-manager **v3.1.33** (SCH0001, SCH0002), **v3.1.42** (SCH0003, SCH0004)
@@ -26,7 +26,7 @@ When the monitoring switch a plugin needs is off, the cluster shows an INFO stat
 
 ---
 
-## 11.7.2 plugin-schema-row-size
+## 11.10.2 plugin-schema-row-size
 
 **Finding:** `SCH0001`  
 **Since:** 3.1.33
@@ -42,7 +42,7 @@ Flags InnoDB tables whose short VARCHAR columns, the ones InnoDB always stores i
 
 ---
 
-## 11.7.3 plugin-schema-lob-compression
+## 11.10.3 plugin-schema-lob-compression
 
 **Finding:** `SCH0002`  
 **Since:** 3.1.33 — MariaDB only
@@ -58,7 +58,7 @@ Flags `BLOB` and `TEXT` columns whose observed average length, from a bounded sa
 
 ---
 
-## 11.7.4 plugin-schema-duplicate-index
+## 11.10.4 plugin-schema-duplicate-index
 
 **Finding:** `SCH0003`  
 **Since:** 3.1.42
@@ -83,7 +83,7 @@ The finding lists each redundant index with the index that covers it and an esti
 
 ---
 
-## 11.7.5 plugin-schema-auto-increment-exhaustion
+## 11.10.5 plugin-schema-auto-increment-exhaustion
 
 **Finding:** `SCH0004`  
 **Since:** 3.1.42
@@ -109,7 +109,7 @@ The finding lists the tables past the threshold, highest ratio first, with the r
 
 ---
 
-## 11.7.6 SCH Code Reference
+## 11.10.6 SCH Code Reference
 
 | Code | Plugin | Since | What it flags |
 |---|---|---|---|

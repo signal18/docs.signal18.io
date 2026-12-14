@@ -4,7 +4,7 @@ taxonomy:
     category: docs
 ---
 
-## 11.9.1 Archive Plugins
+## 11.12.1 Archive Plugins
 
 > **Available since:** replication-manager **v3.1.45**
 
@@ -39,9 +39,9 @@ Enterprise plugins can be added or attached on the Partner and Support plans. Th
 
 ---
 
-## 11.9.2 Archives of a cluster
+## 11.12.2 Archives of a cluster
 
-- **Names.** An archive has a name you choose (`archive-bso-s3`, `archive-rdem-pbs`) and can rename: lowercase letters, digits, `-` and `_`, at most 64 characters, unique in the cluster. An archive added without a name gets `archive-<type>-<n>`, for example `archive-local-1`.
+- **Names.** An archive has a name you choose (`archive-offsite-s3`, `archive-backup-pbs`) and can rename: lowercase letters, digits, `-` and `_`, at most 64 characters, unique in the cluster. An archive added without a name gets `archive-<type>-<n>`, for example `archive-local-1`.
 - **Attached archive.** A cluster sends its backups to one archive, named by `backup-archive-name` (empty for none). Switching archives means changing that one setting. The archive left is **detached**: it stays in the list with its content and its size, and restoring from it needs it attached again.
 - **Remove deletes the content.** Removing an archive deletes its content, then takes it out of the list. Content left behind would still be invoiced and no longer visible. The confirmation shows the size deleted. Removing the attached archive detaches it first.
 - **Replacing a heavy archive:** add `archive-local-2`, attach it, then remove `archive-local-1`.
@@ -52,14 +52,14 @@ The archive list is a TOML array of tables in the cluster section. A plugin's se
 
 ```toml
 [mycluster]
-backup-archive-name = "archive-bso-s3"
+backup-archive-name = "archive-offsite-s3"
 
 [[mycluster.archive]]
 name   = "archive-local-1"
 plugin = "archive-restic-local"
 
 [[mycluster.archive]]
-name   = "archive-bso-s3"
+name   = "archive-offsite-s3"
 plugin = "archive-restic-s3"
 aws-bucket   = "backups-paris"
 aws-endpoint = "https://s3.fr-par.example"
@@ -98,7 +98,7 @@ With `backup-archive-remove-original = true`, a backup is deleted from the backu
 
 ---
 
-## 11.9.3 External plugins
+## 11.12.3 External plugins
 
 An external archive plugin is a program named `archiveplugin-<name>`, run once per operation:
 
@@ -154,7 +154,7 @@ Each cluster's backups go to one namespace of a PBS datastore.
 
 ---
 
-## 11.9.4 API
+## 11.12.4 API
 
 | Route | Action |
 |---|---|

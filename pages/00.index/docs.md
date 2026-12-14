@@ -10,6 +10,12 @@ taxonomy:
 
 ---
 
+## What's new in 4.0: the plugin interface
+
+In 4.0 every capability of replication-manager is a plugin behind one interface per family: replication and CDC links, monitors of databases and apps, checks, archives, volume snapshots, orchestrators and routing. Plugins are signed, delivered through your instance's registration, and the enterprise ones start with a licence of your instance. Read **[Plugin Interface (4.0)](/plugins/plugin-interface)** first.
+
+---
+
 ## Table of Contents
 
 1. **Introduction**
@@ -139,14 +145,18 @@ taxonomy:
     - 10.6. [Application Templates](/provisioning/apps)
 
 11. **Plugins**
-    - 11.1. [Plugin Architecture](/plugins/architecture)
-    - 11.2. [Built-in Log Plugins](/plugins/log-plugins)
-    - 11.3. [Workload Plugins](/plugins/workload-plugins)
-    - 11.4. [Security Plugins](/plugins/security-plugins)
-    - 11.5. [Score Plugins](/plugins/score-plugins)
-    - 11.6. [Developing Plugins](/plugins/developer)
-    - 11.7. [Schema Plugins](/plugins/schema-plugins)
-    - 11.8. [Config Plugins](/plugins/config-plugins)
+    - 11.1. [Plugin Interface (4.0)](/plugins/plugin-interface)
+    - 11.2. [Log Plugin Architecture](/plugins/architecture)
+    - 11.3. [Built-in Log Plugins](/plugins/log-plugins)
+    - 11.4. [Workload Plugins](/plugins/workload-plugins)
+    - 11.5. [Security Plugins](/plugins/security-plugins)
+    - 11.6. [Score Plugins](/plugins/score-plugins)
+    - 11.7. [Developing Plugins](/plugins/developer)
+    - 11.8. [Instance Registration & SSO](/plugins/registration)
+    - 11.9. [Enterprise Plugins](/plugins/enterprise-plugins)
+    - 11.10. [Schema Plugins](/plugins/schema-plugins)
+    - 11.11. [Config Plugins](/plugins/config-plugins)
+    - 11.12. [Archive Plugins](/plugins/archive-plugins)
 
 12. **Contribute**
     - 12.1. [Build](/contribute/build)
