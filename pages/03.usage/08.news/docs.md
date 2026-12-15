@@ -29,6 +29,25 @@ A delivered panel that is not valid (too large, broken, an image or a link that 
 allowed) is ignored: the panel shown before stays, and the instance state **GINF006**
 (information) says why.
 
+### Sponsored cards
+
+A card may be **sponsored** by another organisation. It always says so: the sponsor's name is
+its badge, it is marked "Sponsored" and drawn with a dashed border. It is never shown as a
+Signal18 card.
+
+### What is counted
+
+To tell sponsors and ourselves how often a card is seen, replication-manager counts **views**:
+a view is a signed-in user seeing a card, with the panel open and the card on screen. It keeps,
+per card and per day (UTC), the **number of distinct users** who saw it, for the last 35 days.
+
+- Only numbers are kept and reported: never a user name, a login or an address. Users are told
+  apart in memory, for the current day only, and forgotten the next day.
+- The counts are written once a day in `news-views.json` at the root of the instance's
+  configuration repository, which a registered instance already shares with Cloud18; an
+  instance without a configuration repository keeps them to itself.
+- Signal18 reports to a sponsor aggregates only, and none below five instances.
+
 ### Turning it off
 
 | Setting | Default | Description |
@@ -43,7 +62,8 @@ POST /api/clusters/settings/actions/switch/news
 ```
 
 It can also be set in the configuration file (`news = false`), where it cannot be changed
-from the dashboard. Off: no panel, no pill, and `GET /api/news` answers an empty object.
+from the dashboard. Off: no panel, no pill, **no view counted**, and `GET /api/news` answers an
+empty object.
 
 ### API
 
@@ -64,6 +84,9 @@ from the dashboard. Off: no panel, no pill, and `GET /api/news` answers an empty
   }
 }
 ```
+
+`POST /api/news/views` with `{"cards": ["<card id>", ...]}` is what the dashboard sends when cards
+are on screen (once per card per browser session); it answers `{"counted": N}`.
 
 `source` is `embedded` (shipped in the binary) or `delivered` (received in the pull
 repository). Cards outside their optional `from` / `until` days are left out.
