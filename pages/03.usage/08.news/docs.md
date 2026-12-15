@@ -46,7 +46,7 @@ per card and per day (UTC), the **number of distinct users** who saw it, for the
 - The counts are written once a day in `news-views.json` at the root of the instance's
   configuration repository, which a registered instance already shares with Cloud18; an
   instance without a configuration repository keeps them to itself.
-- Signal18 reports to a sponsor aggregates only, and none below five instances.
+- Signal18 reports to a sponsor aggregates only (per card, engine, version and plan), without any instance, client or domain name; a figure resting on fewer than five instances is shown as "<5".
 
 ### Turning it off
 
