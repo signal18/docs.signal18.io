@@ -9,6 +9,10 @@ taxonomy:
 
 In replication-manager 4.0, **every capability is a plugin behind one interface per family**: replication and CDC links, monitors of databases and apps, log, workload, security, score, schema and config checks, archives, volume snapshots, orchestrators and routing. The core monitors, elects and fails over; the plugins do the rest. Start with **[Plugin Interface (4.0)](/plugins/plugin-interface)**: the families, their interfaces and wire versions, how plugins are delivered and signed, and the licence rules.
 
+![replication-manager 4.0: the core and its plugin families](replication-manager-v4-plugins.jpg)
+
+*The core runs the monitoring: one monitor per app (databases, PHP, Redis / Valkey, Memcached, Manticore, Elasticsearch, Kafka, RabbitMQ, RustFS, ClickHouse), several side by side. The plugin families feed it from above (configuration, secrets, orchestrators) and use it from below (analysis, replication and CDC links, proxies, snapshots, backups, alerting). Green: open source; blue: enterprise; yellow frame: new in 4.0; dashed: candidate.*
+
 | Family | Built in (free) | Free plugins | Enterprise plugins |
 |---|---|---|---|
 | Replication and CDC links | Native MariaDB, MySQL, PostgreSQL, ColumnStore replication | CDC to MariaDB, ColumnStore, PostgreSQL (table copy), Manticore, Memcached, Elasticsearch, RabbitMQ | CDC to DuckDB, ClickHouse, Kafka, Valkey, S3, Parquet files; PostgreSQL index mode; PostgreSQL into MariaDB |
