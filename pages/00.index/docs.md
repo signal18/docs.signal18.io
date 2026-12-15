@@ -51,6 +51,7 @@ In 4.0 every capability of replication-manager is a plugin behind one interface 
    - 3.5. [Provisioning Agent](/usage/pro)
    - 3.6. [Logs](/usage/logs)
    - 3.7. [AI Assistant (MCP)](/usage/mcp)
+   - 3.8. [News Panel](/usage/news)
 
 4. **High Availability**
    - 4.1. [Overview](/architecture/overview)
