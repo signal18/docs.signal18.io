@@ -53,7 +53,7 @@ Names follow `repl-<source>-<target>-<type>`. The type is `native` (the engine r
 | `repl-mariadb-s3-cdc` (S3 tables, by partition), `repl-mariadb-s3files-cdc` (Parquet files, preview) | cdc | enterprise |
 | `repl-postgresql-mariadb-cdc` (PostgreSQL logical decoding into MariaDB) | cdc | enterprise |
 
-A CDC plugin is a long-running process per link, started and supervised by replication-manager. It receives its settings in its TOML and its passwords in its environment, never on its command line. How to use the indexes of a child cluster: [Staging Cluster](/architecture/topologies/staging).
+A CDC plugin is a long-running process per link, started and supervised by replication-manager. It receives its settings in its TOML and its passwords in its environment, never on its command line. What the CDC does, its modes, settings and states: [Change Data Capture (CDC)](/plugins/cdc). How to use the indexes of a child cluster: [Staging Cluster](/architecture/topologies/staging). From PostgreSQL into MariaDB: [Migrating from PostgreSQL to MariaDB](/plugins/postgresql-migration).
 
 ### Monitors
 

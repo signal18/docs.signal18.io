@@ -7,7 +7,7 @@ taxonomy:
 
 # Plugins
 
-In replication-manager 4.0, **every capability is a plugin behind one interface per family**: replication and CDC links, monitors of databases and apps, log, workload, security, score, schema and config checks, archives, volume snapshots, orchestrators and routing. The core monitors, elects and fails over; the plugins do the rest. Start with **[Plugin Interface (4.0)](/plugins/plugin-interface)**: the families, their interfaces and wire versions, how plugins are delivered and signed, and the licence rules.
+In replication-manager 4.0, **every capability is a plugin behind one interface per family**: replication and CDC links, monitors of databases and apps, log, workload, security, score, schema and config checks, archives, volume snapshots, orchestrators and routing. The core monitors, elects and fails over; the plugins do the rest. Start with **[Plugin Interface (4.0)](/plugins/plugin-interface)**: the families, their interfaces and wire versions, how plugins are delivered and signed, and the licence rules. Live copies of your data in other engines and products: **[Change Data Capture (CDC)](/plugins/cdc)**, and **[Migrating from PostgreSQL to MariaDB](/plugins/postgresql-migration)**.
 
 ![replication-manager 4.0: the core and its plugin families](replication-manager-v4-plugins.jpg)
 
