@@ -205,7 +205,7 @@ There is no reverse feed (MariaDB back to PostgreSQL) today: plan your rollback 
 
 ## 11.14.12 Schema changes
 
-PostgreSQL's logical decoding carries **no DDL**. The feed can carry the schema changes of the carried tables itself, if you allow it.
+PostgreSQL's logical decoding carries **no DDL**. The feed can carry the schema changes of the carried tables itself, if you allow it. This is part of the enterprise PostgreSQL feed plugin: the translation of a PostgreSQL schema change into a MariaDB one is enterprise, and the public CDC core only carries the change (a MariaDB destination without that edition pauses the table instead).
 
 ### Allowing it: the setting Capture DDL
 
