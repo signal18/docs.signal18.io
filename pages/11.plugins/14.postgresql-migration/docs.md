@@ -50,7 +50,8 @@ replication-manager never changes any of these settings on PostgreSQL: they are 
 The feed uses two objects on the source, both named **`repman_<MariaDB cluster name>`** (lower case; any character other than a letter or a digit becomes `_`; at most 63 characters):
 
 - a **publication** of the carried tables: `CREATE PUBLICATION repman_<cluster> FOR TABLE ... WITH (publish = 'insert, update, delete, truncate')`;
-- a **logical replication slot** using `pgoutput`, created with an exported snapshot; on PostgreSQL 17 it is a **failover slot** (`FAILOVER true`, see [11.14.10](#11-14-10-a-failover-of-the-postgresql-cluster)).
+- a **logical replication slot** using `pgoutput`, created with an exported snapshot; on PostgreSQL 17 it is a **failover slot** (`FAILOVER true`, see [11.14.10](#11-14-10-a-failover-of-the-postgresql-cluster));
+- only when you allow the feed to carry schema changes: the DDL capture (an event trigger and the table `replication_manager_schema.ddl_log`), see [11.14.12](#11-14-12-schema-changes).
 
 **They are created only when you allow it.** The setting **Create Publication and Slot** (`replication-plugin-feed-create-source-objects`) is **off by default**, because creating them is a change of your database. When it is off and an object is missing, the feed does not start and its state gives you the exact statement to run yourself (or to have your DBA run). Note that PostgreSQL only lets the owner of the tables (or a superuser) put them in a publication.
 
@@ -138,7 +139,7 @@ Each PostgreSQL type maps to exactly one MariaDB type with a checked conversion.
 | `timestamp(p) with time zone` | `DATETIME(p)`, in **UTC** | The feed's PostgreSQL sessions run in UTC |
 | `time(p)` | `TIME(p)` | |
 | arrays (any element type) | `JSON` array | Numbers, booleans, strings, `null`; nested for several dimensions; refused in a primary key |
-| enum types | `ENUM('...')` | A label added on PostgreSQL after the start stops the feed (rebuild it) |
+| enum types | `ENUM('...')` | A label added on PostgreSQL after the start stops the feed, or pauses the table when schema changes are carried (rebuild it) |
 | `inet`, `cidr` | `VARCHAR(49)` | As text |
 | `macaddr` | `CHAR(17)` | As text |
 
@@ -204,13 +205,58 @@ There is no reverse feed (MariaDB back to PostgreSQL) today: plan your rollback 
 
 ## 11.14.12 Schema changes
 
-PostgreSQL's logical decoding carries **no DDL**. The feed therefore never alters a MariaDB table:
+PostgreSQL's logical decoding carries **no DDL**. The feed can carry the schema changes of the carried tables itself, if you allow it.
 
-- A **new column** on a carried table, or a column whose **type changed**: at the next change of that table the feed stops with the reason ("schema drift"). Apply the same change on MariaDB, so that the MariaDB table has the source's columns **in the same order**, then the feed resumes; or rebuild the feed (a new initial load).
-- At each start, the feed compares the column list of every carried table on both sides; a difference stops it with both lists.
-- A column **dropped** on PostgreSQL: rows changed after it no longer carry that column; at the feed's next start the column lists differ and it stops until MariaDB matches or the feed is rebuilt.
-- A new **enum label** on PostgreSQL stops the feed: rebuild it.
-- Adding or removing a **table** is a change of **Carried Tables** (and of the publication, when you manage it yourself), followed by a new initial load.
+### Allowing it: the setting Capture DDL
+
+The setting **`replication-plugin-capture-ddl`** belongs to the PostgreSQL feed plugin. Find it in **Settings → High Availability → Replication Plugins**, under the PostgreSQL feed. It is **off by default**, because turning it on installs objects in your PostgreSQL database:
+
+- the schema `replication_manager_schema`, with a table `ddl_log`;
+- a function `replication_manager_schema.log_ddl()`;
+- two event triggers, `replication_manager_log_ddl` and `replication_manager_log_ddl_drop`, which write each DDL statement of the database into `ddl_log`.
+
+This is the same DDL capture that replication-manager uses for its own PostgreSQL logical replication. When it is already installed (a PostgreSQL cluster in logical replication), the feed uses it as it is.
+
+Creating an event trigger needs a **superuser**. If the feed's user is not one, the feed warns (WARN0360) and runs as before. Your DBA can then install the capture and turn the setting on.
+
+The feed adds `ddl_log` to its own publication. A publication you manage yourself is never changed: the warning gives the `ALTER PUBLICATION ... ADD TABLE replication_manager_schema.ddl_log` to run.
+
+When the feed owns the log, it keeps it small: above 1000 rows already applied, the oldest are deleted down to the last 500, and each delete is logged.
+
+### What is carried
+
+Each DDL statement reaches the feed in the stream, at its exact place, also inside a transaction. A DDL that is rolled back never arrives. The feed applies on MariaDB:
+
+| On PostgreSQL | On MariaDB |
+|---|---|
+| `ADD COLUMN` (nullable, or with a default) | `ADD COLUMN` with the mapped type ([11.14.7](#11-14-7-type-mapping)); the rows already in the table get the default's value, exactly as PostgreSQL shows it |
+| `DROP COLUMN` | `DROP COLUMN` |
+| `RENAME COLUMN` (primary key columns too) | `RENAME COLUMN` |
+| `ALTER COLUMN ... TYPE` that keeps every value: `smallint` → `integer` → `bigint`, a longer `varchar` or `text`, `numeric` with more precision and the same scale, more fractional digits on a `timestamp` or `time` | `MODIFY COLUMN` with the new mapped type |
+| `ALTER COLUMN ... DROP NOT NULL` | the column allows NULL |
+| `SET`/`DROP DEFAULT`, `SET NOT NULL`, constraints other than the primary key, indexes, storage settings, owner | nothing: no row and no column changes |
+
+Each change is checked against the MariaDB table first, so applying the same change twice after a crash gives the same table.
+
+### What pauses a table
+
+Any other change of a carried table **pauses that table only**:
+
+- `DROP TABLE`, or renaming the table;
+- a primary key added, or a primary key column dropped;
+- a type change that rewrites the values (`USING`, a narrower type, `real` to `double precision`...);
+- a `serial`, identity or generated column added, or a default that PostgreSQL computed for every row (a volatile default: those values are not in its log);
+- `SET UNLOGGED`, `REPLICA IDENTITY NOTHING` or `USING INDEX`;
+- a label added to the enum type of a carried column;
+- a column change made inside a function or a `DO` block, which the feed cannot read (it shows when the table's next change arrives).
+
+A paused table keeps its rows on MariaDB but receives no more changes; the other tables go on. The state **WARN0243** gives the table, the exact statement and the reason. A **New Initial Load** ([11.14.13](#11-14-13-rebuilding-and-removing-the-feed)) clears the pause.
+
+A **new table** created on PostgreSQL that matches **Carried Tables** is not carried automatically: the feed warns (WARN0360), and a new initial load carries it.
+
+### Turning it off
+
+Switched off, the feed drops the event triggers it installed (the log table stays until you remove the feed's source objects). It then works as before: a changed table stops the feed ("schema drift"). Apply the same change on MariaDB, with the columns in the same order, and the feed resumes; or rebuild the feed. The feed's **Drop Source Objects** action also removes the log, its function and its schema, unless another publication carries the log.
 
 ---
 

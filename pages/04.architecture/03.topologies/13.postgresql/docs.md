@@ -12,7 +12,7 @@ Since 3.1.43, PostgreSQL servers are monitored as a cluster like MariaDB and MyS
 | -------- | ---- | ---------- |
 | Active-passive | `replication-active-passive` | One instance, no replication; the orchestrator restarts or moves it (failover placement, DRBD data volume on OpenSVC). See [Active-Passive Topology](/architecture/topologies/active-passive). |
 | WAL streaming | `replication-master-slave-pg-stream` | A primary and physical standbys seeded by `pg_basebackup`, following the WAL. The role of a standby is armed by the jobs sidecar and applied at start, on any orchestrator that can restart the server. |
-| Logical replication | `replication-master-slave-pg-logical` | A publisher followed by subscribers (publication / subscription, pglogical for DDL when `replication-pg-logical-ddl` is on). Subscribers are never in recovery: they are full read-write servers that only receive the published changes. |
+| Logical replication | `replication-master-slave-pg-logical` | A publisher followed by subscribers (publication / subscription; DDL replicated by an event trigger when the plugin setting `replication-plugin-capture-ddl` is on). Subscribers are never in recovery: they are full read-write servers that only receive the published changes. |
 
 The replicated members of a WAL streaming or logical cluster each live on one agent with their own data volume on the cluster's data pool (`prov-db-volume-data`): they never move with a failover, replication-manager promotes another member instead. Only the active-passive instance moves, on its DRBD volume.
 
@@ -79,11 +79,20 @@ Prerequisites, settings, type mapping, the WAL bound, schema changes, a failover
 | Type | boolean |
 | Default Value | false |
 
-##### `replication-pg-logical-ddl` (3.1)
+##### `replication-plugin-capture-ddl` (4.0, setting of the plugin `repl-postgresql-postgresql-native`)
 
 | Item | Value |
 | ---- | ----- |
-| Description | Replicate DDL on a logical cluster through pglogical |
+| Description | Replicate DDL on a logical cluster: an event trigger logs each DDL statement of the publisher into `replication_manager_schema.ddl_log`, a published table, and a trigger on the subscribers runs it. Off: the event triggers are dropped, at once on every server of the cluster |
+| Type | boolean |
+| Default Value | true |
+| Where | Settings → High Availability → Replication Plugins |
+
+##### `replication-pg-logical-ddl` (3.1, deprecated)
+
+| Item | Value |
+| ---- | ----- |
+| Description | The former key of the setting above, still read when the plugin setting is not set: a configuration that holds it keeps working. Use `replication-plugin-capture-ddl` instead |
 | Type | boolean |
 | Default Value | true |
 

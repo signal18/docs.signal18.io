@@ -296,7 +296,7 @@ The MCP tool `cluster-set-analytic-index` covers the index mode's query; the oth
 | The plugin or replication-manager restarts, or is killed | The link resumes from its position. An initial load or a reload in progress is not resumed half way: its version is dropped and built again; a live index keeps serving meanwhile. |
 | The **source cluster fails over** or switches over | With `replication-plugin-source = master`, every link is rewritten to the new master and resumes from its GTID there, without a new initial load (MariaDB GTIDs are the same on every server of the cluster). A dedicated replica as source that is lost pauses the link (**ERR00131**); it never moves to another server by itself. |
 | The **destination** child restarts | The link waits, then catches up from its position. |
-| A **DDL** on a source table (`ALTER`, `RENAME`, `DROP`) | The binary log carries no row image of a structure change, so the destination is never altered automatically. A table of the child's copied tables keeps its old structure (**WARN0341**). An index whose source table changed is paused with the DDL as the reason (**WARN0243**): reload it to build it with the new structure. |
+| A **DDL** on a source table (`ALTER`, `RENAME`, `DROP`) | From a MariaDB source, the destination is never altered automatically. A table of the child's copied tables keeps its old structure (**WARN0341**). An index whose source table changed is paused with the DDL as the reason (**WARN0243**): reload it to build it with the new structure. From a PostgreSQL source with **Capture DDL** on, the column changes are applied to MariaDB at their place in the stream, and any other change pauses only its table (see the [migration page](/plugins/postgresql-migration)). |
 | A **TRUNCATE** on a MariaDB source table | It is a DDL in the binary log: handled as above. (A PostgreSQL source streams `TRUNCATE` as a change, see the [migration page](/plugins/postgresql-migration).) |
 | The source's binary logs needed by a link are **purged** | The link cannot resume from its position: it stops with **ERR00140** and waits. **Reload Index** rebuilds it in place (a new initial load). |
 | An index is **removed and added again** | It is a new index: filled again by its initial load. |
@@ -342,7 +342,7 @@ Each CDC link is a row of the servers table: a **SLAVE** row under the master it
 
 - **Asynchronous.** A copy is a few seconds behind its source (the checkpoint interval, plus the merge interval on a column store). It is not a failover candidate.
 - **One reader per index.** Each index has its own binary log reader on the source: many indexes mean many binlog readers.
-- **DDL is not replayed.** A structure change on the source pauses the indexes it touches (reload them) and leaves copied tables in their old structure (WARN0341).
+- **DDL from a MariaDB source is not replayed.** A structure change on the source pauses the indexes it touches (reload them) and leaves copied tables in their old structure (WARN0341). A PostgreSQL source carries its column changes when its plugin's setting `replication-plugin-capture-ddl` is on.
 - **Index mode needs a well-formed query:** inner joins, every table's primary key returned; a table joined twice, two result columns of one name, or a missing key column is refused with the reason.
 - **Tables need a key:** a primary key, or a unique key of NOT NULL columns. Generated, invisible and BIT columns are refused by DuckDB and table mode.
 - **A reload doubles the disk** of the index while both versions exist.
