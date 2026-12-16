@@ -232,7 +232,7 @@ Each DDL statement reaches the feed in the stream, at its exact place, also insi
 | `ADD COLUMN` (nullable, or with a default) | `ADD COLUMN` with the mapped type ([11.14.7](#11-14-7-type-mapping)); the rows already in the table get the default's value, exactly as PostgreSQL shows it |
 | `DROP COLUMN` | `DROP COLUMN` |
 | `RENAME COLUMN` (primary key columns too) | `RENAME COLUMN` |
-| `ALTER COLUMN ... TYPE` that keeps every value: `smallint` → `integer` → `bigint`, a longer `varchar` or `text`, `numeric` with more precision and the same scale, more fractional digits on a `timestamp` or `time` | `MODIFY COLUMN` with the new mapped type |
+| `ALTER COLUMN ... TYPE` without `USING`, within one family, wider or narrower: `smallint`/`integer`/`bigint`, `varchar`/`text`, `numeric`, `timestamp` or `time` of one kind | `MODIFY COLUMN` with the new mapped type, in a strict session: PostgreSQL only logs a narrowing every value fitted, and a value that does not fit on MariaDB is an error that pauses the table, never a truncation |
 | `ALTER COLUMN ... DROP NOT NULL` | the column allows NULL |
 | `SET`/`DROP DEFAULT`, `SET NOT NULL`, constraints other than the primary key, indexes, storage settings, owner | nothing: no row and no column changes |
 
@@ -244,13 +244,14 @@ Any other change of a carried table **pauses that table only**:
 
 - `DROP TABLE`, or renaming the table;
 - a primary key added, or a primary key column dropped;
-- a type change that rewrites the values (`USING`, a narrower type, `real` to `double precision`...);
+- a type change with `USING` (the values rewritten outside the log), or across type families (`integer` to `text`, `real` to `double precision`, ...);
+- a change MariaDB refuses in its strict mode (a value that does not fit the new type there): the pause gives MariaDB's error;
 - a `serial`, identity or generated column added, or a default that PostgreSQL computed for every row (a volatile default: those values are not in its log);
 - `SET UNLOGGED`, `REPLICA IDENTITY NOTHING` or `USING INDEX`;
 - a label added to the enum type of a carried column;
 - a column change made inside a function or a `DO` block, which the feed cannot read (it shows when the table's next change arrives).
 
-A paused table keeps its rows on MariaDB but receives no more changes; the other tables go on. The state **WARN0243** gives the table, the exact statement and the reason. A **New Initial Load** ([11.14.13](#11-14-13-rebuilding-and-removing-the-feed)) clears the pause.
+A paused table keeps its rows on MariaDB but receives no more changes; the other tables go on. The state **WARN0243** gives the table, the exact statement and the reason. A **New Initial Load** ([11.14.13](#11-14-13-rebuilding-and-removing-the-feed)) clears the pause: the tables the feed created are made again from the source's current columns and types, then reloaded (a table it did not create is emptied, as before). The source is never touched.
 
 A **new table** created on PostgreSQL that matches **Carried Tables** is not carried automatically: the feed warns (WARN0360), and a new initial load carries it.
 
