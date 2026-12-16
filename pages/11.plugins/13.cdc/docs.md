@@ -43,7 +43,7 @@ Each CDC link runs as **its own process**, started and supervised by replication
 
 A CDC plugin is a small program, one per kind of link (`repl-mariadb-duckdb-cdc`, `repl-postgresql-mariadb-cdc`...). replication-manager starts one process of it per index. Its `main()` only hands objects to the core: `cdc.Main(destination)`, or `cdc.MainSource(destination, source)` when the source is not a MariaDB binary log. Everything else is the core's code, the same for every plugin.
 
-- A **destination** does three things: say whether it can hold a table, create that table in its engine, and write one checkpoint's table into its engine.
+- A **destination** does three things: say whether it can hold a table, create that table in its engine, and write the tables of a checkpoint into its engine. A checkpoint holds every table changed in its period: the core calls the destination once per table, all in one transaction when the destination keeps its position.
 - A **source** (only for a non-MariaDB source, PostgreSQL today) does two things: read its engine's log, and hand the core rows, transaction ends and its position. A MariaDB source needs no source plugin: the core reads the binary log itself.
 
 | Step | CDC core | Source plugin | Destination plugin |
@@ -54,7 +54,7 @@ A CDC plugin is a small program, one per kind of link (`repl-mariadb-duckdb-cdc`
 | Stream elements | numbers each element (`wire.Manifest`): the schema element first, init parts, micro checkpoints (keys to delete, rows to load), and a DDL element of its own when a DDL hits a carried table (no checkpoint mixes rows from before and after it); pauses the capture above the bound | - | - |
 | Transport (optional) | local disk queue by default; or S3 between two replication-manager instances (one captures, the other applies) | - | - |
 | Conversion | one encoder: format `columns`, `json`, `msgpack`, `avro`; payload `row` or `event` | converts its engine's types | writes what the encoder gives |
-| Apply | in order, one transaction per checkpoint when the destination keeps its position; index mode re-reads the changed keys on the source; a DDL element goes to the destination's `MapDDL` | - | writes one checkpoint's table its own way; optional `MapDDL` (none implements it yet: the index pauses) |
+| Apply | in order, one transaction per checkpoint when the destination keeps its position; index mode re-reads the changed keys on the source; a DDL element goes to the destination's `MapDDL` | - | writes each table of the checkpoint its own way (one `Apply` call per table); optional `MapDDL` (none implements it yet: the index pauses) |
 | Accumulation | optional InnoDB staging on the destination's server, merged each period | - | receives the merged rows in one batch |
 | Position | `state.json`, `applied.json`; restarts from them | gives its own position (LSN) | optional: keeps the position in its own transaction (InnoDB, PostgreSQL) |
 | Status | one status line per period; replication-manager raises the states | its own conditions (retained WAL) | its apply errors |
@@ -64,7 +64,7 @@ A CDC plugin is a small program, one per kind of link (`repl-mariadb-duckdb-cdc`
 | Caller | Called | Calls |
 |---|---|---|
 | replication-manager | the plugin binary | starts it with its TOML (`-config`); `-create` at an analytic child's seed; `-drop` to remove a feed's source objects; `-wire` to check the version; reads its status JSON lines |
-| the core | the destination | `Refuse(table)`, `Create(table)`, `Session()`, `Apply(checkpoint's table)`; optional `Truncate`, `Position` / `SavePosition` |
+| the core | the destination | `Refuse(table)`, `Create(table)`, `Session()`, `Apply(table)` once per table of the checkpoint; optional `Truncate`, `Position` / `SavePosition` |
 | the core | the source | `Prepare(sink)`, `Run(sink)`; optional `Drop` |
 | the source | the core (its sink) | `Table`, `Load`, `LoadTableDone`, `FinishLoad`, `Insert`, `Update`, `Delete`, `Truncate`, `Commit(position, time)`; `Applied` (what the destination committed), `SetOwned`, `SetSource` (retained WAL) |
 
