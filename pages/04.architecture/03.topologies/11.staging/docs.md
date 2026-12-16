@@ -86,14 +86,15 @@ per index.
   has one server.
 
 Each index has its own **merge interval** (the index settings, **Merge interval**, 0 to 86400
-seconds): 0 applies each change at once; more collects the changes in a staging table merged into
-the index every this many seconds. The merge interval
+seconds): 0 applies each change at once on a row engine; more collects the changes in a staging table merged into
+the index every this many seconds. A column store never applies change by change: at 0 it merges
+every 60 seconds. The merge interval
 concerns the engines with a **consolidated apply**: ColumnStore and DuckDB (the changed keys
 deleted, then the rows bulk-loaded) and S3 (consolidated by partition: the partition touched
 rebuilt and swapped in); their deletes scan the table, so they cost far less merged hourly (3600)
 while the other indexes stay live. A row engine (InnoDB, Aria, TidesDB, RocksDB) applies the
 changes as they come. Left empty, an index takes
-the child's **Merge Interval**, the default of its indexes. The child's dashboard shows, for each
+the child's **Merge Interval**, the default of its indexes. The CDC as a whole: [Change Data Capture](/plugins/cdc). The child's dashboard shows, for each
 index, its merge interval, its last and next merge, and what is waiting.
 
 ## Reloading an index: versions (since 4.0.1)
