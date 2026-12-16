@@ -83,7 +83,7 @@ Prerequisites, settings, type mapping, the WAL bound, schema changes, a failover
 
 | Item | Value |
 | ---- | ----- |
-| Description | Replicate DDL on a logical cluster: an event trigger logs each DDL statement of the publisher into `replication_manager_schema.ddl_log`, a published table, and a trigger on the subscribers runs it. Off: the event triggers are dropped, at once on every server of the cluster |
+| Description | Replicate DDL on a logical cluster: an event trigger logs each DDL statement of the publisher into `replication_manager_schema.ddl_log`, a published table, and a trigger on the subscribers runs it. Off: the event triggers are disabled at once on every server (never dropped), unless a CDC feed reading this cluster with its own schema-change setting on still needs them |
 | Type | boolean |
 | Default Value | true |
 | Where | Settings → High Availability → Replication Plugins |

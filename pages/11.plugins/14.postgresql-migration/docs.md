@@ -256,7 +256,7 @@ A **new table** created on PostgreSQL that matches **Carried Tables** is not car
 
 ### Turning it off
 
-Switched off, the feed drops the event triggers it installed (the log table stays until you remove the feed's source objects). It then works as before: a changed table stops the feed ("schema drift"). Apply the same change on MariaDB, with the columns in the same order, and the feed resumes; or rebuild the feed. The feed's **Drop Source Objects** action also removes the log, its function and its schema, unless another publication carries the log.
+Switched off, the feed carries no schema change and installs nothing. The capture is shared: it stays **active** while at least one consumer wants it (the PostgreSQL logical replication of that cluster, or another feed with this setting on), and is **disabled** (its event triggers disabled: nothing is logged) when none does. A setting never removes its objects. The feed then works as before: a changed table stops the feed ("schema drift"). Apply the same change on MariaDB, with the columns in the same order, and the feed resumes; or rebuild the feed. The feed's **Drop Source Objects** action removes what the feed installed (the event triggers, the log, its function and its schema), unless another publication carries the log.
 
 ---
 
