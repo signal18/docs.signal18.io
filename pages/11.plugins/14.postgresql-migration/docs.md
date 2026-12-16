@@ -166,7 +166,12 @@ The feed is also visible through the replication interface as a link of kind `cd
 
 ## 11.14.9 The WAL bound
 
-A replication slot makes PostgreSQL keep WAL until the feed has applied it. A feed that falls far behind, or stops, could fill the PostgreSQL disk. The feed protects your source first:
+A replication slot makes PostgreSQL keep WAL until the feed has applied it.
+
+- **During the initial load**, WAL piles up: the slot is created before the load, and nothing is consumed from it until the load ends. This is where the bound matters most.
+- **Once streaming**, the feed releases WAL as MariaDB commits, and what waits inside the feed is capped by size (`replication-plugin-max-pending-mb`: the capture pauses above it). Retained WAL grows again only if the feed stops or falls far behind.
+
+The feed protects your source in both cases:
 
 - Every 30 seconds the feed reads the WAL its slot retains and the slot's `wal_status`, shown in **CINF0040**.
 - From **80%** of `replication-plugin-feed-retained-max` (10240 MB by default): **WARN0360**.
