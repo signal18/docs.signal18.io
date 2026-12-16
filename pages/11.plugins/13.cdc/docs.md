@@ -83,7 +83,7 @@ When an enterprise plugin is missing or not granted, nothing is written in anoth
 
 ## 11.13.3 The plugins delivered today
 
-The list below is the set delivered with replication-manager 4.0 (linux-amd64). "App" means an app of the cluster (a product deployed and monitored by replication-manager), named in the index's **Target app**.
+The list below is the set delivered with replication-manager 4.0, the same on Linux amd64 and arm64. "App" means an app of the cluster (a product deployed and monitored by replication-manager), named in the index's **Target app**.
 
 | Plugin | Source → destination | Modes | Tier |
 |---|---|---|---|
