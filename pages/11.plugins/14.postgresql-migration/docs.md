@@ -251,7 +251,9 @@ Any other change of a carried table **pauses that table only**:
 - a label added to the enum type of a carried column;
 - a column change made inside a function or a `DO` block, which the feed cannot read (it shows when the table's next change arrives).
 
-A paused table keeps its rows on MariaDB but receives no more changes; the other tables go on. The state **WARN0243** gives the table, the exact statement and the reason. A **New Initial Load** ([11.14.13](#11-14-13-rebuilding-and-removing-the-feed)) clears the pause: the tables the feed created are made again from the source's current columns and types, then reloaded (a table it did not create is emptied, as before). The source is never touched.
+A paused table keeps its rows on MariaDB but receives no more changes; the other tables go on. The state **WARN0243** gives the table, the exact statement and the reason. A **New Initial Load** ([11.14.13](#11-14-13-rebuilding-and-removing-the-feed)) clears the pause: the tables the feed created are made again from the source's current columns and types, then reloaded (a table it did not create is emptied, as before). The source is never touched. Dropping a table the feed created also removes what you added to it on MariaDB (an index, a grant, rows of your own): add those again after a rejoin, or keep them in another table.
+
+A type change MariaDB applies with `MODIFY COLUMN` rewrites the whole table: on a large table the feed's changes wait for it to finish (the feed is delayed, nothing is lost).
 
 A **new table** created on PostgreSQL that matches **Carried Tables** is not carried automatically: the feed warns (WARN0360), and a new initial load carries it.
 
