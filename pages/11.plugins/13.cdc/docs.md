@@ -51,11 +51,11 @@ A CDC plugin is a small program, one per kind of link (`repl-mariadb-duckdb-cdc`
 | Tables (DDL) | describes each source table (columns, primary key, options), adds the index's partitions | PostgreSQL: describes its tables from its catalog, types mapped | creates its table from that description, or refuses it with the reason |
 | Initial load | MariaDB: one consistent snapshot (table by primary-key ranges, index: its query), or the parent's split dump (`init = "backup"`) | PostgreSQL: reads the slot's exported snapshot | receives the rows like any checkpoint |
 | Capture | MariaDB: reads the binary log from the GTID; cuts periods at transaction ends | PostgreSQL: reads pgoutput from the slot | - |
-| Checkpoints | writes them, numbers them, pauses the capture above the bound | - | - |
+| Stream elements | numbers each element (`wire.Manifest`): the schema element first, init parts, micro checkpoints (keys to delete, rows to load), and a DDL element of its own when a DDL hits a carried table (no checkpoint mixes rows from before and after it); pauses the capture above the bound | - | - |
 | Transport (optional) | local disk queue by default; or S3 between two replication-manager instances (one captures, the other applies) | - | - |
-| Apply | in order, one transaction per checkpoint when the destination keeps its position; index mode re-reads the changed keys on the source | - | writes one checkpoint's table its own way |
-| Accumulation | optional InnoDB staging on the destination's server, merged each period | - | receives the merged rows in one batch |
 | Conversion | one encoder: format `columns`, `json`, `msgpack`, `avro`; payload `row` or `event` | converts its engine's types | writes what the encoder gives |
+| Apply | in order, one transaction per checkpoint when the destination keeps its position; index mode re-reads the changed keys on the source; a DDL element goes to the destination's `MapDDL` | - | writes one checkpoint's table its own way; optional `MapDDL` (none implements it yet: the index pauses) |
+| Accumulation | optional InnoDB staging on the destination's server, merged each period | - | receives the merged rows in one batch |
 | Position | `state.json`, `applied.json`; restarts from them | gives its own position (LSN) | optional: keeps the position in its own transaction (InnoDB, PostgreSQL) |
 | Status | one status line per period; replication-manager raises the states | its own conditions (retained WAL) | its apply errors |
 
