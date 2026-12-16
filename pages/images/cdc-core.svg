@@ -104,7 +104,7 @@
     <text x="596" y="755" class="s">repman raises the states</text>
     <!-- Destinations -->
     <text x="872" y="34" class="t" font-size="15" style="fill:#7b4bb7">DESTINATIONS</text>
-    <text x="872" y="52" class="s">each brings: make its table, apply a checkpoint</text>
+    <text x="872" y="52" class="s">each brings: make its table, write a checkpoint's tables</text>
     <g font-size="12.5">
       <rect x="872" y="64" width="270" height="96" rx="10" fill="#efe8f8" stroke="#7b4bb7"/>
       <text x="886" y="86" class="t" font-size="13">MariaDB engines</text>
