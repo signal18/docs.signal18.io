@@ -217,7 +217,7 @@ The setting **`replication-plugin-capture-ddl`** belongs to the PostgreSQL feed 
 
 This is the same DDL capture that replication-manager uses for its own PostgreSQL logical replication. When it is already installed (a PostgreSQL cluster in logical replication), the feed uses it as it is.
 
-Creating an event trigger needs a **superuser**. If the feed's user is not one, the feed warns (WARN0360) and runs as before. Your DBA can then install the capture and turn the setting on.
+The setting is read when the feed starts: after turning it on (or off) while the feed runs, stop and start the feed (its replication link) for it to apply. Creating an event trigger needs a **superuser**. If the feed's user is not one, the feed warns (WARN0360) and runs as before. Your DBA can then install the capture and turn the setting on.
 
 The feed adds `ddl_log` to its own publication. A publication you manage yourself is never changed: the warning gives the `ALTER PUBLICATION ... ADD TABLE replication_manager_schema.ddl_log` to run.
 
