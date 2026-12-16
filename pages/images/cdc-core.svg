@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 850" role="img" aria-labelledby="dtitle">
+    <title id="dtitle">Sources feed the CDC core, which writes checkpoints, applies them in order with their position, and serves the destination plugins.</title>
+    <style>text{font-family:Inter,Helvetica,Arial,sans-serif;fill:#1b2230}.t{font-weight:700}.m{font-family:Menlo,monospace;font-size:11px;fill:#5d6779}.s{font-size:10.5px;fill:#5d6779}</style><rect x="0" y="0" width="1160" height="850" fill="#ffffff"/><defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#5d6779"/></marker>
+    </defs>
+
+    <!-- Sources -->
+    <text x="20" y="34" class="t" font-size="15" style="fill:#2f6db5">SOURCES</text>
+    <rect x="20" y="50" width="230" height="118" rx="10" fill="#e7eef8" stroke="#2f6db5"/>
+    <text x="34" y="76" class="t" font-size="14">MariaDB binary log</text>
+    <text x="34" y="98" class="s">read from a GTID (go-mysql canal)</text>
+    <text x="34" y="116" class="s">row events, transaction by transaction</text>
+    <text x="34" y="134" class="s">a DDL pauses the index until a reload</text>
+    <text x="34" y="156" class="m">position = GTID</text>
+
+    <rect x="20" y="186" width="230" height="140" rx="10" fill="#e7eef8" stroke="#2f6db5"/>
+    <text x="34" y="212" class="t" font-size="14">PostgreSQL (migration)</text>
+    <text x="34" y="234" class="s">logical decoding, pgoutput</text>
+    <text x="34" y="252" class="s">publication + slot repman_&lt;cluster&gt;</text>
+    <text x="34" y="270" class="s">initial load from the slot's snapshot</text>
+    <text x="34" y="288" class="s">no triggers; WAL kept under a bound</text>
+    <text x="34" y="314" class="m">position = LSN</text>
+    <rect x="190" y="194" width="52" height="18" rx="9" fill="#fbeedf" stroke="#b5651d"/>
+    <text x="216" y="207" text-anchor="middle" font-size="10" style="fill:#b5651d">enterprise</text>
+
+    <text x="20" y="356" class="s">A non-binlog source plugs in</text>
+    <text x="20" y="372" class="s">through the capture source contract</text>
+    <text x="20" y="388" class="m">cdc.MainSource(dest, src)</text>
+
+    <path d="M250,110 C290,110 290,210 318,210" fill="none" stroke="#5d6779" stroke-width="1.6" marker-end="url(#ar)"/>
+    <path d="M250,256 C290,256 290,226 318,226" fill="none" stroke="#5d6779" stroke-width="1.6" marker-end="url(#ar)"/>
+
+    <!-- Core -->
+    <text x="320" y="34" class="t" font-size="15" style="fill:#0f8a6c">CDC CORE</text>
+    <rect x="320" y="50" width="500" height="690" rx="12" fill="#e4f4ef" stroke="#0f8a6c" stroke-width="1.5"/>
+    <rect x="338" y="68" width="464" height="78" rx="8" fill="#ffffff" stroke="#c9d0dc"/>
+    <text x="352" y="90" class="t" font-size="13.5">0 · Destination tables (DDL)</text>
+    <text x="352" y="109" class="s">made from the source's description: columns, primary key, RANGE partitions</text>
+    <text x="352" y="126" class="s">existing table: emptied if same columns, else refused, never dropped</text>
+    <text x="352" y="143" class="s">source DDL never replayed: a DDL pauses the index until a reload</text>
+    <path d="M570,146 L570,162" stroke="#5d6779" stroke-width="1.4" marker-end="url(#ar)"/>
+    <rect x="338" y="164" width="220" height="104" rx="8" fill="#ffffff" stroke="#c9d0dc"/>
+    <text x="352" y="186" class="t" font-size="13.5">1 · Initial load</text>
+    <text x="352" y="205" class="s">select: one consistent snapshot;</text>
+    <text x="352" y="222" class="s">table by key ranges, index: query</text>
+    <text x="352" y="239" class="s">backup: the parent's split dump</text>
+    <text x="352" y="256" class="s">(mydumper, splitdump), no load</text>
+    <rect x="582" y="164" width="220" height="104" rx="8" fill="#ffffff" stroke="#c9d0dc"/>
+    <text x="596" y="186" class="t" font-size="13.5">2 · Capture into periods</text>
+    <text x="596" y="205" class="s">closed at a transaction end, every</text>
+    <text x="596" y="222" class="s">checkpoint-interval or 64 MB</text>
+    <text x="596" y="239" class="s">update = delete key + insert row</text>
+    <text x="596" y="256" class="s">paused above max_pending_mb</text>
+    <path d="M558,216 L580,216" stroke="#5d6779" stroke-width="1.4" marker-end="url(#ar)"/>
+    <text x="569" y="208" class="m" text-anchor="middle">then</text>
+    <path d="M448,268 L448,284" stroke="#5d6779" stroke-width="1.4" marker-end="url(#ar)"/>
+    <path d="M692,268 L692,284" stroke="#5d6779" stroke-width="1.4" marker-end="url(#ar)"/>
+    <rect x="338" y="286" width="464" height="56" rx="8" fill="#ffffff" stroke="#c9d0dc"/>
+    <text x="352" y="308" class="t" font-size="13.5">3 · Checkpoints</text>
+    <text x="352" y="327" class="s">one tar.gz per period: per table, keys to delete and rows to load; idempotent</text>
+    <path d="M570,342 L570,358" stroke="#5d6779" stroke-width="1.4" marker-end="url(#ar)"/>
+    <rect x="338" y="360" width="464" height="56" rx="8" fill="#ffffff" stroke="#5d6779" stroke-dasharray="5 4"/>
+    <text x="352" y="382" class="t" font-size="13.5">3b · Transport (optional)</text>
+    <text x="352" y="401" class="s">S3 between two repman instances: one captures, the other applies. Without it, the apply reads the local queue</text>
+    <path d="M448,416 L448,432" stroke="#5d6779" stroke-width="1.4" marker-end="url(#ar)"/>
+    <rect x="338" y="434" width="220" height="104" rx="8" fill="#ffffff" stroke="#c9d0dc"/>
+    <text x="352" y="456" class="t" font-size="13.5">4 · Apply in order</text>
+    <text x="352" y="475" class="s">one transaction per checkpoint when</text>
+    <text x="352" y="492" class="s">the destination keeps its position</text>
+    <text x="352" y="509" class="s">index mode: per batch of changed</text>
+    <text x="352" y="526" class="s">keys, query re-read on the source</text>
+    <rect x="582" y="434" width="220" height="104" rx="8" fill="#ffffff" stroke="#c9d0dc"/>
+    <text x="596" y="456" class="t" font-size="13.5">4b · Accumulation</text>
+    <text x="596" y="475" class="s">optional InnoDB staging on the</text>
+    <text x="596" y="492" class="s">destination: rows and keys tables</text>
+    <text x="596" y="509" class="s">merged each period (self-tuning</text>
+    <text x="596" y="526" class="s">for column stores), then purged</text>
+    <path d="M558,486 L580,486" stroke="#5d6779" stroke-width="1.4" marker-end="url(#ar)"/>
+    <path d="M570,538 L570,554" stroke="#5d6779" stroke-width="1.4" marker-end="url(#ar)"/>
+    <rect x="338" y="556" width="464" height="56" rx="8" fill="#ffffff" stroke="#c9d0dc"/>
+    <text x="352" y="578" class="t" font-size="13.5">4c · Conversion</text>
+    <text x="352" y="597" class="s">one encoder: format columns, json, msgpack, avro · payload row or event</text>
+    <path d="M570,612 L570,628" stroke="#5d6779" stroke-width="1.4" marker-end="url(#ar)"/>
+    <rect x="338" y="630" width="220" height="92" rx="8" fill="#ffffff" stroke="#c9d0dc"/>
+    <text x="352" y="652" class="t" font-size="13.5">5 · Position</text>
+    <text x="352" y="671" class="s">state.json + applied.json</text>
+    <text x="352" y="688" class="s">or in the destination's own</text>
+    <text x="352" y="705" class="s">transaction (InnoDB, PostgreSQL)</text>
+    <rect x="582" y="630" width="220" height="92" rx="8" fill="#ffffff" stroke="#c9d0dc"/>
+    <text x="596" y="652" class="t" font-size="13.5">Status</text>
+    <text x="596" y="671" class="s">one line per period: GTID,</text>
+    <text x="596" y="688" class="s">delay, counts, apply error;</text>
+    <text x="596" y="705" class="s">repman raises the states</text>
+    <!-- Destinations -->
+    <text x="872" y="34" class="t" font-size="15" style="fill:#7b4bb7">DESTINATIONS</text>
+    <text x="872" y="52" class="s">each brings: make its table, apply a checkpoint</text>
+    <g font-size="12.5">
+      <rect x="872" y="64" width="270" height="96" rx="10" fill="#efe8f8" stroke="#7b4bb7"/>
+      <text x="886" y="86" class="t" font-size="13">MariaDB engines</text>
+      <text x="886" y="106"><tspan style="fill:#2c7a3f">●</tspan> InnoDB   <tspan style="fill:#2c7a3f">●</tspan> ColumnStore</text>
+      <text x="886" y="126"><tspan style="fill:#b5651d">●</tspan> DuckDB   <tspan style="fill:#b5651d">●</tspan> S3 / Parquet stream</text>
+      <text x="886" y="148" class="s">the analytic child cluster</text>
+
+      <rect x="872" y="172" width="270" height="70" rx="10" fill="#efe8f8" stroke="#7b4bb7"/>
+      <text x="886" y="194" class="t" font-size="13">Search engines</text>
+      <text x="886" y="216"><tspan style="fill:#2c7a3f">●</tspan> Manticore   <tspan style="fill:#2c7a3f">●</tspan> Elasticsearch</text>
+
+      <rect x="872" y="254" width="270" height="70" rx="10" fill="#efe8f8" stroke="#7b4bb7"/>
+      <text x="886" y="276" class="t" font-size="13">Caches</text>
+      <text x="886" y="298"><tspan style="fill:#b5651d">●</tspan> Valkey / Redis   <tspan style="fill:#2c7a3f">●</tspan> Memcached</text>
+
+      <rect x="872" y="336" width="270" height="70" rx="10" fill="#efe8f8" stroke="#7b4bb7"/>
+      <text x="886" y="358" class="t" font-size="13">Queues</text>
+      <text x="886" y="380"><tspan style="fill:#b5651d">●</tspan> Kafka   <tspan style="fill:#2c7a3f">●</tspan> RabbitMQ</text>
+
+      <rect x="872" y="418" width="270" height="70" rx="10" fill="#efe8f8" stroke="#7b4bb7"/>
+      <text x="886" y="440" class="t" font-size="13">Other databases</text>
+      <text x="886" y="462"><tspan style="fill:#b5651d">●</tspan> ClickHouse   <tspan style="fill:#2c7a3f">●</tspan> PostgreSQL</text>
+      <text x="886" y="480" class="s">PostgreSQL: table mode free, index mode enterprise</text>
+    </g>
+
+    <!-- Around the core -->
+    <rect x="20" y="760" width="1122" height="78" rx="10" fill="none" stroke="#c9d0dc" stroke-dasharray="5 4"/>
+    <text x="36" y="784" class="t" font-size="13.5">replication-manager around the core</text>
+    <text x="36" y="806" class="s">one plugin process per index, restarted with backoff · wire version checked · plugins signed and delivered to registered instances (enterprise by plan)</text>
+    <text x="36" y="825" class="s">settings and indexes from the GUI, the API or MCP tools · states shown on the link like a replica: running, stopped, apply error, delay, source DDL</text>
+  </svg>

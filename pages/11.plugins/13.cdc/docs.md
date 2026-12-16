@@ -37,6 +37,39 @@ Every CDC plugin is built on one shared **CDC core** (open source, in the replic
 
 Each CDC link runs as **its own process**, started and supervised by replication-manager. It receives its settings in a TOML file and its passwords in its environment, never on its command line. It is restarted with a backoff when it stops, and it does not hold the monitoring loop.
 
+### What the core does, what a plugin does
+
+![The CDC core of replication-manager 4.0: sources, the core's steps, destinations](/images/cdc-core.svg)
+
+A CDC plugin is a small program, one per kind of link (`repl-mariadb-duckdb-cdc`, `repl-postgresql-mariadb-cdc`...). replication-manager starts one process of it per index. Its `main()` only hands objects to the core: `cdc.Main(destination)`, or `cdc.MainSource(destination, source)` when the source is not a MariaDB binary log. Everything else is the core's code, the same for every plugin.
+
+- A **destination** does three things: say whether it can hold a table, create that table in its engine, and write one checkpoint's table into its engine.
+- A **source** (only for a non-MariaDB source, PostgreSQL today) does two things: read its engine's log, and hand the core rows, transaction ends and its position. A MariaDB source needs no source plugin: the core reads the binary log itself.
+
+| Step | CDC core | Source plugin | Destination plugin |
+|---|---|---|---|
+| Tables (DDL) | describes each source table (columns, primary key, options), adds the index's partitions | PostgreSQL: describes its tables from its catalog, types mapped | creates its table from that description, or refuses it with the reason |
+| Initial load | MariaDB: one consistent snapshot (table by primary-key ranges, index: its query), or the parent's split dump (`init = "backup"`) | PostgreSQL: reads the slot's exported snapshot | receives the rows like any checkpoint |
+| Capture | MariaDB: reads the binary log from the GTID; cuts periods at transaction ends | PostgreSQL: reads pgoutput from the slot | - |
+| Checkpoints | writes them, numbers them, pauses the capture above the bound | - | - |
+| Transport (optional) | local disk queue by default; or S3 between two replication-manager instances (one captures, the other applies) | - | - |
+| Apply | in order, one transaction per checkpoint when the destination keeps its position; index mode re-reads the changed keys on the source | - | writes one checkpoint's table its own way |
+| Accumulation | optional InnoDB staging on the destination's server, merged each period | - | receives the merged rows in one batch |
+| Conversion | one encoder: format `columns`, `json`, `msgpack`, `avro`; payload `row` or `event` | converts its engine's types | writes what the encoder gives |
+| Position | `state.json`, `applied.json`; restarts from them | gives its own position (LSN) | optional: keeps the position in its own transaction (InnoDB, PostgreSQL) |
+| Status | one status line per period; replication-manager raises the states | its own conditions (retained WAL) | its apply errors |
+
+#### Who calls whom
+
+| Caller | Called | Calls |
+|---|---|---|
+| replication-manager | the plugin binary | starts it with its TOML (`-config`); `-create` at an analytic child's seed; `-drop` to remove a feed's source objects; `-wire` to check the version; reads its status JSON lines |
+| the core | the destination | `Refuse(table)`, `Create(table)`, `Session()`, `Apply(checkpoint's table)`; optional `Truncate`, `Position` / `SavePosition` |
+| the core | the source | `Prepare(sink)`, `Run(sink)`; optional `Drop` |
+| the source | the core (its sink) | `Table`, `Load`, `LoadTableDone`, `FinishLoad`, `Insert`, `Update`, `Delete`, `Truncate`, `Commit(position, time)`; `Applied` (what the destination committed), `SetOwned`, `SetSource` (retained WAL) |
+
+The destinations InnoDB, ColumnStore, Elasticsearch, Manticore, Memcached, RabbitMQ and PostgreSQL are implemented in the open source core package, and their plugin only holds the `main()`. The enterprise plugins import the core at a tag.
+
 ### Free and enterprise plugins
 
 Every plugin has a tier:
