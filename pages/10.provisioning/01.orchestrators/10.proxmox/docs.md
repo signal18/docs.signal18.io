@@ -285,14 +285,15 @@ A plain cloud image has none of the packages the on-premise installation needs. 
 once it answers on SSH, replication-manager installs what is missing: `wget`; `mariadb-server`
 for a database server (its service disabled and the distribution's `my.cnf` removed, as in the
 manual recipe); `proxysql` (from ProxySQL's signed apt repository, 2.7 series) for a ProxySQL
-proxy. A template that already has them gets nothing installed. The log is
+proxy, the distribution's `haproxy` for an HAProxy proxy. A template that already has them gets
+nothing installed. The log is
 `/var/log/repman-guest-packages.log` in the guest. It needs the Debian mirrors (and ProxySQL's
 repository for a ProxySQL proxy) from the VMs.
 
 ## VMs for the proxies
 
 Set `prov-proxy-host-template` (it may name the database template) **before adding the
-proxies**: a ProxySQL proxy `prx1` of `cluster1` is then named
+proxies**: a ProxySQL or HAProxy proxy `prx1` of `cluster1` is then named
 `prx1.cluster1.svc.db.example.com`, the name Proxmox publishes for its VM. Its provisioning
 creates the VM first, exactly as for a database server (the same checks, record, tag and waits;
 sized by `prov-proxy-cpu-cores`, `prov-proxy-memory`, `prov-proxy-disk-size`), then installs the
@@ -309,9 +310,14 @@ prov-proxy-memory = "1G"
 prov-proxy-disk-size = "10G"
 ```
 
+For an HAProxy proxy (next release), `haproxy = true` and `haproxy-servers = "prx1"`: its VM gets
+the distribution's `haproxy`, then the on-premise HAProxy installation writes the generated
+configuration to `/etc/haproxy/haproxy.cfg` (see [On-premise](../06.onpremise)). An HAProxy in
+`haproxy-mode = standby` runs on replication-manager's own host and gets no VM. MaxScale and the
+other proxy types get no VM: they have no on-premise installation.
+
 Empty (the default), a proxy keeps today's behaviour: no VM, the host you name is reached over
-SSH under that name. HAProxy and the other proxy types do not get a VM yet (the on-premise
-installation has no HAProxy bootstrap script).
+SSH under that name.
 
 A provisioning resets ProxySQL to the configuration replication-manager generates, on a created
 VM as on your own host (the on-premise bootstrap replaces its data directory); servers, users and
@@ -400,7 +406,7 @@ removed names to expire).
 - One VM is created or destroyed at a time per cluster.
 - One disk per VM (the template's, grown): no separate data volume, no live grow.
 - A recorded VM must stay on its node: migrated, it would look gone and get a second VM.
-- Database servers and ProxySQL proxies; no HAProxy VM yet, no apps.
+- Database servers, ProxySQL and HAProxy proxies (next release); no MaxScale VM, no apps.
 
 ## Turning it off
 

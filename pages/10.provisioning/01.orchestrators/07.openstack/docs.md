@@ -63,6 +63,8 @@ Cluster settings, with their meaning here:
 | Setting | |
 |---|---|
 | `prov-db-host-template` | the Glance image, by name or ID; empty: no VM is created |
+| `prov-proxy-host-template` | the Glance image of the proxies' VMs (it may be the same); empty: the proxies run on hosts you provide (next release) |
+| `prov-proxy-cpu-cores`, `prov-proxy-memory`, `prov-proxy-disk-size` | a proxy's flavor and the size of its one volume (next release) |
 | `prov-db-host-vmids` | the VM of each server, `host=region/server-id`, written by the creation |
 | `prov-net-cni`, `prov-net-cni-cluster` | on, and the Neutron network of the VMs |
 | `prov-orchestrator-cluster` | the Designate zone (mode A); empty for mode B |
@@ -98,7 +100,7 @@ Set these **before adding the servers**: a server's name is built when it is add
 
 At a server's provisioning, one VM at a time per cluster: the checks (credential, active image,
 a fitting flavor, the network, the zone or the address, the extra groups, a name not resolving
-yet), the security group `repman-<cluster>` (the SSH and database ports, from the network's
+yet), the security group `repman-<cluster>` (the SSH and service ports, from the network's
 subnets), the port, a blank data volume, the server booted from a volume made from the image with
 the data volume second, tagged `repman` and `repman-<cluster>`; cloud-init sets the hostname, the
 user with replication-manager's public key, upgrades the packages, installs MariaDB (stopped:
@@ -111,6 +113,25 @@ the server exists stays recorded and marked: unprovision it, then provision agai
 The unprovisioning destroys only what carries the cluster's tag or mark: the server, its marked
 volumes, its tagged port, its DNS record, and `repman-<cluster>` once no VM uses it. A VM you
 created and named in `prov-db-host-vmids` is never destroyed.
+
+## VMs for the proxies (next release)
+
+With `prov-proxy-host-template` set **before adding the proxies**, a ProxySQL or HAProxy proxy gets
+its VM too: `prx1` of `cluster1` is `prx1.cluster1.<zone>` in mode A. The same steps as a server's,
+with these differences: no data volume (a proxy keeps no data), one boot volume of
+`prov-proxy-disk-size` (at least the image's), a flavor fitting `prov-proxy-cpu-cores` and
+`prov-proxy-memory`, and a first boot that installs `wget` only. Then replication-manager installs
+the proxy over SSH as the on-premise orchestrator does: `proxysql` from ProxySQL's repository or
+the distribution's `haproxy`, and the configuration it generates (see
+[On-premise](../06.onpremise)). The security group opens every port of the proxy from the
+network's subnets: ProxySQL's admin and client ports (`proxysql-admin-port`, `proxysql-port`),
+HAProxy's runtime API, write and read ports (`haproxy-api-port`, `haproxy-write-port`,
+`haproxy-read-port`). Clients outside those subnets reach the proxy through a group of yours named
+in `openstack-security-groups`. An HAProxy in `haproxy-mode = standby` runs on
+replication-manager's own host and gets no VM; MaxScale gets none.
+
+The unprovisioning of a proxy destroys its VM, its volume, its port and its DNS record, as for a
+server.
 
 ## The data volume grows live
 

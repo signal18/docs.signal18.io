@@ -12,7 +12,7 @@ We plan to extend this to deploy tar.gz binary distribution of each software in 
 
 | Action | Database | HAProxy | ProxySQL |
 |--------|----------|---------|----------|
-| **Provision** | Config downloaded via bootstrap script | Config copied via SCP (`/etc/haproxy/haproxy.cfg`) | Config pushed via bootstrap |
+| **Provision** | Config downloaded via bootstrap script | Config downloaded and installed by the HAProxy bootstrap script (`/etc/haproxy/haproxy.cfg`, see below) | Config pushed via bootstrap |
 | **Start** | Start script executed via SSH (no config push) | `systemctl start haproxy` via SSH (no config push) | Start via SSH (no config push) |
 | **Stop** | Stop script executed via SSH | `systemctl stop haproxy` via SSH | Stop via SSH |
 | **Configurator** (`prov-db-config=true`) | Config files pushed continuously via dbjobs/SSH during monitoring | Not applicable — HAProxy managed via runtime API only | Not applicable |
@@ -28,6 +28,59 @@ ProxySQL topology, hostgroup, and user changes are applied through the
 ProxySQL admin API. This clarifies the lifecycle behavior without replacing the
 original provisioning note above.
 
+
+### HAProxy proxies (next release)
+
+replication-manager installs the configuration it generates for an HAProxy proxy on the proxy's
+host over SSH, as it does for ProxySQL. Before, the provisioning of an on-premise HAProxy failed:
+there was no HAProxy bootstrap script.
+
+**What the host needs:** the distribution's `haproxy` package installed (the script refuses with
+that reason otherwise; a VM replication-manager creates on Proxmox or OpenStack gets it), SSH for
+replication-manager's user (`onpremise-ssh*`), and the replication-manager API reachable from the
+host at `monitoring-address:api-port`, the address the database hosts already use.
+
+**What a provisioning does** (`repository/debian/haproxy/bootstrap`, the same script under the
+`rpm` and `package` tags):
+
+1. logs in to replication-manager (then to the DR one of an active/standby pair if the first does
+   not answer) and downloads the proxy's generated configuration;
+2. takes the runtime API configuration, or with `haproxy-mode = externalcheck` the external-check
+   one and its two check scripts, installed in `/usr/bin`;
+3. checks it with `haproxy -c`, and only then writes it to `/etc/haproxy/haproxy.cfg`, the file the
+   distribution's service reads (a file of yours found there is kept once as
+   `haproxy.cfg.before-repman`);
+4. enables and restarts the `haproxy` service, and fails unless it runs.
+
+The provisioning reports the script's last lines when it fails, passwords masked. The unprovisioning
+leaves the host's HAProxy as it is.
+
+| Port | |
+|---|---|
+| `haproxy-api-port` (1999) | the runtime API replication-manager drives HAProxy with. It has no password: allow it from replication-manager's address only |
+| `haproxy-write-port` (3306), `haproxy-read-port` (3307) | the application's write and read ports |
+| `haproxy-stat-port` (1988) | the statistics page |
+
+**The write route lives in HAProxy, not in its file.** With `haproxy-mode = runtimeapi` (the
+default), replication-manager sets the write backend to the primary through the runtime API, at
+each switchover or failover and whenever it finds HAProxy pointing elsewhere. `/etc/haproxy/haproxy.cfg`
+keeps the route of the provisioning: the primary known then or, at a cluster's first provisioning
+(the proxies are installed before the replication is set up), a placeholder address that accepts
+no connection. When HAProxy restarts (by hand, after a crash, a reboot of its host), it starts on
+that file, and the active replication-manager points it back to the current primary at its next
+monitoring pass (within a second on our test); until then the writes go to the file's server (the
+placeholder takes none, an old primary is read-only). With `haproxy-mode = externalcheck` the file
+lists every server and HAProxy's own checks ask replication-manager which one is the primary, so a
+restart keeps the route; the proxy's host must then reach replication-manager's HTTP port
+(`http-port`), and the checks fail while replication-manager does not answer.
+
+**The proxies' environment** (the bootstrap, `onpremise-ssh-start-proxy-script` and
+`onpremise-ssh-stop-proxy-script`) is now the database servers' one: `REPLICATION_MANAGER_URL` is
+`monitoring-address:api-port` (it was `api-public-url` for the proxies' bootstrap), the values are
+single-quoted, and the bootstrap gets them on the shell's input, never on a command line; an
+HAProxy's adds `REPLICATION_MANAGER_HAPROXY_MODE`.
+
+MaxScale proxies are not installed over SSH: run them on hosts you prepare.
 
 ##### `onpremise-ssh` (2.2)
 
