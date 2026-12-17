@@ -50,10 +50,17 @@ host at `monitoring-address:api-port`, the address the database hosts already us
 3. checks it with `haproxy -c`, and only then writes it to `/etc/haproxy/haproxy.cfg`, the file the
    distribution's service reads (a file of yours found there is kept once as
    `haproxy.cfg.before-repman`);
-4. enables and restarts the `haproxy` service, and fails unless it runs.
+4. enables and restarts the `haproxy` service, and fails unless it runs; if the service does not
+   start on the new file (a port another service of the host holds), the previous file is put back
+   and the service restarted on it.
 
-The provisioning reports the script's last lines when it fails, passwords masked. The unprovisioning
-leaves the host's HAProxy as it is.
+The provisioning reports the script's last lines when it fails, passwords masked. The password and
+the token never appear on a command line of the host. The unprovisioning leaves the host's HAProxy
+as it is.
+
+The bootstrap scripts and the configuration they fetch are downloaded without checking
+replication-manager's certificate (it is often self-signed): run the provisioning over a network you
+trust between replication-manager and the hosts.
 
 | Port | |
 |---|---|
