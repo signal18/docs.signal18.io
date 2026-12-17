@@ -4,14 +4,17 @@ taxonomy:
     category: docs
 ---
 
-## Proxmox VE: the VM of each database server (4.0, enterprise)
+## Proxmox VE: the VM of each database server and proxy (4.0, enterprise)
 
 For database servers that run as virtual machines on Proxmox VE. An orchestrator of type
 `proxmox` is the on-premise orchestrator (replication-manager reaches each database host over
 SSH, exactly as with `onpremise`) plus the machine under each server. replication-manager:
 
-- **creates the VM** of a database server at its provisioning: a full clone of a cloud-init
-  template, on a Proxmox SDN network that gives it its address and publishes its name in DNS;
+- **creates the VM** of a database server, and of a proxy if you ask for it, at its
+  provisioning: a full clone of a cloud-init template, on a Proxmox SDN network that gives it
+  its address and publishes its name in DNS;
+- **builds that template** from a cloud image when it does not exist (Proxmox VE 8.4 or later),
+  through the Proxmox API only, the image's SHA-512 verified;
 - then **installs and runs the database in it over SSH**, as the on-premise orchestrator does,
   creates the replication user and starts the replication;
 - reads the VM's status, shuts it down, starts and reboots it, and reboots it in the rolling
@@ -20,9 +23,8 @@ SSH, exactly as with `onpremise`) plus the machine under each server. replicatio
 
 What it does not do:
 
-- It creates VMs for **database servers only**. Proxies keep the on-premise path (over SSH, on
-  hosts you provide); apps are not provisioned on Proxmox.
-- It does not download an image: the template is yours, built once (below).
+- Proxies get a VM only with `prov-proxy-host-template` set; without it they keep the
+  on-premise path (over SSH, on hosts you provide). Apps are not provisioned on Proxmox.
 - It does not grow a VM's disk live: on Proxmox a change of `prov-db-disk-size` takes the
   on-premise resize path (your `prov-db-dynamic-resource-change-script`, otherwise a restart);
   the disk is sized only when the VM is created.
@@ -41,7 +43,7 @@ replication-manager binary; its signature is checked and it runs only with a lic
 instance. Without it, the provisioning of a server stops with the reason (see Errors below) and
 no SSH bootstrap is tried against a host that does not exist.
 
-The VM creation is in the release after 4.0.5.
+The VM creation is in the release after 4.0.5; the proxies' VMs and the template built from a cloud image in the release after that.
 
 ## What the operator prepares, once per Proxmox
 
@@ -59,6 +61,7 @@ it (privilege separation as you wish), and a role with these privileges:
 | Status, start, stop, reboot of a VM | `VM.PowerMgmt`, `VM.Audit` | the VMs (`/vms/<vmid>`, or a pool holding them) |
 | Creating and destroying VMs | `VM.Allocate`, `VM.Clone`, `VM.Config.Disk`, `VM.Config.CPU`, `VM.Config.Memory`, `VM.Config.Network`, `VM.Config.Cloudinit`, `VM.Config.Options`, `Datastore.AllocateSpace`, `Datastore.Audit`, `Sys.Audit` | `/` (or the pool and the storages used) |
 | The SDN network | `SDN.Use`, `SDN.Audit` | `/sdn/zones/<zone>` (the zone of the VNet) |
+| Building a missing template from the image | `Datastore.AllocateTemplate` and `Datastore.Allocate` (to remove the image after the build; without it the file stays), `VM.Config.HWType`, and `Sys.Modify` on `/` (or `Sys.AccessNetwork` on the node) | the storages used, `/` |
 
 The token is written `user@realm!tokenid=secret` in `proxmox-api-token`. Without
 `prov-db-host-template` only the first line is used: replication-manager neither creates,
@@ -103,7 +106,11 @@ replication-manager checks at each creation that the VNet's zone has an IPAM, DH
 with its `dnszone`, and that the VNet's subnet publishes its VMs under
 `prov-orchestrator-cluster` (`<dnszoneprefix>.<dnszone>`, here `svc.db.example.com`).
 
-### 4. The template VM
+### 4. The template VM (or let replication-manager build it)
+
+With Proxmox VE 8.4 or later you can skip this step: replication-manager builds the template
+from a cloud image the first time it needs it (see "The template built from a cloud image"
+below). The template by hand, for an older Proxmox or your own image:
 
 A VM made from the Debian 12 `genericcloud` image, with a cloud-init drive, converted to a
 template, **with its network card on the VNet** (Proxmox checks `SDN.Use` on the template's
@@ -187,7 +194,10 @@ The flat form works too: `prov-orchestrator = "proxmox"` and the same keys in th
 | `proxmox-api-url` | | the Proxmox VE API, `https://host:8006` |
 | `proxmox-api-token` | | the API token, `user@realm!tokenid=secret`. **A secret**: encrypted in the saved configuration, never logged, masked in the executable's output |
 | `proxmox-api-insecure` | `false` | accept the API certificate without verification: a lab with the self-signed certificate of a fresh install only |
-| `prov-db-host-template` | | the template a server without a VM is cloned from, `node/vmid`; **empty: no VM is created** (the off switch) |
+| `prov-db-host-template` | | the template a server without a VM is cloned from, `node/vmid`; **empty: no VM is created** (the off switch). Built from `prov-db-host-image-url` if it does not exist |
+| `prov-proxy-host-template` | | the template a proxy without a VM is cloned from, `node/vmid` (it may be the same as the servers'); **empty: no VM for the proxies**, they run on hosts you provide (the off switch) |
+| `prov-db-host-image-url` | a dated Debian 12 `genericcloud` amd64 qcow2 of `cloud.debian.org` | the cloud image a template that does not exist is built from |
+| `prov-db-host-image-checksum` | the SHA-512 Debian publishes for that file | the image's SHA-512, verified by Proxmox at the download. **Required**: an image whose checksum is not verified is never used |
 | `prov-db-host-vmids` | | the VM of each server, `host=node/vmid` pairs, comma separated. **Written by replication-manager** when it creates a VM; you set it only for VMs you made. Never set it in a file under `/etc`: replication-manager could not record the VMs it creates, and refuses to create one |
 | `prov-db-host-reboot-timeout` | `600` | seconds for a host action, and, after a VM is created, for SSH, cloud-init and the name to answer. Raise it for the first boot's package upgrade |
 | `prov-net-cni` | `false` | must be `true`: the VM's card on the SDN VNet |
@@ -240,6 +250,67 @@ A VM whose creation fails half-way **stays**, recorded and tagged: nothing is de
 A new provisioning does not finish it (the server has its VM): unprovision the server, then
 provision it again. A recorded VM that no longer exists in Proxmox is dropped at the next
 provisioning and a new VM created.
+
+## The template built from a cloud image
+
+When `prov-db-host-template` (or `prov-proxy-host-template`) names a VM that does not exist,
+the first provisioning builds it, on the template's node, **through the Proxmox API only** (no
+shell on the node):
+
+1. Proxmox downloads `prov-db-host-image-url` into a storage of the node with the content type
+   **Import** and verifies its SHA-512 against `prov-db-host-image-checksum` before keeping it.
+   Turn Import on once, on a directory storage: Datacenter, Storage, `local`, Edit, Content,
+   Import. A file that does not match is deleted by Proxmox and **nothing is created**: the
+   provisioning stops with "the download of prov-db-host-image-url ... failed, or its SHA-512 is
+   not prov-db-host-image-checksum ... checksum mismatch".
+2. A VM is created at the template's id, named `repman-template-<vmid>` and tagged
+   `repman-template`: its disk imported from the image, on the import storage if it holds disk
+   images, otherwise on the storage of disk images with the most free space; a cloud-init drive;
+   its card on the VNet; a serial console.
+3. It is converted into a template, and the downloaded image is removed.
+
+Every later VM is cloned from it: the image is downloaded once per template. A build interrupted
+before the conversion is finished by the next provisioning; a VM of yours at that id is never
+touched. **Proxmox VE 8.4 or later** is required (a disk image in an Import storage); on an older
+Proxmox the provisioning stops with "cannot build it from an image through its API", and you
+make the template by hand (step 4 above). `prov-orchestrator-script-timeout` bounds the download
+and the first VM together: raise it on a slow link.
+
+The default image is a dated Debian 12 `genericcloud` build and the SHA-512 Debian publishes for
+that exact file, pinned in the release, so every replication-manager of a release builds the
+same template. To use another image (a newer Debian, a mirror of yours), set both settings
+together; Proxmox must be able to download the URL without credentials.
+
+A plain cloud image has none of the packages the on-premise installation needs. In each new VM,
+once it answers on SSH, replication-manager installs what is missing: `wget`; `mariadb-server`
+for a database server (its service disabled and the distribution's `my.cnf` removed, as in the
+manual recipe); `proxysql` (from ProxySQL's signed apt repository, 2.7 series) or `haproxy` for a
+proxy. A template that already has them gets nothing installed. The log is
+`/var/log/repman-guest-packages.log` in the guest. It needs the Debian mirrors (and ProxySQL's
+repository for a ProxySQL proxy) from the VMs.
+
+## VMs for the proxies
+
+Set `prov-proxy-host-template` (it may name the database template) **before adding the
+proxies**: a ProxySQL or HAProxy proxy `prx1` of `cluster1` is then named
+`prx1.cluster1.svc.db.example.com`, the name Proxmox publishes for its VM. Its provisioning
+creates the VM first, exactly as for a database server (the same checks, record, tag and waits;
+sized by `prov-proxy-cpu-cores`, `prov-proxy-memory`, `prov-proxy-disk-size`), then installs the
+proxy over SSH as the on-premise orchestrator does. Its unprovisioning destroys the VM, only if it
+carries `repman-<cluster>`. The proxies' VMs are listed in `prov-db-host-vmids` with the servers'.
+
+```toml
+[cluster1]
+prov-proxy-host-template = "pve1/9000"   # the same template as the servers
+proxysql = true
+proxysql-servers = "prx1"                # a short name
+prov-proxy-cpu-cores = "1"
+prov-proxy-memory = "1G"
+prov-proxy-disk-size = "10G"
+```
+
+Empty (the default), a proxy keeps today's behaviour: no VM, the host you name is reached over
+SSH under that name.
 
 ## What the unprovisioning does
 
@@ -324,10 +395,10 @@ removed names to expire).
 - One VM is created or destroyed at a time per cluster.
 - One disk per VM (the template's, grown): no separate data volume, no live grow.
 - A recorded VM must stay on its node: migrated, it would look gone and get a second VM.
-- Database servers only; proxies on hosts you provide; no apps.
+- Database servers and ProxySQL or HAProxy proxies; no apps.
 
 ## Turning it off
 
-Empty `prov-db-host-template`: no VM is created any more. The VMs already created stay, with
+Empty `prov-db-host-template` (and `prov-proxy-host-template`): no VM is created any more. The VMs already created stay, with
 their entries and their host actions. `prov-orchestrator = "onpremise"` keeps the services as
 they are, without the host actions.
