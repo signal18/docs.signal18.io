@@ -1,0 +1,95 @@
+---
+title: Vigie, the assistant
+taxonomy:
+    category: docs
+---
+
+## 11.15.1 Vigie, the assistant
+
+> **Available since:** replication-manager **v4.0.6** (the first release with the assistant plugin family, wire 1)
+
+**Vigie** answers your questions about a cluster in the replication-manager GUI: *"What does WARN0084 mean on my cluster?"*, *"Why is my replica in error 1236?"*, *"How do I configure the number of backups kept?"*. It answers from two things only:
+
+- the **documentation of the release you run**: the states of replication-manager and what raises them, the docs.signal18.io pages, the implementation notes, the API, every setting and the MCP tools;
+- the **state of the cluster you ask about**: its open errors and warnings, its servers and their replication, and the settings your question names when you may read the cluster's settings.
+
+Vigie is an enterprise plugin. It is on as soon as it is delivered with your plan: nothing to configure.
+
+### How it answers
+
+The **program** chooses what Vigie reads, never the model:
+
+1. the state you name (`WARN0084`), then the setting, MCP tool or API path you name (`failover-limit`), then the open states of your cluster, then the documentation pages that match your words best;
+2. if a word of your question appears nowhere in the documentation and you named no state, the program answers **"I don't know: the documentation does not cover …"** and no model runs;
+3. the **model** writes the answer from that context only;
+4. the program adds the states **quoted verbatim** (their message and what raises them: the model never rewrites a state) and the **Sources** line: the states and the pages the answer was written from. Check them: Vigie can be wrong.
+
+Questions in French are understood: the usual French words of databases and operations are read as their English counterparts.
+
+### Asking
+
+Open a cluster: the **Vigie** panel is under the cluster's detail. Type your question and click **Ask** (or Ctrl+Enter). One question is answered at a time for the whole instance; yours waits for its turn and the panel shows its position, then what Vigie does: choosing the context, reading it, writing. You can cancel it.
+
+Asking needs the **cluster-analyze** grant on the cluster. Only you see your answers; they stay 15 minutes.
+
+When an answer proposes an action (for example starting the replication of a replica), it is a button: nothing runs until you click and confirm, and the action goes through the usual API call with your own rights.
+
+### Where the model runs
+
+By default the model runs **on the replication-manager host**, in its own process: nothing leaves the host. It is a small model fine-tuned on replication-manager's documentation, run by llama.cpp inside the plugin. replication-manager picks its fastest variant that fits the memory it has, always keeping 512 MB for monitoring:
+
+| Variant | Memory needed | Answer time (4 threads, about 1,000 tokens of context) |
+|---|---|---|
+| Q8_0, repacked (ARM only) | 1.2 GB | about 2 s on a recent ARM CPU |
+| Q8_0 | 0.73 GB | 3 s on a recent ARM CPU, 4 to 7 s on a recent x86 server, 23 s on a 2012 Xeon with AVX only |
+| Q4_K_M | 0.60 GB | about 5 s on a recent CPU, 14 s on a 2012 Xeon with AVX only |
+
+The memory counted is what replication-manager may still use: the memory limit of its container or service (cgroup) less what it uses, never more than what the host has available. The processor needs AVX (x86) or the dot product instructions (ARM).
+
+The assistant process is kept away from monitoring: it runs at the lowest CPU priority with at most half the CPUs, it is the first process the kernel stops when memory runs short, replication-manager stops it above its memory cap or when an answer takes too long, and it stops by itself after 10 minutes without a question.
+
+### Using an external AI provider instead
+
+An administrator can have the answers written by an external provider, for better answers on hard questions:
+
+| Writer (`assistant-llm-provider`) | Endpoint (`assistant-llm-endpoint`) |
+|---|---|
+| `local` (default) | none: the model of the plugin |
+| `anthropic` | Anthropic's API unless set |
+| `mistral` | Mistral's API unless set |
+| `openai-compatible` | required: any endpoint speaking the chat completions API |
+
+Set the provider's model (`assistant-llm-model`, no default) and its key (`assistant-llm-api-key`).
+
+**What leaves the instance then:** your question and the context the program chose: the documentation excerpts and the state of the cluster, **without any password or key** (secrets are removed, not masked). The panel says so above the question box. If the provider fails, the local model writes the answer and the panel says so.
+
+The key is encrypted in the configuration, never shown again, never written in a log, and handed to the plugin on its standard input only.
+
+### Settings
+
+In **Settings > AI Assistant > Vigie** (administrators):
+
+| Setting | Default | |
+|---|---|---|
+| `assistant-enabled` | `true` | Vigie on or off. Off, nothing starts and the cluster pages do not show it. |
+| `assistant-llm-provider` | `local` | `local`, `anthropic`, `mistral` or `openai-compatible` |
+| `assistant-llm-endpoint` | empty | the external provider's endpoint |
+| `assistant-llm-model` | empty | the external provider's model |
+| `assistant-llm-api-key` | empty | the external provider's key (a secret) |
+
+The card also shows what the instance found: the plugin, the variant chosen and its memory, or why Vigie cannot answer.
+
+### When Vigie cannot answer
+
+The panel and the state **GWARN034** say why, for example:
+
+- the plugin's build for this processor is not delivered;
+- its data (the model and its index) is not delivered yet, or does not match the plugin;
+- not enough memory: the state gives the memory the smallest variant needs and the memory available;
+- no licence of this instance (then **GWARN031** says it for every commercial plugin).
+
+Other states: **GWARN035** when questions were refused for a while because the queue was full; **GINF008** while the external provider fails and the local model answers in its place; **WARN0206** when the plugin's signature is refused.
+
+### Delivery
+
+The plugin and its data (the model files, about 0.4 to 0.5 GB each, and the index of your release) are delivered with your plan, like the other enterprise plugins, and checked before use against the checksums the signed plugin carries. On an instance without internet access, they come in the licence package loaded with **Load licence package**.

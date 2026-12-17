@@ -160,6 +160,7 @@ In 4.0 every capability of replication-manager is a plugin behind one interface 
     - 11.12. [Archive Plugins](/plugins/archive-plugins)
     - 11.13. [Change Data Capture (CDC)](/plugins/cdc)
     - 11.14. [Migrating from PostgreSQL to MariaDB](/plugins/postgresql-migration)
+    - 11.15. [Vigie, the assistant](/plugins/vigie)
 
 12. **Contribute**
     - 12.1. [Build](/contribute/build)
