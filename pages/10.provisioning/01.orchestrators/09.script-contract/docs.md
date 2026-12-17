@@ -104,7 +104,7 @@ them answer a JSON object on the last line of stdout; exit 3 leaves the host alo
 
 ### Delivered orchestrators (enterprise)
 
-The VM creation on **Proxmox VE** (type `proxmox`, see the Proxmox page) and on **OpenStack**
+The VM creation on **Proxmox VE** (type `proxmox`, see [Proxmox VE](../10.proxmox)) and on **OpenStack**
 (type `openstack`, see [OpenStack](../07.openstack)) are executables of this same contract,
 `orchestrator-proxmox` and `orchestrator-openstack`, delivered by the Signal18 back office with an
 enterprise licence of the instance, signed, and checked before each run. Without the licence or

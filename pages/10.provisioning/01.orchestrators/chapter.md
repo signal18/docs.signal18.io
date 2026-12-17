@@ -11,7 +11,7 @@ taxonomy:
 | ---- | ----- |
 | Description | Orchestration type |
 | Type | String |
-| Values | onpremise, opensvc, kube, slapos, local, proxmox, script, openstack, or the name of an [orchestrator block](08.named-orchestrators) (4.0) |
+| Values | onpremise, opensvc, kube, slapos, local, [proxmox](10.proxmox), [script](09.script-contract), [openstack](07.openstack), or the name of an [orchestrator block](08.named-orchestrators) (4.0) |
 | Default | "onpremise" |
 | Example | "opensvc" |
 

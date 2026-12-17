@@ -41,7 +41,7 @@ prov-orchestrator = "opensvc"          # ...or a type: the flat keys of the clus
 - A block carries every key of its type; a key it does not set is at its default. The keys of
   each type: OpenSVC (`opensvc-*`, `prov-orchestrator-cluster`), Kubernetes (`kube-config`,
   `prov-kube-*`, `prov-net-cni-cluster`), on-premise, Proxmox, script and OpenStack (the
-  `onpremise-ssh*` keys), SlapOS (`slapos-*`), Proxmox (`proxmox-api-*`), script
+  `onpremise-ssh*` keys), SlapOS (`slapos-*`), Proxmox (`proxmox-api-*`, see [Proxmox VE](../10.proxmox)), script
   (`prov-orchestrator-script*`), OpenStack (`openstack-*`, see [OpenStack](../07.openstack)).
 - A cluster on a block takes the block's keys: they are changed in the block, not in the
   cluster (the cluster settings API refuses them with 409). Leaving the block (pointing
