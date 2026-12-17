@@ -86,7 +86,8 @@ security group and DNS records in that project, nothing else.
   - **A, with Designate:** a zone of the project in `prov-orchestrator-cluster`. Server `db1` of
     `cluster1` is `db1.cluster1.<zone>`, an A record replication-manager writes and removes.
   - **B, without a DNS service:** empty `prov-orchestrator-cluster`, and the VMs' addresses in
-    `db-servers-hosts` (outside the subnet's DHCP pool): each VM's port gets exactly that address.
+    `db-servers-hosts` (outside the subnet's DHCP pool): each VM's port gets exactly that address,
+    and the VM is named after it (`10-0-1-21.<cluster>`).
 
 Set these **before adding the servers**: a server's name is built when it is added.
 
@@ -113,7 +114,8 @@ created and named in `prov-db-host-vmids` is never destroyed.
 When `prov-db-disk-size` grows, each server's data volume is extended attached (Cinder volume API
 3.42), then its filesystem grown over SSH (`resize2fs`, `xfs_growfs`), the database running. A
 volume never shrinks; a cloud that refuses the online extend leaves a warning on the server, the
-volume unchanged.
+volume unchanged. When the volume API answers an error after extending (a slow cloud timing out),
+the volume's size decides: at the size asked within two minutes, its filesystem is grown.
 
 ## Host actions
 
