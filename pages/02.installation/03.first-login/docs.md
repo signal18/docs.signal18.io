@@ -138,6 +138,34 @@ If the Cloud18 identity service cannot be reached at that moment, it shows its o
 
 A logout does not end your session at the identity provider behind Cloud18 (Google, GitLab): the next **Sign in with Google** can go through without asking for your password. Sign out of that provider to prevent it.
 
+### Sign in with a partner's own account (partner instances)
+
+A Cloud18 partner can let its customers sign in to its replication-manager with the account they already have with the partner, without creating a Cloud18 account. The login page of the partner's instance then shows one more button, with the partner's own text (for example *Sign up with* and the partner's name), above **Sign in with Cloud18**.
+
+The button sends the browser through the Cloud18 identity service straight to the partner's sign-in page. At the first sign-in, Cloud18 creates the person's Cloud18 account from what the partner's identity provider sends (email, first and last name), with no form; the git account follows at the first login on Signal18's GitLab. The next sign-ins go straight in. **Sign in with Cloud18** and **Sign up** stay as they are. A person who already has a Cloud18 account with the same email is asked once to sign in with that account to link the two; accounts are never linked by email alone.
+
+The button appears only where the login page already offers **Sign in with Cloud18** (a registered instance with a public https address and `cloud18-sso-login` on). On an instance where only Cloud18 logins are accepted, the login page shows the partner button beside **Sign in with Cloud18** instead of going straight to the Cloud18 sign-in page; a browser already signed in at Cloud18 still goes straight in.
+
+| Setting | GUI (Global settings, Cloud) | Meaning |
+|---|---|---|
+| `cloud18-login-idp` | Partner Identity Provider | The alias of the partner's identity provider in the Cloud18 realm (letters, digits, dot, underscore, hyphen). Empty (default): no button. |
+| `cloud18-login-idp-label` | Partner Sign-In Button | The button's text, 64 characters at most. Empty: *Sign in with your organization account*. |
+
+Both are instance-wide settings (admin, global settings, no restart). Signal18's back office can set them for a partner's instance; set in the configuration file under `/etc`, they cannot be changed from the GUI or the API.
+
+#### Procedure for a partner
+
+1. **The partner sends Signal18** the connection details of its identity provider:
+   - OpenID Connect: the issuer URL (its `/.well-known/openid-configuration`), a client id and a client secret of a confidential client created for Cloud18, scopes `openid email profile`; the tokens must carry `email` and `email_verified`.
+   - or SAML 2.0: the identity provider metadata (URL or XML), the NameID in email format (or an email attribute), and the first and last name attributes.
+   - Whether its identity provider verifies email addresses (if not, each customer confirms their email once at Cloud18).
+2. **Signal18 declares the provider** in the Cloud18 realm under an alias chosen with the partner, hidden from the shared Cloud18 sign-in page (only the partner's button leads to it), with a first-login flow that shows no profile form and never links an existing account by email alone, and maps email, first name and last name.
+3. **Signal18 gives the partner** the address to register on its side:
+   - OpenID Connect redirect URI: `https://identity.cloud18.io/realms/cloud18/broker/<alias>/endpoint`
+   - SAML: the service provider metadata `https://identity.cloud18.io/realms/cloud18/broker/<alias>/endpoint/descriptor` (entity id and assertion consumer service `https://identity.cloud18.io/realms/cloud18/broker/<alias>/endpoint`).
+4. **The partner's instance gets** `cloud18-login-idp = "<alias>"` and `cloud18-login-idp-label = "Sign up with …"` (from Signal18's back office, or by the instance admin in Global settings, Cloud).
+5. **Test** with a customer account: open the instance's login page, click the partner button, sign in at the partner, and check that you land in replication-manager signed in with that email.
+
 ---
 
 ## 2.5.6 Encrypt Your Clear Passwords
