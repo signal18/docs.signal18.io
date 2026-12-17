@@ -87,7 +87,10 @@ security group and DNS records in that project, nothing else.
     `cluster1` is `db1.cluster1.<zone>`, an A record replication-manager writes and removes.
   - **B, without a DNS service:** empty `prov-orchestrator-cluster`, and the VMs' addresses in
     `db-servers-hosts` (outside the subnet's DHCP pool): each VM's port gets exactly that address,
-    and the VM is named after it (`10-0-1-21.<cluster>`).
+    and the VM is named after it (`10-0-1-21.<cluster>`). The project must be allowed to choose a
+    port's address: a network the project owns, or a cloud policy that lets a member set
+    `fixed_ips` on the shared network (Neutron's default refuses it on a network the project does
+    not own: `PolicyNotAuthorized`, the provisioning stops before anything is made).
 
 Set these **before adding the servers**: a server's name is built when it is added.
 
