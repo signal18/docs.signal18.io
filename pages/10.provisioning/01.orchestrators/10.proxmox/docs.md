@@ -292,7 +292,7 @@ repository for a ProxySQL proxy) from the VMs.
 ## VMs for the proxies
 
 Set `prov-proxy-host-template` (it may name the database template) **before adding the
-proxies**: a ProxySQL or HAProxy proxy `prx1` of `cluster1` is then named
+proxies**: a ProxySQL proxy `prx1` of `cluster1` is then named
 `prx1.cluster1.svc.db.example.com`, the name Proxmox publishes for its VM. Its provisioning
 creates the VM first, exactly as for a database server (the same checks, record, tag and waits;
 sized by `prov-proxy-cpu-cores`, `prov-proxy-memory`, `prov-proxy-disk-size`), then installs the
@@ -310,7 +310,12 @@ prov-proxy-disk-size = "10G"
 ```
 
 Empty (the default), a proxy keeps today's behaviour: no VM, the host you name is reached over
-SSH under that name.
+SSH under that name. HAProxy and the other proxy types do not get a VM yet (the on-premise
+installation has no HAProxy bootstrap script).
+
+A provisioning resets ProxySQL to the configuration replication-manager generates, on a created
+VM as on your own host (the on-premise bootstrap replaces its data directory); servers, users and
+hostgroups are pushed again through the admin interface.
 
 ## What the unprovisioning does
 
@@ -395,7 +400,7 @@ removed names to expire).
 - One VM is created or destroyed at a time per cluster.
 - One disk per VM (the template's, grown): no separate data volume, no live grow.
 - A recorded VM must stay on its node: migrated, it would look gone and get a second VM.
-- Database servers and ProxySQL or HAProxy proxies; no apps.
+- Database servers and ProxySQL proxies; no HAProxy VM yet, no apps.
 
 ## Turning it off
 
