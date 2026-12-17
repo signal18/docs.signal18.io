@@ -284,7 +284,7 @@ together; Proxmox must be able to download the URL without credentials.
 A plain cloud image has none of the packages the on-premise installation needs. In each new VM,
 once it answers on SSH, replication-manager installs what is missing: `wget`; `mariadb-server`
 for a database server (its service disabled and the distribution's `my.cnf` removed, as in the
-manual recipe); `proxysql` (from ProxySQL's signed apt repository, 2.7 series) or `haproxy` for a
+manual recipe); `proxysql` (from ProxySQL's signed apt repository, 2.7 series) for a ProxySQL
 proxy. A template that already has them gets nothing installed. The log is
 `/var/log/repman-guest-packages.log` in the guest. It needs the Debian mirrors (and ProxySQL's
 repository for a ProxySQL proxy) from the VMs.
