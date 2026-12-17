@@ -380,6 +380,9 @@ read them in your configuration.
 | `cloud18-self-service-clusters-enabled-script` | `""` | server | Your own gate on every self-service creation: a non-zero exit refuses it, its first output line is the reason (see below) |
 | `cloud18-self-service-clusters-can-borrow` | `false` | server | Let a self-service cluster be created on borrowed capacity when the plan pot cannot guarantee its units |
 | `cloud18-self-service-clusters-can-consume-for-sale` | `true` | server | Count the plans your clusters for sale hold above their floors as room (see below): at a self-service creation, in the Cloud18 quote, and in the resource ledger's plan and borrow gates (plan increase, application add, child or staging cluster, borrow; see [Dynamic resources](/provisioning/dynamic-resources)); off, only the free pool counts |
+| `cloud18-hidden-partners` | `""` | server | Partner plan only: the partners whose offers this instance does not show, by their Cloud18 domain, comma-separated (see below) |
+| `cloud18-hide-new-partners` | `false` | server | Partner plan only: add each partner that joins the marketplace to `cloud18-hidden-partners` (see below) |
+| `cloud18-known-partners` | `""` | server | Kept by replication-manager: the partners this instance has already seen, so a partner you show again is never hidden again |
 
 ### Self-service clusters
 
@@ -445,6 +448,33 @@ it in *Settings → Cloud → Self-Service Clusters* or with `cloud18-self-servi
   statement of each month is kept as a file in the working directory, `billing/billing-YYYY-MM.json`,
   closed as final at the month change: that file is what invoicing is built from. Each row
   carries the partner and the sponsor identities, so a cluster dropped mid-month keeps its days.
+
+### Hidden partners
+
+A marketplace partner can choose which other partners' offers appear **on its own instance**.
+It is the partner's own view: its offers stay visible on the other partners' instances, and the
+hidden partners' offers stay visible on every other instance.
+
+- **Partner plan only.** Both settings work when the Partner plan is active (the plan Signal18
+  answered, see *Requesting a plan*). On any other plan every partner's offers are shown, the
+  settings cannot be changed (*Partner plan only*), and the choices you saved are kept for when
+  the Partner plan is active again.
+- **Hidden Partners** (*Settings → Cloud → Marketplace*, `cloud18-hidden-partners`): tick the
+  partners to hide. A partner is named by its Cloud18 domain (the first part of its URI). The
+  list shows every other partner that has clusters in the marketplace; your own domain is never
+  listed nor hidden. A hidden partner's clusters leave the peer view, the clusters for sale, the
+  list of infrastructures and the quotes, on the dashboard, the API and the assistant
+  ([MCP](/usage/mcp)); they cannot be subscribed to nor created on from this instance. An empty
+  list shows every partner. A name no partner carries hides nothing.
+- **Hide New Partners** (`cloud18-hide-new-partners`): for an instance that should only show the
+  partners you chose. When on, each partner that joins the marketplace afterwards is added to the
+  hidden partners at once (an INFO line in the log says which); untick it to show it. The
+  partners already there when you switch it on are left as they are, and a partner you show
+  again is never hidden again, also after a restart (`cloud18-known-partners` keeps the partners
+  already seen).
+- Set in the configuration file under `/etc`, the settings are immutable, as every server
+  setting: the GUI and the API cannot change them, and Hide New Partners does not add to a list
+  fixed there.
 
 ---
 
