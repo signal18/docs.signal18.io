@@ -51,6 +51,7 @@ prov-orchestrator = "mine"
 
 **Environment:** `REPLICATION_MANAGER_URL`, `_USER`, `_PASSWORD`, `_CLUSTER_NAME` (the API, to
 read anything else), `REPLICATION_MANAGER_ORCHESTRATOR` (the block's name), `_ORCHESTRATOR_TYPE`,
+`_ORCHESTRATOR_WIRE_VERSION` (the contract's version, below),
 `_ACTION`, `_KIND`, `_SERVER_HOST`, `_SERVER_PORT`, `_SERVER_NAME`, `_SERVER_ID`, the database
 credential `_DB_USER` and `_DB_PASSWORD` (proxy: `_PROXY_USER`, `_PROXY_PASSWORD`),
 `_FORCE_PULL`, `_KEEP_IMAGE`, `_NODE`, `_RID` where they apply, and the pairs of
@@ -77,14 +78,23 @@ the action, the target, the exit code or the timeout, and the last error line, s
 The operation reports the error as any orchestrator error. The next success of the same action
 on the same target closes it.
 
-### Host actions: the machine under a database server
+### Contract version (next release)
 
-An executable may also create and drive the virtual machine of each database server. All of
-them answer a JSON object on the last line of stdout; exit 3 leaves the host alone.
+`REPLICATION_MANAGER_ORCHESTRATOR_WIRE_VERSION` is the version of this contract: `2` since the
+proxies' VMs (`kind = proxy` in the host actions, and `HOST_PORTS`). A script written for an earlier
+version can check it and refuse what it does not know. The executables Signal18 delivers carry
+their version in their signature: replication-manager runs only those of its own version, and
+refuses another with `ERR00149` ("refused") until the back office delivers the build of its release.
+
+### Host actions: the machine under a database server or a proxy
+
+An executable may also create and drive the virtual machine of each database server, and of
+each ProxySQL or HAProxy proxy (`kind = proxy`, `prov-proxy-host-template`, contract version 2).
+All of them answer a JSON object on the last line of stdout; exit 3 leaves the host alone.
 
 | Action | Extra environment (`REPLICATION_MANAGER_` + ...) | Answer |
 |---|---|---|
-| `provision-host` | `HOST_NAME` (`<server>.<cluster>`), `HOST_CORES`, `HOST_MEMORY_MB`, `HOST_DISK_GB`, `HOST_DATA_VOLUME_TYPE`, `HOST_DATA_FS`, `HOST_DATA_DIR`, `HOST_SSH_PORT`, `HOST_USER`, `HOST_PUBLIC_KEY` (replication-manager's SSH key), `HOST_TAG` (`repman-<cluster>`), `HOST_DOMAIN`, `HOST_TEMPLATE`, `HOST_NETWORK`, `HOST_ADDRESS` | `vmid`, `node`, `address` |
+| `provision-host` | `HOST_NAME` (`<server>.<cluster>`), `HOST_CORES`, `HOST_MEMORY_MB`, `HOST_DISK_GB`, `HOST_DATA_VOLUME_TYPE`, `HOST_DATA_FS`, `HOST_DATA_DIR`, `HOST_SSH_PORT`, `HOST_USER`, `HOST_PUBLIC_KEY` (replication-manager's SSH key), `HOST_TAG` (`repman-<cluster>`), `HOST_DOMAIN`, `HOST_TEMPLATE`, `HOST_NETWORK`, `HOST_ADDRESS`, `HOST_PORTS` (the service's TCP ports, comma separated: a database server's port; a proxy's admin, write and read ports) | `vmid`, `node`, `address` |
 | `unprovision-host` | `HOST_NODE`, `HOST_VMID`, `HOST_TAG`, `HOST_DOMAIN` | `state`: `destroyed`, `absent` or `kept` (a VM without the tag) |
 | `host-status` | `HOST_NODE`, `HOST_VMID` | `vmid`, `node`, `state` (`running`, `stopped`, `paused`, `absent`, `unknown`), `uptime` in seconds |
 | `host-start`, `host-stop`, `host-reboot` | `HOST_NODE`, `HOST_VMID` | |
