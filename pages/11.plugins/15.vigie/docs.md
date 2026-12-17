@@ -24,7 +24,7 @@ The **program** chooses what Vigie reads, never the model:
 3. the **model** writes the answer from that context only;
 4. the program adds the states **quoted verbatim** (their message and what raises them: the model never rewrites a state) and the **Sources** line: the states and the pages the answer was written from. Check them: Vigie can be wrong.
 
-Questions in French are understood: the usual French words of databases and operations are read as their English counterparts.
+Questions in French are understood: the usual French words of databases and operations are read as their English counterparts. The local model answers best in English.
 
 ### Asking
 
@@ -46,7 +46,7 @@ By default the model runs **on the replication-manager host**, in its own proces
 
 The memory counted is what replication-manager may still use: the memory limit of its container or service (cgroup) less what it uses, never more than what the host has available. The processor needs AVX (x86) or the dot product instructions (ARM).
 
-The assistant process is kept away from monitoring: it runs at the lowest CPU priority with at most half the CPUs, it is the first process the kernel stops when memory runs short, replication-manager stops it above its memory cap or when an answer takes too long, and it stops by itself after 10 minutes without a question.
+The assistant process is kept away from monitoring: it runs at the lowest CPU priority with at most half the CPUs, it is the first process the kernel stops when memory runs short, replication-manager stops it above its memory cap, when an answer takes too long, and after 10 minutes without a question.
 
 ### Using an external AI provider instead
 
