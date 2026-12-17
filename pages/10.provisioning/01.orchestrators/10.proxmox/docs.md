@@ -319,6 +319,10 @@ other proxy types get no VM: they have no on-premise installation.
 Empty (the default), a proxy keeps today's behaviour: no VM, the host you name is reached over
 SSH under that name.
 
+Give a proxy's VM at least 512 MB (`prov-proxy-memory`): its first boot upgrades the cloud image's
+packages, and a VM of 256 MB ran out of memory there in our tests (cloud-init then never finishes
+and the creation waits until `prov-db-host-reboot-timeout`).
+
 A provisioning resets ProxySQL to the configuration replication-manager generates, on a created
 VM as on your own host (the on-premise bootstrap replaces its data directory); servers, users and
 hostgroups are pushed again through the admin interface.
