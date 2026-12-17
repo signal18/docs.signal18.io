@@ -83,8 +83,11 @@ on the same target closes it.
 `REPLICATION_MANAGER_ORCHESTRATOR_WIRE_VERSION` is the version of this contract: `2` since the
 proxies' VMs (`kind = proxy` in the host actions, and `HOST_PORTS`). A script written for an earlier
 version can check it and refuse what it does not know. The executables Signal18 delivers carry
-their version in their signature: replication-manager runs only those of its own version, and
-refuses another with `ERR00149` ("refused") until the back office delivers the build of its release.
+their version in their signature: replication-manager runs only those of its own version. Another
+is asked nothing: a host action that needs it stops with `ERR00149` ("refused", both versions named)
+on its server or proxy, and the other actions take replication-manager's own path, as when an
+executable answers 3. The state closes as soon as replication-manager finds an executable it runs:
+the back office delivers the build of its release.
 
 ### Host actions: the machine under a database server or a proxy
 
