@@ -60,6 +60,16 @@ A request to create a cluster, an app or a server is answered with the questions
 
 *"Enter dev4"*, *"open dev4"*, *"va sur dev4"*: Vigie opens the cluster's page at once. A cluster name with a small typo is understood when only one of your clusters is that close.
 
+### Launching an action
+
+An answer can end with a card to launch an action: for instance **Start the services of dev4** when Vigie finds the cluster's services stopped. A card can also come from a request ("stop db2 on dev4"). The card says what the action does and with which arguments. Nothing runs before you click **Run**.
+
+- **Destructive actions** (a stop, a switchover, a failover, a restore, a removal): type the name of the target (the server, the proxy, the app or the cluster) before Run is possible, as the dashboard's dangerous dialogs ask.
+- **Missing arguments:** a card that still needs one (which server?) has **Fill in**. Vigie then asks for it in the chat, with your cluster's servers, proxies or apps as buttons.
+- **The result** is shown on the card. A start of the cluster's services shows each service's outcome as it comes.
+
+Every action is one of the instance's MCP tools, run with your own rights, and written to the cluster's log like any action. An action you may not run is not offered. The same start is in the cluster menu: **Provision → Start Cluster Services**.
+
 ### Changing a setting from the chat
 
 *"Set failover-limit to 3"*, *"active le backup restic"*, *"passe la rétention à 7 jours"*: Vigie shows a card with the setting, where it applies (the cluster or the instance), its current value, the new one and its help line. Nothing changes until you click **Apply**, which makes the same change as the settings page, under your rights; after it, **Undo** sets the previous value back. When several settings match, or the value is unclear, Vigie asks with buttons. A secret is never changed from the chat, and a setting fixed in the configuration file is refused with the usual message. Actions on databases (a switchover, a backup) are not run from the chat: Vigie opens their page.

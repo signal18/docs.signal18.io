@@ -82,6 +82,14 @@ The recording is also available as an [asciinema cast](mcp-demo.cast.txt).
   account or token.
 - Refusals are returned to the assistant as tool errors and written to the security log as
   `mcp_denied`; rejected connections as `mcp_auth_failure`.
+- Every tool carries the MCP hints: a read (`get-`, `list-`, `check-`) is `readOnlyHint`. A start,
+  a backup, a setting or a creation is `destructiveHint: false`. Every other action (a stop, a
+  switchover, a failover, a restore, a removal) is destructive, and the assistant should confirm it
+  with you first.
+- Every action an assistant makes is written to the cluster's log: the tool, who ran it, and its
+  arguments, with secrets masked.
+- Vigie, the assistant built into the dashboard, launches its actions through these same tools,
+  with the same rights.
 
 ### 3.8.5 Cloud18 from the assistant
 
@@ -173,6 +181,8 @@ Tool names follow six rules, so that a new tool is named by rule and not by tast
 | `get-cluster-alerts` | read | `cluster_name`\*, `module` | Get the open errors and warnings of a cluster, per module |
 | `get-cluster-archive-stats` | read | `cluster_name`\* | Get Restic repository statistics |
 | `get-cluster-health` | read | `cluster_name`\* | Get the high-level health status of a cluster |
+| `get-cluster-start` | read | `cluster_name`\* | The last start of the cluster's services: each service's outcome |
+| `cluster-start` | action | `cluster_name`\* | Start every failed service of the cluster: databases (the master first), then proxies, then apps. A service you may not start is skipped |
 | `get-cluster-tools` | read | `cluster_name`\* | The command line tools replication-manager found for the cluster (database client, dump and binlog clients, mydumper, sysbench, restic) with their versions; they belong to the replication-manager host, `/api/monitor` lists them globally |
 | `get-cluster-last-crash-lost-event` | read | `cluster_name`\*, `server_name`\*, `file` | Get the lost events of the last crash of a server |
 | `get-cluster-local-backup-stats` | read | `cluster_name`\* | Get aggregated backup statistics for a cluster |
