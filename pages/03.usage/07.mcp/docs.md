@@ -181,8 +181,9 @@ Tool names follow six rules, so that a new tool is named by rule and not by tast
 | `get-cluster-alerts` | read | `cluster_name`\*, `module` | Get the open errors and warnings of a cluster, per module |
 | `get-cluster-archive-stats` | read | `cluster_name`\* | Get Restic repository statistics |
 | `get-cluster-health` | read | `cluster_name`\* | Get the high-level health status of a cluster |
-| `get-cluster-start` | read | `cluster_name`\* | The last start of the cluster's services: each service's outcome |
+| `get-cluster-services` | read | `cluster_name`\* | The last start or stop of the cluster's services: each service's outcome |
 | `cluster-start` | action | `cluster_name`\* | Start every failed service of the cluster: databases (the master first), then proxies, then apps. A service you may not start is skipped |
+| `cluster-stop` | action, destructive | `cluster_name`\* | Hold the failover (failover-mode manual, inside an intervention), then stop the running services: apps, proxies, replicas, the master last. Refused when a failover runs or when you may not stop one of them; `cluster-start` lifts the hold once every database server answers |
 | `get-cluster-tools` | read | `cluster_name`\* | The command line tools replication-manager found for the cluster (database client, dump and binlog clients, mydumper, sysbench, restic) with their versions; they belong to the replication-manager host, `/api/monitor` lists them globally |
 | `get-cluster-last-crash-lost-event` | read | `cluster_name`\*, `server_name`\*, `file` | Get the lost events of the last crash of a server |
 | `get-cluster-local-backup-stats` | read | `cluster_name`\* | Get aggregated backup statistics for a cluster |

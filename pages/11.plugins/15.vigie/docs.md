@@ -68,7 +68,11 @@ An answer can end with a card to launch an action: for instance **Start the serv
 - **Missing arguments:** a card that still needs one (which server?) has **Fill in**. Vigie then asks for it in the chat, with your cluster's servers, proxies or apps as buttons.
 - **The result** is shown on the card. A start of the cluster's services shows each service's outcome as it comes.
 
-Every action is one of the instance's MCP tools, run with your own rights, and written to the cluster's log like any action. An action you may not run is not offered. The same start is in the cluster menu: **Provision → Start Cluster Services**.
+Every action is one of the instance's MCP tools, run with your own rights, and written to the cluster's log like any action. An action you may not run is not offered.
+
+*"Stop the services of dev4"*, *"démarre les services de dev4"*: Vigie offers the stop or the start of every service of the cluster as a card. The stop is destructive: type the cluster's name, and its failover is held until the services are started again (see [Starting and stopping a cluster's services](/provisioning/overview)). While the hold lasts, Vigie's state answer says so first and offers the start. The same start and stop are in the cluster menu: **Provision → Start Cluster Services**, **Stop Cluster Services**.
+
+*"How do I create a child cluster?"*, *"un sous-cluster"*, *"a staging cluster"*: a child or a staging cluster is created from its parent's page, so Vigie answers with the button that opens that window, for the cluster you named or the one you are on.
 
 ### Changing a setting from the chat
 

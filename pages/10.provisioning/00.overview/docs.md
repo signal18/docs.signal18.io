@@ -73,6 +73,28 @@ Serialised provisioning mode (`prov-db-service-plan-batch`) controls whether ser
 
 ---
 
+## 10.1.4.1 Starting and stopping a cluster's services
+
+Both actions are in the cluster menu, under **Provision**. They are also available through the API (`POST /api/clusters/{clusterName}/services/actions/start` and `.../stop`), the MCP tools `cluster-start` and `cluster-stop`, and Vigie's cards. Each service goes through its own start or stop, with its own right (`db-start`/`db-stop`, `proxy-start`/`proxy-stop`, `app-start`/`app-stop`). Every step is written to the cluster's log. `GET .../services/actions/start` (MCP `get-cluster-services`) returns the outcome of the last start or stop, service by service.
+
+**Stop Cluster Services** stops the running services in this order: apps, proxies, replicas, then the master last.
+
+- **The failover is held before anything stops.** failover-mode is set to manual, so no replica is elected while the services are down, either on this replication-manager or on its peers, which read the setting.
+  - The hold is visible as an intervention named after the stop and the person who asked (WARN0173), and notifications are muted while it lasts.
+  - It is kept across a restart of replication-manager. If something sets failover-mode back to automatic while the services are down, it is set to manual again.
+- **The stop is refused before anything changes** when a failover or a switchover is running, or when you may not stop one of the running services. A cluster is never left half stopped for lack of a right.
+- **A stop that fails on one service ends there.** The outcome says which services are stopped and which still run, and the failover stays held.
+- **No replication link is changed.** Replication and CDC feeds pause while their end is down and resume from their positions after the start.
+- **A child cluster's server** shown in the parent's topology belongs to the child: it is neither stopped nor started.
+
+**Start Cluster Services** starts every service that is down: the database servers first, the master before the replicas, then the proxies, then the apps.
+
+- A server in maintenance, or an app that is not provisioned, is skipped, and the outcome says why.
+- After a stop, the failover hold is lifted only once replication-manager's own checks see every database server answering. failover-mode then goes back to its previous value, and the intervention opened by the stop ends.
+- A start that leaves a database server down keeps the hold. To drop the hold by hand, end the intervention, then set failover-mode yourself.
+
+---
+
 ## 10.1.5 Configuration Guide
 
 See the sub-sections for detailed configuration of the [Software Configurator](configurator), [Orchestrators](orchestrators), and [Service Plans](serviceplan).
