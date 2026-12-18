@@ -32,7 +32,10 @@ Click the **Vigie** button at the bottom right of any page: a chat window opens.
 
 Asking needs the **cluster-analyze** grant on the cluster. Only you see your answers; they stay 15 minutes.
 
-When an answer proposes an action (for example starting the replication of a replica), it is a button: nothing runs until you click and confirm, and the action goes through the usual API call with your own rights.
+An answer can end with an **Action** section:
+
+- **Open**, next to each setting the answer's documentation cites (for example `failover-limit`, or the backup retention settings): it opens the page where the GUI shows that setting (the cluster's Setup, Maintenance or Configs tab, or the global settings), selects its tabs and section, then scrolls to the setting and highlights it. The chat window stays open. Where a setting is shown is read from the GUI's own source when Vigie's data is built, never guessed by the model. If you may not change the setting, the page opens read-only as usual; a setting you may not read is not offered.
+- A button for an action (for example starting the replication of a replica): nothing runs until you click and confirm, the action goes through the usual API call with your own rights, and its result is shown under the button.
 
 ### Where the model runs
 
