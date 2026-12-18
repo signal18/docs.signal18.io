@@ -50,6 +50,22 @@ Questions about the documentation need no cluster at all. A question that names 
 
 French questions and small typos are understood: Vigie reads a word one or two letters away from a word it knows as that word.
 
+### Creating something: the window's questions in the chat
+
+A request to create a cluster, an app or a server is answered with the questions of the window that creates it, one at a time: the name, the orchestrator and the plan of a new cluster; the template from the catalogue, the name and the port of a new app; the kind, the host and the port of a new server. A list is offered as buttons, an answer the window would refuse is asked again with the window's own message, and **Cancel** stops at any step. After the last answer, Vigie opens the real window **prefilled with your answers**: you review them and confirm there, as usual. Nothing is created from the chat.
+
+### Changing a setting from the chat
+
+*"Set failover-limit to 3"*, *"active le backup restic"*, *"passe la rétention à 7 jours"*: Vigie shows a card with the setting, where it applies (the cluster or the instance), its current value, the new one and its help line. Nothing changes until you click **Apply**, which makes the same change as the settings page, under your rights; after it, **Undo** sets the previous value back. When several settings match, or the value is unclear, Vigie asks with buttons. A secret is never changed from the chat, and a setting fixed in the configuration file is refused with the usual message. Actions on databases (a switchover, a backup) are not run from the chat: Vigie opens their page.
+
+### Actions an answer proposes
+
+An answer about a cluster can end with an **Action**: one of the actions your rights allow on that cluster, such as creating a child cluster. Its button opens the window or the page where you do it; Vigie never runs it.
+
+### A new conversation
+
+The pencil button in the window's header starts a new conversation: the history, a form in progress and a running question are dropped. The window keeps its place and its cluster. Vigie asks for a confirmation only when a form is half filled.
+
 If you see no cluster and may create one, the answer offers **Create a cluster**. After a confirmation, it opens the New cluster window, and the creation is checked as usual. A cluster is free for the instance's administrator and for the person who registered the instance with Cloud18. For other users it is paid: it is offered only when the instance takes self-service clusters and your Cloud18 credit is positive, or your contract allows going into debit. With no credit left and no debit allowed, Vigie tells you so, with the date of your balance, and where to add credit. Vigie does not read the debit limit: when your contract allows going into debit, it offers Create a cluster whatever your balance, and the limit applies to your account as your contract says. On an instance that takes no self-service clusters, Vigie offers no paid cluster and says nothing about credit.
 
 Type your question and click **Ask** (or Ctrl+Enter). One question is answered at a time for the whole instance; yours waits for its turn and the window shows its position, then what Vigie does: choosing the context, reading it, writing. You can cancel it.
