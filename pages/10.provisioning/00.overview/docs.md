@@ -86,6 +86,8 @@ Both actions are in the cluster menu, under **Provision**. They are also availab
 - **A stop that fails on one service ends there.** The outcome says which services are stopped and which still run, and the failover stays held.
 - **No replication link is changed.** Replication and CDC feeds pause while their end is down and resume from their positions after the start.
 - **A child cluster's server** shown in the parent's topology belongs to the child: it is neither stopped nor started.
+- **A server in maintenance** is left as it is by both the stop and the start: stop or start it alone.
+- **An intervention you opened before the stop** carries the hold. If it has a scheduled end, that end waits until the services are started again.
 
 **Start Cluster Services** starts every service that is down: the database servers first, the master before the replicas, then the proxies, then the apps.
 
