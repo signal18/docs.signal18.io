@@ -52,7 +52,13 @@ French questions and small typos are understood: Vigie reads a word one or two l
 
 ### Creating something: the window's questions in the chat
 
-A request to create a cluster, an app or a server is answered with the questions of the window that creates it, one at a time: the name, the orchestrator and the plan of a new cluster; the template from the catalogue, the name and the port of a new app; the kind, the host and the port of a new server. A list is offered as buttons, an answer the window would refuse is asked again with the window's own message, and **Cancel** stops at any step. After the last answer, Vigie opens the real window **prefilled with your answers**: you review them and confirm there, as usual. Nothing is created from the chat.
+A request to create a cluster, an app or a server is answered with the questions of the window that creates it, one at a time: the name, the orchestrator and the plan of a new cluster; the template from the catalogue, the name and the port of a new app; the kind, the host and the port of a new server. A list is offered as buttons, and a choice can be typed by the start of its name or with a small typo ("word" or "wordpess" for wordpress). An answer the window would refuse is asked again with the window's own message and the choices, and **Cancel** stops at any step. Asking something else instead ("enter dev4", a question, a setting to change) abandons the questions, which Vigie says in one line ("Create app abandoned."), and answers it. After the last answer, Vigie opens the real window **prefilled with your answers**: you review them and confirm there, as usual. Nothing is created from the chat.
+
+### The state of a cluster, and opening one
+
+*"Quel est le status de dev4 ?"*, *"how is dev4?"*, *"what's wrong with my cluster?"*: Vigie answers at once from what the cluster's page shows: its topology, its servers with their role and state, each replication and its delay (CDC feeds and child clusters included), its proxies and apps, its open errors and warnings with their messages, and its last failover or switchover. With a cluster selected, there is no need to name it. A button under the answer opens the cluster.
+
+*"Enter dev4"*, *"open dev4"*, *"va sur dev4"*: Vigie opens the cluster's page at once. A cluster name with a small typo is understood when only one of your clusters is that close.
 
 ### Changing a setting from the chat
 
