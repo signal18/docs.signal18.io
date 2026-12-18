@@ -33,13 +33,13 @@ Click the **Vigie** button at the bottom right of any page: a chat window opens.
 With a cluster open, Vigie answers about that cluster, whose name is in its header. With no cluster open, the header reads **your clusters** and Vigie answers from what you see:
 
 - the clusters you can see, each with its topology, its servers, its open states and errors, and what your rights let you do there;
-- your Cloud18 plan and credit (in DBU), when your Cloud18 sign-in carries them. The credit is the balance at the time you signed in, with its date: sign in again to see a new one.
+- your Cloud18 plan and credit (in DBU), when your Cloud18 sign-in carries them, with the date of the balance. A new balance is read when your Cloud18 sign-in renews, or when you sign in again.
 
 **"Which of my clusters has errors?"** (or *"Lesquels de mes clusters sont en erreur ?"*, *"What's wrong?"* with no cluster open) is answered at once from the state of your clusters, without the model: each cluster you can see that has open errors, with each error's code and message as the GUI shows them and its number of warnings, then the clusters with warnings only and those with nothing open.
 
 Questions about the documentation need no cluster at all. A question that names one of your clusters ("why is dev3 red?") is answered about that cluster. If your question is about one cluster and several of yours match, Vigie asks which one.
 
-If you see no cluster and may create one, the answer offers **Create a cluster**. After a confirmation, it opens the New cluster window, and the creation is checked as usual. A cluster is free for the instance's administrator and for the person who registered the instance with Cloud18. For other users it is paid: it is offered only when your Cloud18 credit is known and positive. With no credit left, Vigie tells you so, with your balance and its date, and where to add credit; sign in again once it is added.
+If you see no cluster and may create one, the answer offers **Create a cluster**. After a confirmation, it opens the New cluster window, and the creation is checked as usual. A cluster is free for the instance's administrator and for the person who registered the instance with Cloud18. For other users it is paid: it is offered only when your Cloud18 credit is known and positive. With no credit left, Vigie tells you so, with your balance and its date, and where to add credit.
 
 Type your question and click **Ask** (or Ctrl+Enter). One question is answered at a time for the whole instance; yours waits for its turn and the window shows its position, then what Vigie does: choosing the context, reading it, writing. You can cancel it.
 
