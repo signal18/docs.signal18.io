@@ -39,6 +39,17 @@ With a cluster open, Vigie answers about that cluster, whose name is in its head
 
 Questions about the documentation need no cluster at all. A question that names one of your clusters ("why is dev3 red?") is answered about that cluster. If your question is about one cluster and several of yours match, Vigie asks which one.
 
+**"What apps are in the catalogue?"** (or *"tu as quoi comme applications au catalogue"*, *"which templates can I deploy?"*) is answered at once from the app catalogue your cluster offers, the same templates as the New server window lists them: grouped into applications that run on the cluster's database, data services, and web servers, runtimes and tools, each with its image and port.
+
+**Requests to do something** are answered with the GUI's own window for it, opened after a confirmation and with your rights, as if you opened it yourself:
+
+- *"Create an app"*, *"tu peux m'aider à créer une nouvelle application ?"*: **Create an app in &lt;cluster&gt;** opens that cluster's New server window with the type set to app, where you pick a template; the answer lists the catalogue. Adding an app needs the **cluster-create-monitor** or **app-deployment** grant on the cluster.
+- *"Add a server"*, *"ajoute un serveur"*: **Add a server to &lt;cluster&gt;** opens that cluster's New server window.
+- *"Create a cluster"*: **Create a cluster** opens the New cluster window, under the rules above.
+- *"Run a backup"*, *"do a switchover"*: Vigie answers from the documentation and offers **Open &lt;cluster&gt;**, the cluster's page where you do it. Vigie never runs such an action from the chat.
+
+French questions and small typos are understood: Vigie reads a word one or two letters away from a word it knows as that word.
+
 If you see no cluster and may create one, the answer offers **Create a cluster**. After a confirmation, it opens the New cluster window, and the creation is checked as usual. A cluster is free for the instance's administrator and for the person who registered the instance with Cloud18. For other users it is paid: it is offered only when the instance takes self-service clusters and your Cloud18 credit is positive, or your contract allows going into debit. With no credit left and no debit allowed, Vigie tells you so, with the date of your balance, and where to add credit. Vigie does not read the debit limit: when your contract allows going into debit, it offers Create a cluster whatever your balance, and the limit applies to your account as your contract says. On an instance that takes no self-service clusters, Vigie offers no paid cluster and says nothing about credit.
 
 Type your question and click **Ask** (or Ctrl+Enter). One question is answered at a time for the whole instance; yours waits for its turn and the window shows its position, then what Vigie does: choosing the context, reading it, writing. You can cancel it.
