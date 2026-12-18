@@ -28,7 +28,18 @@ Questions in French are understood: the usual French words of databases and oper
 
 ### Asking
 
-Click the **Vigie** button at the bottom right of any page: a chat window opens. It stays open while you move around the GUI, you can minimise it, and it keeps your conversation for the session. It answers about the cluster you have open, whose name is in its header; with no cluster open, pick one first. Type your question and click **Ask** (or Ctrl+Enter). One question is answered at a time for the whole instance; yours waits for its turn and the window shows its position, then what Vigie does: choosing the context, reading it, writing. You can cancel it.
+Click the **Vigie** button at the bottom right of any page: a chat window opens. It stays open while you move around the GUI, you can minimise it, and it keeps your conversation for the session. Drag it by its header to move it, and resize it by its corner: your browser remembers where it is and its size. Double-click its header to dock it back at the bottom right.
+
+With a cluster open, Vigie answers about that cluster, whose name is in its header. With no cluster open, the header reads **your clusters** and Vigie answers from what you see:
+
+- the clusters you can see, each with its topology, its servers, its open states and errors, and what your rights let you do there;
+- your Cloud18 credit, when your Cloud18 sign-in carries it.
+
+Questions about the documentation need no cluster at all. A question that names one of your clusters ("why is dev3 red?") is answered about that cluster. If your question is about one cluster and several of yours match, Vigie asks which one.
+
+If you see no cluster and may create one, the answer offers **Create a cluster**. After a confirmation, it opens the New cluster window, and the creation is checked as usual. A cluster is free for the instance's administrator and for the person who registered the instance with Cloud18. For other users it is paid: it is offered only when your Cloud18 credit is known and positive. With no credit left, Vigie tells you so and where to add credit.
+
+Type your question and click **Ask** (or Ctrl+Enter). One question is answered at a time for the whole instance; yours waits for its turn and the window shows its position, then what Vigie does: choosing the context, reading it, writing. You can cancel it.
 
 Asking needs the **cluster-analyze** grant on the cluster. Only you see your answers; they stay 15 minutes.
 
