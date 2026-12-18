@@ -28,7 +28,7 @@ Questions in French are understood: the usual French words of databases and oper
 
 ### Asking
 
-Open a cluster: the **Vigie** panel is under the cluster's detail. Type your question and click **Ask** (or Ctrl+Enter). One question is answered at a time for the whole instance; yours waits for its turn and the panel shows its position, then what Vigie does: choosing the context, reading it, writing. You can cancel it.
+Click the **Vigie** button at the bottom right of any page: a chat window opens. It stays open while you move around the GUI, you can minimise it, and it keeps your conversation for the session. It answers about the cluster you have open, whose name is in its header; with no cluster open, pick one first. Type your question and click **Ask** (or Ctrl+Enter). One question is answered at a time for the whole instance; yours waits for its turn and the window shows its position, then what Vigie does: choosing the context, reading it, writing. You can cancel it.
 
 Asking needs the **cluster-analyze** grant on the cluster. Only you see your answers; they stay 15 minutes.
 
@@ -36,13 +36,7 @@ When an answer proposes an action (for example starting the replication of a rep
 
 ### Where the model runs
 
-By default the model runs **on the replication-manager host**, in its own process: nothing leaves the host. It is a small model fine-tuned on replication-manager's documentation, run by llama.cpp inside the plugin. replication-manager picks its fastest variant that fits the memory it has, always keeping 512 MB for monitoring:
-
-| Variant | Memory needed | Answer time (4 threads, about 1,000 tokens of context) |
-|---|---|---|
-| Q8_0, repacked (ARM only) | 1.2 GB | about 2 s on a recent ARM CPU |
-| Q8_0 | 0.73 GB | 3 s on a recent ARM CPU, 4 to 7 s on a recent x86 server, 23 s on a 2012 Xeon with AVX only |
-| Q4_K_M | 0.60 GB | about 5 s on a recent CPU, 14 s on a 2012 Xeon with AVX only |
+By default the model runs **on the replication-manager host**, in its own process: nothing leaves the host. It is a small model fine-tuned on replication-manager's documentation (Qwen2.5-0.5B, quantized Q4_K_M), run by llama.cpp inside the plugin. It needs about **0.6 GB** of memory, and replication-manager starts it only when that much is free, always keeping 512 MB for monitoring. An answer takes about 5 s on a recent CPU and 14 s on a 2012 Xeon with AVX only (4 threads, about 1,000 tokens of context).
 
 The memory counted is what replication-manager may still use: the memory limit of its container or service (cgroup) less what it uses, never more than what the host has available. The processor needs AVX (x86) or the dot product instructions (ARM).
 
@@ -84,7 +78,7 @@ The card also shows what the instance found: the plugin, the variant chosen and 
 The panel and the state **GWARN034** say why, for example:
 
 - the plugin's build for this processor is not delivered;
-- its data (the model and its index) is not delivered yet, or does not match the plugin;
+- its data (the model and its index) is not delivered yet, or cannot be loaded;
 - not enough memory: the state gives the memory the smallest variant needs and the memory available;
 - no licence of this instance (then **GWARN031** says it for every commercial plugin).
 
@@ -92,4 +86,4 @@ Other states: **GWARN035** when questions were refused for a while because the q
 
 ### Delivery
 
-The plugin and its data (the model files, about 0.4 to 0.5 GB each, and the index of your release) are delivered with your plan, like the other enterprise plugins, and checked before use against the checksums the signed plugin carries. On an instance without internet access, they come in the licence package loaded with **Load licence package**.
+The plugin is delivered with your plan, like the other enterprise plugins. Its data, the model (about 0.4 GB) and its index, is a public git repository that your instance's delivery repository links: replication-manager downloads it apart from the other deliveries, at the lowest priority, into `<datadir>/.pull-data/assistant`, and keeps one copy. On an instance without internet access, copy that repository's files into the same directory.
