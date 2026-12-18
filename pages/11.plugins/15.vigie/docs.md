@@ -56,7 +56,7 @@ A request to create a cluster, an app or a server is answered with the questions
 
 ### The state of a cluster, and opening one
 
-*"Quel est le status de dev4 ?"*, *"how is dev4?"*, *"what's wrong with my cluster?"*: Vigie answers at once from what the cluster's page shows: its topology, its servers with their role and state, each replication and its delay (CDC feeds and child clusters included), its proxies and apps, its open errors and warnings with their messages, and its last failover or switchover. With a cluster selected, there is no need to name it. A button under the answer opens the cluster.
+*"Quel est le status de dev4 ?"*, *"how is dev4?"*, *"pourquoi dev4 est en échec ?"*, *"what's wrong with my cluster?"*: Vigie answers at once. It first says why, when it can tell: for instance that every database service is stopped on the orchestrator (not a database crash), that the databases do not answer while their services run (a network or credential problem, with the last connection error), or that the master failed while replicas run (and what the failover settings do). Then it gives what the cluster's page shows: its topology, its servers with their role and state, each replication and its delay (CDC feeds and child clusters included), its proxies and apps, its open errors and warnings with their messages, and its last failover or switchover. With a cluster selected, there is no need to name it. A button under the answer opens the cluster.
 
 *"Enter dev4"*, *"open dev4"*, *"va sur dev4"*: Vigie opens the cluster's page at once. A cluster name with a small typo is understood when only one of your clusters is that close.
 
