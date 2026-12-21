@@ -51,6 +51,10 @@ prov-orchestrator = "opensvc"          # ...or a type: the flat keys of the clus
   lowercase letters, digits, `-` and `_`; it cannot be a type nor `default`. A cluster cannot be
   named `orchestrator`.
 
+### Values of the instance's own orchestrator type
+
+`prov-orchestrator-cluster` and `prov-net-cni-cluster` set in the `[Default]` section describe the instance's own orchestrator type (the `prov-orchestrator` of the configuration file). They reach that type's clusters and entry only. An OpenStack, Proxmox or script cluster on an OpenSVC instance never inherits the OpenSVC cluster name or network: its block sets them, or it sets its own (an empty DNS zone keeps the servers' addresses as their names).
+
 ### Where blocks live
 
 - **In a configuration file** (`/etc/replication-manager/config.toml`, the include directory):

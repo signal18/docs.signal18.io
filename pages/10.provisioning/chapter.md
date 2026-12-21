@@ -64,6 +64,8 @@ Orchestrator FQDNS off one service will be
 
 AKA: db1.bench.svc.cluster1, db2.bench.svc.cluster1
 
+`prov-orchestrator-cluster` and `prov-net-cni-cluster` name the infrastructure of one orchestrator type (an OpenSVC cluster and its network). Set in the `[Default]` section, they apply only to the clusters of the instance's own orchestrator type (the `prov-orchestrator` of the configuration file, `opensvc` when it is not set). A cluster of another type (OpenStack, Proxmox, script) does not inherit them: it uses its orchestrator block's value, its own, or the default, and can change it. An empty value set on a cluster stays empty.
+
 ## Services Options
 
 Resources choice is uniform over a full cluster.
