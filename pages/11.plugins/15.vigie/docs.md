@@ -39,16 +39,22 @@ With a cluster open, Vigie answers about that cluster, whose name is in its head
 
 Questions about the documentation need no cluster at all. A question that names one of your clusters ("why is dev3 red?") is answered about that cluster. If your question is about one cluster and several of yours match, Vigie asks which one.
 
-**"What apps are in the catalogue?"** (or *"tu as quoi comme applications au catalogue"*, *"which templates can I deploy?"*) is answered at once from the app catalogue your cluster offers, the same templates as the New server window lists them: grouped into applications that run on the cluster's database, data services, and web servers, runtimes and tools, each with its image and port.
+**"What can you do?"** (or *"que peux-tu faire ?"*, *"tu sers à quoi"*, *"comment tu peux m'aider"*, *"help"*, *"aide"*) is answered at once with what Vigie can do **for you on this instance**, read from your own rights: answer your questions about replication-manager; show the state of your clusters and say why one is in error; change a setting through a card you confirm; launch the actions you may run; create a cluster (when you may, or why not); list the catalogue. Each line appears only when your rights allow it, and three example questions follow as buttons. If you see no cluster and hold no grant here, Vigie says so plainly and tells you to ask the administrator of this replication-manager for access.
+
+**"What next?"** (or *"comment j'avance"*, *"je fais quoi maintenant"*, *"par où commencer"*, *"where do I start?"*) is answered from your own state: with no cluster, the creation of one (or why you may not and whom to ask); with clusters in error, each one named with its first error and a **What is wrong with &lt;cluster&gt;?** button for its diagnosis; otherwise two or three useful next steps. The list of what Vigie can do follows.
+
+A question in everyday words that the documentation does not cover (*"je suis bloqué"*, *"tu es là ?"*) gets that list too, after a one-line "I don't know". A precise question the documentation does not cover (a product, a code, a setting it does not know) keeps the plain "I don't know", which names what is not covered.
+
+**"What apps are in the catalogue?"** (or *"tu as quoi comme applications au catalogue"*, *"which templates can I deploy?"*, *"quels produits peux-tu déployer ?"*) is answered at once from the app catalogue your cluster offers, the same templates as the New server window lists them: grouped into applications that run on the cluster's database, data services, and web servers, runtimes and tools, each with its image and port. The answer also lists what a new cluster runs: the database engines (MariaDB, MySQL, Percona, PostgreSQL) and the proxies (HAProxy by default, ProxySQL). If you read no cluster's catalogue, you get the instance's template names, the engines and the proxies, and how to get a cluster to deploy them in.
 
 **Requests to do something** are answered with the GUI's own window for it, opened after a confirmation and with your rights, as if you opened it yourself:
 
 - *"Create an app"*, *"tu peux m'aider à créer une nouvelle application ?"*: **Create an app in &lt;cluster&gt;** opens that cluster's New server window with the type set to app, where you pick a template; the answer lists the catalogue. Adding an app needs the **cluster-create-monitor** or **app-deployment** grant on the cluster.
 - *"Add a server"*, *"ajoute un serveur"*: **Add a server to &lt;cluster&gt;** opens that cluster's New server window.
-- *"Create a cluster"*: **Create a cluster** opens the New cluster window, under the rules above.
+- *"Create a cluster"*, *"peux-tu me proposer un cluster de base de données ?"*, *"je veux un cluster"*, *"il me faut un cluster"*, *"I need a new cluster"*, *"set up a cluster for me"*: Vigie asks the New cluster window's questions, then opens it prefilled (below), under the rules above. When you may not create a cluster here, it says why.
 - *"Run a backup"*, *"do a switchover"*: Vigie answers from the documentation and offers **Open &lt;cluster&gt;**, the cluster's page where you do it. Vigie never runs such an action from the chat.
 
-French questions and small typos are understood: Vigie reads a word one or two letters away from a word it knows as that word.
+French questions and small typos are understood: Vigie reads a word one or two letters away from a word it knows as that word, and the words it routes requests by (catalogue, template, application, product, help...) one letter away (*"Quel calalogue produit tu peux déployer"* is a catalogue question).
 
 ### Creating something: the window's questions in the chat
 
