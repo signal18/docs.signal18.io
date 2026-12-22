@@ -4,31 +4,37 @@ taxonomy:
     category: docs
 ---
 
-## Proxmox VE: the VM of each database server and proxy (4.0, enterprise)
+## Proxmox VE: MariaDB clusters and their proxies as VMs (4.0, enterprise)
 
-For database servers that run as virtual machines on Proxmox VE. An orchestrator of type
-`proxmox` is the on-premise orchestrator (replication-manager reaches each database host over
-SSH, exactly as with `onpremise`) plus the machine under each server. replication-manager:
+replication-manager builds and runs a complete MariaDB cluster on Proxmox VE: the VMs of the
+database servers **and of their ProxySQL proxy**, the database and the replication in them, and
+the monitoring, failover and backups that follow. An orchestrator of type `proxmox` is the
+on-premise orchestrator (each host is reached over SSH, exactly as with `onpremise`) plus the
+machine under each server and proxy. replication-manager:
 
-- **creates the VM** of a database server, and of a proxy if you ask for it, at its
-  provisioning: a full clone of a cloud-init template, on a Proxmox SDN network that gives it
-  its address and publishes its name in DNS;
+- **creates the VM** of each database server and of each ProxySQL proxy at its provisioning: a
+  full clone of a cloud-init template, sized by the cluster's settings;
+- **gives it its address** in either of two ways, chosen per server by its name:
+  - **a fixed address**: a server or proxy named by its IPv4 address (`10.0.0.21`) gets exactly
+    that address through cloud-init. Nothing else is needed on the Proxmox side: no DHCP, no DNS.
+    The prefix and gateway are read from Proxmox (the VNet's subnet, or the node bridge);
+  - **DHCP and DNS**: a server named by a name gets its address from a Proxmox SDN network that
+    publishes the name in DNS;
 - **builds that template** from a cloud image when it does not exist (Proxmox VE 8.4 or later),
   through the Proxmox API only, the image's SHA-512 verified;
-- then **installs and runs the database in it over SSH**, as the on-premise orchestrator does,
-  creates the replication user and starts the replication;
-- reads the VM's status, shuts it down, starts and reboots it, and reboots it in the rolling
-  upgrade (the host step);
+- then **installs and runs the database or ProxySQL in it over SSH**, creates the replication
+  user, starts the replication and points the proxy at the master;
+- reads each VM's status, shuts it down, starts and reboots it, also in the rolling upgrade;
 - **destroys the VM** at the unprovisioning, and only a VM it created.
 
-What it does not do:
+Limits today:
 
-- Proxies get a VM only with `prov-proxy-host-template` set; without it they keep the
-  on-premise path (over SSH, on hosts you provide). Apps are not provisioned on Proxmox.
-- It does not grow a VM's disk live: on Proxmox a change of `prov-db-disk-size` takes the
-  on-premise resize path (your `prov-db-dynamic-resource-change-script`, otherwise a restart);
-  the disk is sized only when the VM is created.
-- It does not move a VM between Proxmox nodes: a VM is looked up on the node it was recorded on.
+- The proxies' VMs are created for ProxySQL, when `prov-proxy-host-template` is set (it may name
+  the database template). Left empty, proxies run on hosts you provide, as on-premise. HAProxy
+  and the other proxy types do not get a VM yet. Apps are not provisioned on Proxmox.
+- The disk is sized when the VM is created; a later change of `prov-db-disk-size` takes the
+  on-premise resize path (your `prov-db-dynamic-resource-change-script`, otherwise a restart).
+- A VM stays on the node it was created on.
 
 ### Licence
 
@@ -43,7 +49,7 @@ replication-manager binary; its signature is checked and it runs only with a lic
 instance. Without it, the provisioning of a server stops with the reason (see Errors below) and
 no SSH bootstrap is tried against a host that does not exist.
 
-The VM creation is in the release after 4.0.5; the proxies' VMs and the template built from a cloud image in the release after that.
+The VM creation, the proxies' VMs, the fixed addresses and the template built from a cloud image ship in 4.0.6.
 
 ## What the operator prepares, once per Proxmox
 
@@ -67,7 +73,10 @@ The token is written `user@realm!tokenid=secret` in `proxmox-api-token`. Without
 `prov-db-host-template` only the first line is used: replication-manager neither creates,
 changes nor deletes a VM.
 
-### 2. The DNS
+### 2. The DNS (DHCP mode only)
+
+With fixed addresses (servers named by their IP) skip this step and the next one: put the VMs on
+a bridge or VNet that replication-manager reaches, and give the API token `SDN.Use` on it.
 
 A **PowerDNS** authoritative server with its HTTP API, a zone for the VMs
 (`db.example.com`), and a resolver that answers for that zone to replication-manager and to the
@@ -81,7 +90,7 @@ with `server=/db.example.com/<PowerDNS address>`, `server=<your resolver>`, `no-
   (`zone-cache-refresh-interval`, 5 minutes) or restarts; one created through its API at once.
 - In Proxmox: Datacenter, SDN, Options, DNS: add `powerdns` with its URL and API key.
 
-### 3. The SDN network
+### 3. The SDN network (DHCP mode only)
 
 1. `apt install dnsmasq` on each node, then `systemctl disable --now dnsmasq` (the SDN starts
    its own `dnsmasq@<zone>` instances).
