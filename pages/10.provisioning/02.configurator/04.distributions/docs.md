@@ -35,57 +35,75 @@ For container orchestrators (OpenSVC, Kubernetes), the deploy method defaults to
 
 ---
 
-## 10.3.5.2 The `db_distributions.json` File
+## 10.3.5.2 The Distribution in the Image Catalogue
 
-Distribution metadata is stored in `db_distributions.json` — a JSON file that maps tags to repository URLs, GPG keys, and supported OS versions. It follows the same pattern as the compliance module: an embedded default is compiled into the binary, and the back office can push an override to `PluginDataDir`.
+Distribution metadata (repository URLs, GPG keys, supported OS versions, deploy methods) is part of the image catalogue `repos.json`, the same file that lists each product's Docker image and its tags: the `distribution` block of the product's entry. MariaDB is the only product with a block today. The catalogue is compiled into the binary, and the back office pushes a fresh one to `PluginDataDir` every day.
+
+Earlier releases (every 3.1 release, and the 4.0 releases that came before this change) read the same data from a separate file, `db_distributions.json`. replication-manager still reads that file when the catalogue it receives has no block, and the back office keeps pushing it for those releases.
 
 ### 10.3.5.2.1 File Location
 
 | Priority | Location |
 |---|---|
-| 1 (highest) | `{share-dir}/plugins/data/db_distributions.json` (BO push via git pull) |
-| 2 (lowest) | Embedded in the binary (`share/plugins/data/db_distributions.json`) |
+| 1 (highest) | `{share-dir}/plugins/data/repos.json`, the `distribution` block of the `mariadb` entry (BO push via git pull) |
+| 2 | `{share-dir}/plugins/data/db_distributions.json` (BO push for older releases, or your own override) |
+| 3 (lowest) | Embedded in the binary (`share/repo/repos.json`) |
 
 ### 10.3.5.2.2 Schema
 
+The block in `repos.json` (the `db_distributions.json` file has the same `os_families` and `deploy_methods`, under a `version` / `generated_at` header):
+
 ```json
 {
-  "version": "1",
-  "generated_at": "2026-05-19T00:00:00Z",
-  "os_families": [
-    {
-      "filter": "rpm",
-      "repo_type": "yum",
-      "repo_base_url": "https://mirror.mariadb.org/yum",
-      "repo_key_url": "https://mariadb.org/mariadb_release_signing_key.asc",
-      "os_versions": ["8", "9"],
-      "url_pattern": "{repo_base_url}/{major_minor}/rhel/{os_version}/x86_64"
-    },
-    {
-      "filter": "",
-      "repo_type": "apt",
-      "repo_base_url": "https://mirror.mariadb.org/repo",
-      "repo_key_url": "https://mariadb.org/mariadb_release_signing_key.pgp",
-      "codenames": ["bookworm", "trixie", "jammy", "noble"],
-      "url_pattern": "{repo_base_url}/{major_minor}/{os_id}"
-    }
-  ],
-  "deploy_methods": [
-    {
-      "filter": "docker",
-      "type": "docker",
-      "image": "mariadb"
-    },
-    {
-      "filter": "package",
-      "type": "tarball",
-      "tarball_base_url": "https://downloads.mariadb.org/interstitial"
-    },
-    {
-      "filter": "",
-      "type": "repository"
-    }
-  ]
+  "name": "mariadb",
+  "image": "mariadb",
+  "distribution": {
+    "os_families": [
+      {
+        "filter": "rpm",
+        "repo_type": "yum",
+        "repo_base_url": "https://mirror.mariadb.org/yum",
+        "repo_key_url": "https://mariadb.org/mariadb_release_signing_key.asc",
+        "os_versions": [
+          "8",
+          "9"
+        ],
+        "url_pattern": "{repo_base_url}/{major_minor}/rhel/{os_version}/x86_64"
+      },
+      {
+        "filter": "",
+        "repo_type": "apt",
+        "repo_base_url": "https://mirror.mariadb.org/repo",
+        "repo_key_url": "https://mariadb.org/mariadb_release_signing_key.pgp",
+        "codenames": [
+          "bookworm",
+          "trixie",
+          "jammy",
+          "noble"
+        ],
+        "url_pattern": "{repo_base_url}/{major_minor}/{os_id}"
+      }
+    ],
+    "deploy_methods": [
+      {
+        "filter": "docker",
+        "type": "docker",
+        "image": "mariadb"
+      },
+      {
+        "filter": "package",
+        "type": "tarball",
+        "tarball_base_url": "https://downloads.mariadb.org/interstitial"
+      },
+      {
+        "filter": "",
+        "type": "repository"
+      }
+    ]
+  },
+  "tags": {
+    "results": [ ... ]
+  }
 }
 ```
 
@@ -101,7 +119,7 @@ Distribution metadata is stored in `db_distributions.json` — a JSON file that 
 
 ### 10.3.5.2.3 Customizing via Back Office
 
-To point clusters at a private mirror or add support for a new OS version, push a customized `db_distributions.json` to the PluginDataDir alongside the compliance module:
+To point clusters at a private mirror or add support for a new OS version, push a customized `db_distributions.json` to the PluginDataDir alongside the compliance module. It is used when the `repos.json` in the PluginDataDir has no `distribution` block for MariaDB; with a back office that pushes the block, change the block instead:
 
 ```
 {share-dir}/plugins/data/
@@ -139,15 +157,15 @@ Exported by `GetSshEnv()` and available to start, upgrade, and dbjobs scripts:
 
 ### 10.3.5.3.2 Distribution Variables (upgrade scripts)
 
-Exported conditionally when the corresponding config or `db_distributions.json` data is available:
+Exported conditionally when the corresponding config or distribution data is available:
 
 | Variable | Source | Used by | Example |
 |---|---|---|---|
 | `REPLICATION_MANAGER_DB_DOCKER_IMG` | `prov-db-docker-img` config | upgrade | `mariadb:11.8.6` |
-| `REPLICATION_MANAGER_DB_REPO_BASE_URL` | OS family from `db_distributions.json` | upgrade | `https://mirror.mariadb.org/repo` |
-| `REPLICATION_MANAGER_DB_REPO_KEY_URL` | OS family from `db_distributions.json` | upgrade | `https://mariadb.org/mariadb_release_signing_key.pgp` |
-| `REPLICATION_MANAGER_DB_REPO_TYPE` | OS family from `db_distributions.json` | *(reserved)* | `apt` or `yum` |
-| `REPLICATION_MANAGER_DB_DEPLOY_METHOD` | Deploy method from `db_distributions.json` | *(reserved)* | `docker`, `tarball`, or `repository` |
+| `REPLICATION_MANAGER_DB_REPO_BASE_URL` | OS family of the MariaDB distribution | upgrade | `https://mirror.mariadb.org/repo` |
+| `REPLICATION_MANAGER_DB_REPO_KEY_URL` | OS family of the MariaDB distribution | upgrade | `https://mariadb.org/mariadb_release_signing_key.pgp` |
+| `REPLICATION_MANAGER_DB_REPO_TYPE` | OS family of the MariaDB distribution | *(reserved)* | `apt` or `yum` |
+| `REPLICATION_MANAGER_DB_DEPLOY_METHOD` | Deploy method of the MariaDB distribution | *(reserved)* | `docker`, `tarball`, or `repository` |
 
 The **target MariaDB version** is parsed from `REPLICATION_MANAGER_DB_DOCKER_IMG` (e.g. `mariadb:11.8.6` → `11.8.6`). This is the same `prov-db-docker-img` setting used for Docker image selection, making it the single source of truth for the target version across all deployment methods. When the version has a patch component (e.g. `11.8.6`), the upgrade scripts pin the package to that exact version.
 
