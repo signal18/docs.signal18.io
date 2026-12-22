@@ -9,7 +9,7 @@ taxonomy:
 replication-manager uses scripts at various stages of the provisioning lifecycle and for event-driven hooks. Scripts are either:
 
 - **Built-in provisioning scripts** — served via HTTP, selected automatically by orchestrator type and DB tags (`rpm`, `package`, default=debian)
-- **Provisioning hook scripts** — user-defined, called at specific lifecycle events (bootstrap, start, stop, cleanup)
+- **Pre and post scripts** — user-defined, run before and after each orchestrator action (provision, start, stop, restart...) of a database, a proxy, an app or a host
 - **On-premise SSH scripts** — custom overrides for the built-in provisioning scripts
 
 All provisioning scripts receive environment variables from `GetSshEnv()` — see [Environment Variables](../../02.configurator/04.distributions#10353-environment-variables-for-ssh-scripts) for the full list.
@@ -58,43 +58,73 @@ Served at `/static/configurator/onpremise/...`, selected by tags:
 
 ---
 
-## 10.2.5.5 Provisioning Lifecycle Hook Scripts
+## 10.2.5.5 Pre and Post Scripts Around the Orchestrator Actions
 
-Called during provisioning lifecycle events. These are **user-defined** scripts — repman calls them after the corresponding orchestrator action completes.
+Your own programs, run on the replication-manager host **before** and **after** each action replication-manager asks of the orchestrator, whatever the orchestrator (OpenSVC, Kubernetes, on-premise, Proxmox, OpenStack, script, localhost). An empty key runs nothing.
 
-All database hooks receive the same arguments:
+```
+prov-<type>-<action>-pre-script
+prov-<type>-<action>-post-script
+```
 
-| Arg | Value |
+| Type | Actions |
 |---|---|
-| `$1` | Server hostname |
-| `$2` | Server port |
-| `$3` | Database user |
-| `$4` | Database password |
-| `$5` | Cluster name |
+| `db` | `provision`, `unprovision`, `start`, `stop`, `restart`, `freeze`, `unfreeze`, `update-config`, `upgrade` |
+| `proxy` | `provision`, `unprovision`, `start`, `stop` |
+| `app` | `provision`, `unprovision`, `start`, `stop`, `restart`, `update-config`, `reload` |
+| `host` | `provision`, `unprovision`, `start`, `stop`, `reboot` (the VM under a database server or a proxy) |
 
-| Config key | When called |
+Example: `prov-db-stop-pre-script = "/etc/replication-manager/scripts/drain.sh"` runs before every stop of a database server.
+
+**Arguments**: `host port user cluster` (an app or a host: no user). The credentials are never on the command line.
+
+**Environment**: the variables of every replication-manager script (`REPLICATION_MANAGER_URL`, `REPLICATION_MANAGER_USER`, `REPLICATION_MANAGER_PASSWORD`, `REPLICATION_MANAGER_CLUSTER_NAME`), plus:
+
+| Variable | Value |
 |---|---|
-| `prov-db-bootstrap-script` | After database provisioning completes |
-| `prov-db-start-script` | After database start |
-| `prov-db-stop-script` | After database stop |
-| `prov-db-cleanup-script` | After database unprovision |
+| `REPLICATION_MANAGER_ACTION` | the action: `stop`, `provision`... |
+| `REPLICATION_MANAGER_KIND` | `database`, `proxy`, `app`, `host` |
+| `REPLICATION_MANAGER_PHASE` | `pre` or `post` |
+| `REPLICATION_MANAGER_ACTION_STATUS` | post-script only: `success` or `failure` of the action |
+| `REPLICATION_MANAGER_ORCHESTRATOR`, `REPLICATION_MANAGER_ORCHESTRATOR_TYPE` | the cluster's orchestrator |
+| `REPLICATION_MANAGER_SERVER_HOST`, `REPLICATION_MANAGER_SERVER_PORT`, `REPLICATION_MANAGER_SERVER_NAME`, `REPLICATION_MANAGER_SERVER_ID` | the service |
+| `REPLICATION_MANAGER_DB_USER`, `REPLICATION_MANAGER_DB_PASSWORD` | a database server (and the host under it) |
+| `REPLICATION_MANAGER_PROXY_USER`, `REPLICATION_MANAGER_PROXY_PASSWORD` | a proxy (and the host under it) |
+| `REPLICATION_MANAGER_NODE` | an app: the node of the instance, empty for all |
 
-All proxy hooks receive the same arguments:
+**When a script fails** (a non-zero exit, or killed at its timeout):
 
-| Arg | Value |
+- a **pre-script** failure cancels the action: nothing is done, the action answers an error, and the state **ERR00153** stays open on the server until the script succeeds there again (or its key is emptied);
+- a **post-script** failure undoes nothing: the action stays done, and the state **WARN0393** stays open on the server until the script succeeds there again (or its key is emptied).
+
+The post-script runs after the action whatever its result (`REPLICATION_MANAGER_ACTION_STATUS`). An orchestrator that has no such action (a freeze on Kubernetes) runs it as a no-op: both scripts still run, they may be your own freeze. An action that is not possible at all on the orchestrator (an app on an orchestrator without apps) runs the pre-script and no post-script.
+
+**Logs**: the command line of each run is logged in the orchestrator log (`log-level-orchestrator`), so you can replay it; its output is logged line by line, standard error as warnings. Every secret of its environment is masked in the log and in the states.
+
+**Timeout**: a third of `prov-orchestrator-script-timeout` (default 600 s), the whole of it for `provision` and `unprovision`; the script and its children are killed at the deadline.
+
+**Nesting**: a restart or an upgrade that replication-manager runs as a stop then a start runs the stop and start scripts inside its own: `restart-pre`, `stop-pre`, stop, `stop-post`, `start-pre`, start, `start-post`, `restart-post`.
+
+**Who sets them**: a script is a program of the replication-manager host, so the keys are set in the configuration file, or from the GUI (Configs, Databases / Proxies / Apps, Provisioning, Action Scripts) by a user with the global settings grant only. The value is an absolute path to an executable, or empty. A key set in the configuration file under `/etc` cannot be changed from the GUI or the API.
+
+Out of scope: the failover and switchover scripts (`failover-pre-script`, `failover-post-script`, below) and the scripts that replace an action in the cluster action workflow (`prov-db-action-script`, `prov-proxy-action-script`, `prov-app-action-script`).
+
+#### Former names
+
+The former hook keys are read for good as the post-script of their action:
+
+| Former key | Read as |
 |---|---|
-| `$1` | Proxy hostname |
-| `$2` | Proxy port |
-| `$3` | Proxy user |
-| `$4` | Proxy password |
-| `$5` | Cluster name |
+| `prov-db-bootstrap-script` | `prov-db-provision-post-script` |
+| `prov-db-cleanup-script` | `prov-db-unprovision-post-script` |
+| `prov-db-start-script` | `prov-db-start-post-script` |
+| `prov-db-stop-script` | `prov-db-stop-post-script` |
+| `prov-proxy-bootstrap-script` | `prov-proxy-provision-post-script` |
+| `prov-proxy-cleanup-script` | `prov-proxy-unprovision-post-script` |
+| `prov-proxy-start-script` | `prov-proxy-start-post-script` |
+| `prov-proxy-stop-script` | `prov-proxy-stop-post-script` |
 
-| Config key | When called |
-|---|---|
-| `prov-proxy-bootstrap-script` | After proxy provisioning completes |
-| `prov-proxy-start-script` | After proxy start |
-| `prov-proxy-stop-script` | After proxy stop |
-| `prov-proxy-cleanup-script` | After proxy unprovision |
+When both the former and the new key are set, the new key wins. A script set under its former name keeps the arguments it always had, `host port user password cluster` (the password fourth, masked in the log), so an existing script keeps working; move it to the new key and read the password from `REPLICATION_MANAGER_DB_PASSWORD` (`REPLICATION_MANAGER_PROXY_PASSWORD`) to take it off the command line. The provision post-script now runs once the provisioning is done (the former bootstrap script started while it was still running).
 
 ---
 

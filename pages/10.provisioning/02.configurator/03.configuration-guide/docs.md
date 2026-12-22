@@ -288,21 +288,7 @@ tables: use logical backups. Tables can be moved to the engine with the storage 
 
 ## 10.3.4.9 Bootstrap Scripts
 
-##### `prov-db-bootstrap-script`
-
-| | |
-|---|---|
-| Description | Path to a custom shell script run on the database host at first bootstrap (after the config archive is unpacked). If unset, the built-in bootstrap script for the target OS/package layout is used. |
-| Type | String |
-| Default | `""` |
-
-##### `prov-proxy-bootstrap-script`
-
-| | |
-|---|---|
-| Description | Path to a custom shell script run on proxy hosts at first bootstrap. |
-| Type | String |
-| Default | `""` |
+`prov-db-bootstrap-script` and `prov-proxy-bootstrap-script` are former names of `prov-db-provision-post-script` and `prov-proxy-provision-post-script`: a program of the replication-manager host run after the provisioning of a database server or a proxy, not a script run on the database host. They and the other pre and post scripts of the orchestrator actions are documented in Orchestrators, Scripts (Pre and Post Scripts Around the Orchestrator Actions).
 
 ---
 

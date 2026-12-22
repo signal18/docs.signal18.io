@@ -213,9 +213,9 @@ cluster name; values are passed in the environment so a shell script needs no pa
 | `prov-db-dynamic-resource-change-script` | instead of the native backend, to apply the resize (step 3 done by you) | `host port direction cluster` | same as above | non-zero exit = the resize failed; the database configuration is not raised over a container that did not grow. Mandatory on-premise, localhost and SlapOS for a live resize; without it those fall back to a restart |
 | `prov-db-resource-raised-over-plan-script` | when an automatic grow would take a database **past its plan**, after the envelope and the pool allowed it | `host port cluster` | `REPMAN_CLUSTER`, `REPMAN_SERVER_HOST`, `REPMAN_SERVER_PORT`, `REPMAN_PLAN_DBU`, `REPMAN_TARGET_DBU`, `REPMAN_BORROW_DBU` (target minus plan) | non-zero exit **vetoes** the over-plan grow; the refusal is reported as ERR00112 |
 
-The provisioning hooks that create and destroy services (`prov-db-bootstrap-script`,
-`prov-db-cleanup-script` and the others) are documented in the Orchestrators → Scripts
-page; they are not involved in a live resize.
+The pre and post scripts of the orchestrator actions (`prov-db-provision-post-script`,
+`prov-db-stop-pre-script` and the others, formerly `prov-db-bootstrap-script`...) are documented
+in the Orchestrators → Scripts page; they are not involved in a live resize.
 
 ## What it does
 
