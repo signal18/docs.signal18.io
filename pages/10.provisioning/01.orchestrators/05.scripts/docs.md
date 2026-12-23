@@ -99,13 +99,17 @@ Example: `prov-db-stop-pre-script = "/etc/replication-manager/scripts/drain.sh"`
 
 The post-script runs after the action whatever its result (`REPLICATION_MANAGER_ACTION_STATUS`). An orchestrator that has no such action (a freeze on Kubernetes) runs it as a no-op: both scripts still run, they may be your own freeze. An action that is not possible at all on the orchestrator (an app on an orchestrator without apps) runs the pre-script and no post-script.
 
+**A pre-script is a veto, everywhere**: a failing pre-script cancels the action on every path that asks for it, a PostgreSQL switchover's stop of the old primary, a volume snapshot, a rolling restart and a cluster stop included. The failover of a dead primary stops nothing and is never blocked.
+
+**"After" is after the orchestrator answered**: OpenSVC and Kubernetes accept a stop or a start and return; the database goes down or up afterwards. A post-script that needs the database down (to unmount a volume) or up waits for it itself.
+
 **Logs**: the command line of each run is logged in the orchestrator log (`log-level-orchestrator`), so you can replay it; its output is logged line by line, standard error as warnings. Every secret of its environment is masked in the log and in the states.
 
 **Timeout**: a third of `prov-orchestrator-script-timeout` (default 600 s), the whole of it for `provision` and `unprovision`; the script and its children are killed at the deadline.
 
 **Nesting**: a restart or an upgrade that replication-manager runs as a stop then a start runs the stop and start scripts inside its own: `restart-pre`, `stop-pre`, stop, `stop-post`, `start-pre`, start, `start-post`, `restart-post`.
 
-**Who sets them**: a script is a program of the replication-manager host, so the keys are set in the configuration file, or from the GUI (Configs, Databases / Proxies / Apps, Provisioning, Action Scripts) by a user with the global settings grant only. The value is an absolute path to an executable, or empty. A key set in the configuration file under `/etc` cannot be changed from the GUI or the API.
+**Who sets them**: a script is a program of the replication-manager host, so the keys are set in the configuration file, or from the GUI (Configs, Databases / Proxies / Apps, Provisioning, Action Scripts) by a user with the global settings grant only. The value is an absolute path to an executable, or empty. A key set in the configuration file under `/etc` cannot be changed from the GUI or the API. The former command-line flags (`--prov-db-start-script`...) are gone: the former names are read from the configuration files only.
 
 Out of scope: the failover and switchover scripts (`failover-pre-script`, `failover-post-script`, below) and the scripts that replace an action in the cluster action workflow (`prov-db-action-script`, `prov-proxy-action-script`, `prov-app-action-script`).
 
@@ -124,7 +128,7 @@ The former hook keys are read for good as the post-script of their action:
 | `prov-proxy-start-script` | `prov-proxy-start-post-script` |
 | `prov-proxy-stop-script` | `prov-proxy-stop-post-script` |
 
-When both the former and the new key are set, the new key wins. A script set under its former name keeps the arguments it always had, `host port user password cluster` (the password fourth, masked in the log), so an existing script keeps working; move it to the new key and read the password from `REPLICATION_MANAGER_DB_PASSWORD` (`REPLICATION_MANAGER_PROXY_PASSWORD`) to take it off the command line. The provision post-script now runs once the provisioning is done (the former bootstrap script started while it was still running).
+When both the former and the new key are set, the new key wins. A script set under its former name keeps the arguments it always had, `host port user password cluster` (the password fourth, masked in the log), so an existing script keeps working (a warning is logged once per key); move it to the new key and read the password from `REPLICATION_MANAGER_DB_PASSWORD` (`REPLICATION_MANAGER_PROXY_PASSWORD`) to take it off the command line. The provision post-script now runs once the provisioning is done (the former bootstrap script started while it was still running).
 
 ---
 
